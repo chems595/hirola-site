@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { involvesFavorite, localDateKey } from '@pf/domain';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
@@ -118,7 +119,16 @@ export default function FavoritesScreen() {
         paddingBottom: space.xxxl,
       }}
     >
-      <Text variant="title">{t('tabs.favorites')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text variant="title">{t('tabs.favorites')}</Text>
+        <Press
+          onPress={() => router.push('/settings')}
+          accessibilityLabel={t('tabs.settings')}
+          style={{ padding: space.sm }}
+        >
+          <Ionicons name="settings-outline" size={22} color={c.text} />
+        </Press>
+      </View>
       {!items.length ? (
         <EmptyState
           icon="star-outline"

@@ -19,6 +19,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PERSIST_MAX_AGE, persister, queryClient } from '@/api/queryClient';
 import { applyLanguage } from '@/i18n';
+import { initAds } from '@/monetization/ads';
+import { initPurchases } from '@/monetization/purchases';
 import { useLocale } from '@/lib/useLocale';
 import { NotificationsBridge } from '@/notifications/NotificationsBridge';
 import { LiveProvider } from '@/realtime/LiveProvider';
@@ -30,6 +32,11 @@ function Shell() {
   const c = useTheme();
   const { lang } = useLocale();
   useEffect(() => applyLanguage(lang), [lang]);
+  useEffect(() => {
+    // SDK natifs (absents sur le Web et dans Expo Go : sans effet).
+    void initAds();
+    void initPurchases();
+  }, []);
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(c.bg);
   }, [c.bg]);
@@ -50,6 +57,14 @@ function Shell() {
         <Stack.Screen name="competition/[id]" />
         <Stack.Screen name="team/[id]" />
         <Stack.Screen name="player/[id]" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="settings" />
+        <Stack.Screen
+          name="premium"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen name="legal" />
+        <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="transfers" />
       </Stack>
     </>
   );

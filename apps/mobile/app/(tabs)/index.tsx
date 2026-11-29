@@ -13,6 +13,7 @@ import {
 } from '@pf/domain';
 import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, TextInput, View } from 'react-native';
@@ -30,6 +31,9 @@ import { MatchListSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { formatLongDay, relativeDay } from '@/lib/format';
+import { AdSlot } from '@/monetization/AdSlot';
+import { useMonetizationConfig } from '@/monetization/config';
+import { homeFeedAdSlots } from '@/monetization/policy';
 import { useLocale, useNow } from '@/lib/useLocale';
 import { useLiveTopic } from '@/realtime/LiveProvider';
 import { favoriteSets, useFavorites } from '@/state/favorites';
@@ -39,6 +43,7 @@ import { radius, space } from '@/theme/tokens';
 
 type Filter = 'all' | MatchStatusCategory | 'favorites';
 type Row =
+  | { type: 'ad'; key: string }
   | {
       type: 'header';
       key: string;
@@ -82,9 +87,12 @@ export default function HomeScreen() {
     return groupByCompetition(filtered, fav);
   }, [all, filter, query, fav]);
 
+  const adCfg = useMonetizationConfig().data?.ads.homeFeed;
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
-    for (const g of groups) {
+    // Annonces : jamais avant les premiers groupes (favoris et direct en tête), plafonnées.
+    const adAfter = new Set(adCfg ? homeFeedAdSlots(groups.length, adCfg) : []);
+    for (const [gi, g] of groups.entries()) {
       // Les recherches et filtres stricts déplient tout ; sinon on respecte le choix de l'utilisateur.
       const isCollapsed = !query && (collapsed[g.competition.id] ?? false);
       out.push({ type: 'header', key: `h:${g.competition.id}`, group: g, collapsed: isCollapsed });
@@ -93,9 +101,10 @@ export default function HomeScreen() {
           out.push({ type: 'match', key: m.id, match: m, last: i === g.matches.length - 1 }),
         );
       out.push({ type: 'gap', key: `g:${g.competition.id}` });
+      if (adAfter.has(gi + 1)) out.push({ type: 'ad', key: `ad:${gi}` });
     }
     return out;
-  }, [groups, collapsed, query]);
+  }, [groups, collapsed, query, adCfg]);
 
   const toggle = useCallback((id: string) => setCollapsed((s) => ({ ...s, [id]: !s[id] })), []);
 
@@ -105,6 +114,12 @@ export default function HomeScreen() {
   const renderItem = useCallback(
     ({ item }: { item: Row }) => {
       if (item.type === 'gap') return <View style={{ height: space.md }} />;
+      if (item.type === 'ad')
+        return (
+          <View style={{ paddingHorizontal: space.lg, paddingBottom: space.md }}>
+            <AdSlot placement="home_feed" />
+          </View>
+        );
       if (item.type === 'header')
         return (
           <View style={{ paddingHorizontal: space.lg }}>
@@ -192,6 +207,13 @@ export default function HomeScreen() {
             </Text>
           </Press>
         ) : null}
+        <Press
+          onPress={() => router.push('/settings')}
+          accessibilityLabel={t('tabs.settings')}
+          style={{ padding: space.sm, borderRadius: radius.md }}
+        >
+          <Ionicons name="settings-outline" size={20} color={c.text} />
+        </Press>
         <Press
           onPress={() => {
             setSearchOpen((v) => !v);

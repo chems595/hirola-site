@@ -12,6 +12,7 @@ import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { Press } from '@/components/ui/Pressable';
+import { AdSlot } from '@/monetization/AdSlot';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { MatchListSkeleton } from '@/components/ui/Skeleton';
@@ -204,6 +205,9 @@ export default function CompetitionScreen() {
                 <EmptyState title={t('competition.noScorers')} />
               )
             ) : null}
+            <View style={{ marginTop: space.lg }}>
+              <AdSlot placement="competition_page" />
+            </View>
           </Animated.View>
         </ScrollView>
       ) : null}

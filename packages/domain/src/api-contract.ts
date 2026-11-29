@@ -98,6 +98,83 @@ export interface HeadToHead {
 export type { MatchDetail, Player, Standings, Transfer };
 
 // ---------------------------------------------------------------------------------------------
+// Actualités
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Actualité « données » : générée UNIQUEMENT à partir de faits sourcés (résultat, buteurs) ;
+ * la phrase est composée côté client dans la langue de l'utilisateur à partir de `template`.
+ */
+export type DataNewsTemplate = 'match_result' | 'comeback' | 'late_winner' | 'big_win' | 'draw';
+
+export interface NewsItem {
+  id: string;
+  kind: 'external' | 'data';
+  /** Externe : titre fourni par l'éditeur (jamais réécrit). Données : vide (composé côté client). */
+  title: string | null;
+  /** Externe : chapô fourni par le flux (tronqué, sans HTML). */
+  summary: string | null;
+  /** Lien vers l'article d'origine (externe) ; null pour les actualités « données ». */
+  url: string | null;
+  publishedAt: string;
+  source: { name: string; url: string | null };
+  /** Langue de l'éditeur (code ISO) si connue. */
+  language: string | null;
+  template: DataNewsTemplate | null;
+  params: {
+    matchId?: string;
+    home?: string;
+    away?: string;
+    homeScore?: number;
+    awayScore?: number;
+    winner?: string | null;
+    scorers?: string[];
+    competition?: string;
+    minute?: number;
+  } | null;
+  teamIds: string[];
+  competitionIds: string[];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Monétisation (configuration distante : activable/désactivable sans nouvelle version)
+// ---------------------------------------------------------------------------------------------
+
+export const AD_PLACEMENTS = [
+  'home_feed',
+  'news_feed',
+  'competition_page',
+  'match_page',
+  'team_page',
+  'player_page',
+  'interstitial_exit',
+  'rewarded_advanced',
+] as const;
+export type AdPlacement = (typeof AD_PLACEMENTS)[number];
+
+export interface MonetizationConfig {
+  ads: {
+    enabled: boolean;
+    /** Toujours false au lancement : annonces contextuelles, sans profilage (mineurs protégés). */
+    personalized: false;
+    placements: Record<AdPlacement, boolean>;
+    homeFeed: { firstAfterGroups: number; everyGroups: number; maxPerList: number };
+    interstitial: { minDaysSinceInstall: number; minIntervalMs: number; maxPerDay: number };
+    /** Raison de désactivation (ex. conformité non confirmée) — affichée en mode démo uniquement. */
+    disabledReason: string | null;
+  };
+  premium: {
+    enabled: boolean;
+    products: { monthly: string; yearly: string; lifetimeAdFree: string };
+    /** Prix indicatifs TTC si le store ne fournit pas encore ses prix localisés. */
+    referencePrices: { monthly: string; yearly: string; lifetimeAdFree: string };
+    disabledReason: string | null;
+  };
+  /** Opération sponsorisée en cours (toujours marquée « Sponsorisé »), ou null. */
+  sponsor: { label: string; text: string; url: string | null } | null;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Installations & notifications (aucun compte requis : identifiant d'installation aléatoire).
 // ---------------------------------------------------------------------------------------------
 

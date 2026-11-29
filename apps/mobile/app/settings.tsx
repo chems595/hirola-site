@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Platform, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCompetitions } from '@/api/queries';
@@ -12,6 +14,8 @@ import { Press } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { LANGUAGE_NAMES, LANGUAGES } from '@/i18n';
 import { deviceTimeZone } from '@/lib/format';
+import { showPrivacyOptions } from '@/monetization/ads';
+import { useIsPremium, useMonetizationConfig } from '@/monetization/config';
 import { deleteServerData } from '@/notifications/installation';
 import { requestPushPermission } from '@/notifications/NotificationsBridge';
 import { useFavorites } from '@/state/favorites';
@@ -87,6 +91,8 @@ export default function SettingsScreen() {
   const s = useSettings();
   const clearFavs = useFavorites((x) => x.clear);
   const env = useCompetitions().data?.meta.environment;
+  const monetization = useMonetizationConfig().data;
+  const isPremium = useIsPremium();
   const [notice, setNotice] = useState<string | null>(null);
 
   const themes: { k: ThemePref; l: string }[] = [
@@ -119,7 +125,42 @@ export default function SettingsScreen() {
         paddingBottom: space.xxxl,
       }}
     >
-      <Text variant="title">{t('tabs.settings')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Press
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          accessibilityLabel={t('common.back')}
+          style={{ padding: space.xs }}
+        >
+          <Ionicons name="chevron-back" size={24} color={c.text} />
+        </Press>
+        <Text variant="title">{t('tabs.settings')}</Text>
+      </View>
+
+      {monetization?.premium.enabled || env === 'demo' ? (
+        <Press
+          onPress={() => router.push('/premium')}
+          style={{
+            marginTop: space.lg,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.md,
+            padding: space.lg,
+            borderRadius: radius.lg,
+            backgroundColor: c.accentSoft,
+          }}
+        >
+          <Ionicons name="sparkles" size={22} color={c.accent} />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong" tone="accent">
+              {isPremium ? t('premium.active') : t('premium.title')}
+            </Text>
+            <Text variant="caption" tone="secondary">
+              {t('premium.nudgeBody')}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={c.textTertiary} />
+        </Press>
+      ) : null}
 
       <SectionTitle>{t('settings.appearance')}</SectionTitle>
       <Card>
@@ -263,6 +304,20 @@ export default function SettingsScreen() {
             {t('settings.deleteServerDataHint')}
           </Text>
         </Press>
+        {monetization?.ads.enabled ? (
+          <Press
+            onPress={() => void showPrivacyOptions()}
+            style={{
+              marginTop: space.sm,
+              paddingVertical: space.md,
+              paddingHorizontal: space.lg,
+              borderRadius: radius.md,
+              backgroundColor: c.surfaceHigh,
+            }}
+          >
+            <Text variant="bodyStrong">{t('ads.privacyChoices')}</Text>
+          </Press>
+        ) : null}
         <Press
           onPress={() => {
             clearFavs();

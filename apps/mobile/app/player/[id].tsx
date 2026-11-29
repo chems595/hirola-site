@@ -17,6 +17,7 @@ import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { Press } from '@/components/ui/Pressable';
+import { AdSlot } from '@/monetization/AdSlot';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/States';
@@ -351,6 +352,9 @@ export default function PlayerScreen() {
               </Card>
             </>
           ) : null}
+          <View style={{ marginTop: space.lg }}>
+            <AdSlot placement="player_page" />
+          </View>
           <SourceNote
             source={t('common.source', { source: PROVIDER_LABELS[p.provenance.source] })}
           />

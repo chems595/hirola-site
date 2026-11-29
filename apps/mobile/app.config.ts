@@ -73,6 +73,15 @@ const config: ExpoConfig = {
     ],
     ['expo-notifications', { color: '#C6FF3D', defaultChannel: 'match-events' }],
     ['expo-font', {}],
+    [
+      // Publicité AdMob : identifiants d'APPLICATION publics. Par défaut, identifiants de TEST
+      // officiels de Google ; les vrais identifiants viennent des variables d'environnement EAS.
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: process.env.ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713',
+        iosAppId: process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
+      },
+    ],
   ],
   experiments: { typedRoutes: true },
   extra: {

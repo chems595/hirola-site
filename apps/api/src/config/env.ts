@@ -35,6 +35,12 @@ const schema = z.object({
    */
   SHOW_PROVIDER_IMAGES: bool.default(false),
   IMAGE_RIGHTS_CONFIRMED: bool.default(false),
+  /** Publicité : interrupteur général et confirmation de conformité (AIPD, CMP — gate G17). */
+  ADS_ENABLED: bool.default(true),
+  ADS_COMPLIANCE_CONFIRMED: bool.default(false),
+  /** Premium : interrupteur et confirmation de conformité (CGV, rétractation — gate G15). */
+  PREMIUM_ENABLED: bool.default(true),
+  PREMIUM_COMPLIANCE_CONFIRMED: bool.default(false),
   /** Flux RSS d'actualités (titres + liens uniquement), séparés par des virgules. */
   NEWS_FEEDS: z.string().default('https://feeds.bbci.co.uk/sport/football/rss.xml'),
 

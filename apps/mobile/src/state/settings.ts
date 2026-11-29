@@ -18,6 +18,9 @@ export interface SettingsState {
   notificationsEnabled: boolean;
   categories: NotificationCategory[];
   quietHours: { start: string; end: string } | null;
+  /** Thème aux couleurs d'un club favori (Premium). */
+  clubTheme: { teamId: string; color: string } | null;
+  setClubTheme: (c: { teamId: string; color: string } | null) => void;
   setTheme: (t: ThemePref) => void;
   setLanguage: (l: LanguagePref) => void;
   setTimeZone: (tz: string | null) => void;
@@ -48,6 +51,8 @@ export const useSettings = create<SettingsState>()(
       notificationsEnabled: false,
       categories: DEFAULT_CATEGORIES,
       quietHours: null,
+      clubTheme: null,
+      setClubTheme: (clubTheme) => set({ clubTheme }),
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
       setTimeZone: (timeZone) => set({ timeZone }),

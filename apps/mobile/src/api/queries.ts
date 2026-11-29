@@ -5,6 +5,7 @@ import type {
   HeadToHead,
   Match,
   MatchDetail,
+  NewsItem,
   Player,
   SearchResults,
   TeamPage,
@@ -23,6 +24,8 @@ export const qk = {
   player: (id: string) => ['player', id] as const,
   search: (q: string) => ['search', q] as const,
   live: () => ['live'] as const,
+  news: (teamId?: string, competitionId?: string) =>
+    ['news', teamId ?? '', competitionId ?? ''] as const,
 };
 
 /** Intervalles de secours (le temps réel passe normalement par WebSocket). */
@@ -119,3 +122,17 @@ function isLiveStatus(m: Match): boolean {
     'live_unknown_phase',
   ].includes(m.status);
 }
+
+export const useNews = (filter: { teamId?: string; competitionId?: string } = {}) =>
+  useQuery({
+    queryKey: qk.news(filter.teamId, filter.competitionId),
+    queryFn: () => {
+      const qs = new URLSearchParams();
+      if (filter.teamId) qs.set('teamId', filter.teamId);
+      if (filter.competitionId) qs.set('competitionId', filter.competitionId);
+      const q = qs.toString();
+      return api.get<NewsItem[]>(`/v1/news${q ? `?${q}` : ''}`);
+    },
+    staleTime: 5 * 60_000,
+    refetchInterval: 10 * 60_000,
+  });

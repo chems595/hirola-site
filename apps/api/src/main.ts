@@ -17,6 +17,7 @@ async function main(): Promise<void> {
   const app = await buildServer({
     env,
     readModel: c.readModel,
+    news: c.news,
     installations: c.installations,
     hub: c.hub,
     status: c.status,

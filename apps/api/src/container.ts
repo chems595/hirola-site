@@ -12,6 +12,7 @@ import { DemoProvider } from './providers/demo/provider';
 import type { FootballDataProvider } from './providers/types';
 import { MemoryBus, RedisBus, type Bus } from './realtime/bus';
 import { LiveHub } from './realtime/hub';
+import { NewsService } from './services/news';
 import { ReadModel } from './services/read-model';
 import { MemoryInstallationRepository, MemoryMatchRepository } from './store/memory';
 import { PgInstallationRepository, PgMatchRepository } from './store/postgres';
@@ -38,6 +39,7 @@ export interface Container {
   engine: SyncEngine;
   dispatcher: NotificationDispatcher;
   readModel: ReadModel;
+  news: NewsService;
   hub: LiveHub;
   redis?: Redis;
   readiness: () => Promise<boolean>;
@@ -115,6 +117,12 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
   const dispatcher = new NotificationDispatcher(matches, installations, transport, log);
   const readModel = new ReadModel(provider, matches, status);
   const hub = new LiveHub(bus, provider.environment);
+  const news = new NewsService(
+    matches,
+    env.NEWS_FEEDS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
 
   return {
     env,
@@ -127,6 +135,7 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
     engine,
     dispatcher,
     readModel,
+    news,
     hub,
     ...(redis ? { redis } : {}),
     readiness: async () => {

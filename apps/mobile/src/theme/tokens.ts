@@ -144,3 +144,56 @@ export const motion = {
   slow: 380,
   spring: { damping: 18, stiffness: 220, mass: 0.9 },
 } as const;
+
+function rgb(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return null;
+  const n = parseInt(m[1]!, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function lum([r, g, b]: [number, number, number]): number {
+  const f = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function mix(c: [number, number, number], target: number, t: number): string {
+  return `#${c
+    .map((v) =>
+      Math.round(v + (target - v) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
+/**
+ * Thème « couleurs de mon club » (Premium) : remplace l'accent tout en garantissant un contraste
+ * suffisant (≈ 4,5:1) pour les textes d'accent sur la surface du thème.
+ */
+export function withClubAccent(p: Palette, hex: string): Palette {
+  const c = rgb(hex);
+  if (!c) return p;
+  const surface = rgb(p.surface) ?? [0, 0, 0];
+  const contrast = (x: string) => {
+    const a = lum(rgb(x) ?? c);
+    const b = lum(surface);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  let accent = hex;
+  for (let t = 0.1; contrast(accent) < 4.5 && t <= 1; t += 0.1)
+    accent = mix(c, p.scheme === 'dark' ? 255 : 0, t);
+  const onAccent = lum(c) > 0.35 ? '#0A0D06' : '#FFFFFF';
+  return {
+    ...p,
+    accent,
+    accentFill: hex,
+    textOnAccent: onAccent,
+    accentSoft: `rgba(${c[0]},${c[1]},${c[2]},0.14)`,
+    live: accent,
+    liveSoft: `rgba(${c[0]},${c[1]},${c[2]},0.14)`,
+  };
+}

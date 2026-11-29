@@ -19,13 +19,14 @@ import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { LiveDot } from '@/components/ui/LiveDot';
 import { Press } from '@/components/ui/Pressable';
+import { AdSlot } from '@/monetization/AdSlot';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { formatDate, formatKickoff, formatTimeAgo } from '@/lib/format';
-import { hasScore, statusDisplay } from '@/lib/match';
+import { hasScore, isLive, statusDisplay } from '@/lib/match';
 import { useLocale, useNow } from '@/lib/useLocale';
 import { useLiveTopic } from '@/realtime/LiveProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -439,6 +440,9 @@ export default function MatchScreen() {
             {tab === 'lineups' ? <LineupsTab d={d} /> : null}
             {tab === 'standings' ? <StandingsTab m={d.match} /> : null}
             {tab === 'h2h' ? <H2HTab m={d.match} /> : null}
+            <View style={{ marginTop: space.lg }}>
+              <AdSlot placement="match_page" liveMatchOnScreen={isLive(d.match.status)} />
+            </View>
             <SourceNote
               source={t('common.source', {
                 source: (q.data?.meta.sources ?? []).map((s) => PROVIDER_LABELS[s]).join(', '),

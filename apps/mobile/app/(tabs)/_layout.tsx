@@ -65,6 +65,21 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="news"
+        options={{
+          title: t('tabs.news'),
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              on="newspaper"
+              off="newspaper-outline"
+              color={color}
+              focused={focused}
+              fallback={c.textTertiary}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="competitions"
         options={{
           title: t('tabs.competitions'),
@@ -102,21 +117,6 @@ export default function TabsLayout() {
             <TabIcon
               on="search"
               off="search-outline"
-              color={color}
-              focused={focused}
-              fallback={c.textTertiary}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: t('tabs.settings'),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              on="settings"
-              off="settings-outline"
               color={color}
               focused={focused}
               fallback={c.textTertiary}

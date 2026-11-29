@@ -17,6 +17,8 @@ import type { Redis } from 'ioredis';
 import { z } from 'zod';
 import type { Env } from '../config/env';
 import type { LiveHub } from '../realtime/hub';
+import { monetizationConfig } from '../services/monetization';
+import type { NewsService } from '../services/news';
 import { NotFoundError, type ReadModel } from '../services/read-model';
 import type { InstallationRepository } from '../store/types';
 import type { StatusStore } from '../sync/status';
@@ -26,6 +28,7 @@ import { ProviderError } from '../lib/retry';
 export interface ServerDeps {
   env: Env;
   readModel: ReadModel;
+  news?: NewsService;
   installations: InstallationRepository;
   hub: LiveHub;
   status: StatusStore;
@@ -245,6 +248,38 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const { q } = parse(z.object({ q: z.string().trim().min(2).max(64) }), req.query);
     cache(reply, 300);
     return readModel.search(q);
+  });
+
+  app.get('/v1/config/monetization', async (_req, reply) => {
+    cache(reply, 300);
+    return monetizationConfig(env);
+  });
+
+  // --- Actualités -------------------------------------------------------------------------------
+  app.get('/v1/news', async (req, reply) => {
+    const q = parse(
+      z.object({ teamId: idParam.shape.id.optional(), competitionId: idParam.shape.id.optional() }),
+      req.query,
+    );
+    if (!deps.news) throw new HttpError(404, 'not_found', 'Actualités non configurées');
+    let teamNames: string[] | undefined;
+    if (q.teamId) {
+      const t = await readModel.team(q.teamId).catch(() => null);
+      teamNames = t ? [t.data.team.name, t.data.team.shortName] : [];
+    }
+    const items = await deps.news.list({ ...q, ...(teamNames ? { teamNames } : {}) });
+    cache(reply, 120);
+    return {
+      data: items,
+      meta: {
+        environment: readModel.environment,
+        generatedAt: new Date().toISOString(),
+        sources: [],
+        lastSyncedAt: null,
+        freshness: 'fresh',
+        providerHealthy: true,
+      },
+    };
   });
 
   // --- Installations & notifications (aucun compte) --------------------------------------------
