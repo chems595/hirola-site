@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Seules ces dépendances peuvent exécuter des scripts d'installation (supply chain).
+onlyBuiltDependencies:
+  - esbuild

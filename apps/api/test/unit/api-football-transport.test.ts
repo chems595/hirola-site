@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { ApiFootballProvider } from '../../src/providers/api-football/provider';
+import { ProviderError } from '../../src/lib/retry';
+import { afFixture } from '../fixtures/api-football';
+
+function provider(responses: (() => Response)[], extra: Partial<ConstructorParameters<typeof ApiFootballProvider>[0]> = {}) {
+  const calls: URL[] = [];
+  let i = 0;
+  const fetchImpl = (async (url: URL, init?: RequestInit) => {
+    calls.push(url);
+    expect((init?.headers as Record<string, string>)['x-apisports-key']).toBe('test-key');
+    const r = responses[Math.min(i++, responses.length - 1)]!;
+    return r();
+  }) as unknown as typeof fetch;
+  const p = new ApiFootballProvider({ apiKey: 'test-key', baseUrl: 'https://example.invalid', dailyQuota: 100, perMinute: 100, leagues: [], fetchImpl, sleep: async () => {}, ...extra });
+  return { p, calls };
+}
+
+const ok = (response: unknown[], headers: Record<string, string> = {}) => () =>
+  new Response(JSON.stringify({ get: 'fixtures', parameters: {}, errors: [], results: response.length, response }), { status: 200, headers: { 'content-type': 'application/json', ...headers } });
+
+describe('ApiFootballProvider transport', () => {
+  it('appelle /fixtures?live=all et normalise', async () => {
+    const { p, calls } = provider([ok([afFixture()], { 'x-ratelimit-requests-remaining': '42' })]);
+    const live = await p.getLiveMatches();
+    expect(live[0]!.id).toBe('m_af_1001');
+    expect(calls[0]!.pathname).toBe('/fixtures');
+    expect(calls[0]!.searchParams.get('live')).toBe('all');
+    expect(p.health().quotaRemainingToday).toBe(42);
+  });
+
+  it('regroupe les détails par lots de 20 (fixtures?ids=)', async () => {
+    const { p, calls } = provider([ok([afFixture()])]);
+    await p.getMatchDetails(Array.from({ length: 45 }, (_, i) => `m_af_${i + 1}`));
+    expect(calls).toHaveLength(3);
+    expect(calls[0]!.searchParams.get('ids')!.split('-')).toHaveLength(20);
+    expect(calls[2]!.searchParams.get('ids')!.split('-')).toHaveLength(5);
+  });
+
+  it('erreur fournisseur dans un HTTP 200 (clé invalide) ⇒ ProviderError auth, sans retry', async () => {
+    const { p, calls } = provider([() => new Response(JSON.stringify({ errors: { token: 'Error/Missing application key' }, response: [] }), { status: 200 })]);
+    await expect(p.getLiveMatches()).rejects.toMatchObject({ kind: 'auth' });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('5xx ⇒ retry avec backoff puis succès', async () => {
+    const { p, calls } = provider([() => new Response('boom', { status: 502 }), ok([afFixture()])]);
+    expect(await p.getLiveMatches()).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('quota journalier épuisé ⇒ plus aucun appel', async () => {
+    const { p, calls } = provider([ok([])], { dailyQuota: 1 });
+    await p.getLiveMatches();
+    await expect(p.getLiveMatches()).rejects.toBeInstanceOf(ProviderError);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('pannes répétées ⇒ disjoncteur ouvert, fournisseur signalé indisponible', async () => {
+    const { p } = provider([() => new Response('down', { status: 503 })]);
+    for (let i = 0; i < 5; i++) await p.getLiveMatches().catch(() => undefined);
+    expect(p.health().healthy).toBe(false);
+  });
+
+  it('refuse un identifiant d’un autre fournisseur', async () => {
+    const { p } = provider([ok([])]);
+    await expect(p.getMatchDetails(['m_demo_x'])).rejects.toBeInstanceOf(ProviderError);
+  });
+});

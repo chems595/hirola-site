@@ -1,0 +1,119 @@
+/** Composition des dépendances selon la configuration (mémoire en dev, Postgres/Redis en prod). */
+import { randomUUID } from 'node:crypto';
+import { Redis } from 'ioredis';
+import pg from 'pg';
+import type { Env } from './config/env';
+import { migrate } from './db/migrate';
+import { NotificationDispatcher } from './notifications/dispatcher';
+import { ExpoPushTransport, LogTransport, type PushTransport } from './notifications/transport';
+import { ApiFootballProvider } from './providers/api-football/provider';
+import { DemoProvider } from './providers/demo/provider';
+import type { FootballDataProvider } from './providers/types';
+import { MemoryBus, RedisBus, type Bus } from './realtime/bus';
+import { LiveHub } from './realtime/hub';
+import { ReadModel } from './services/read-model';
+import { MemoryInstallationRepository, MemoryMatchRepository } from './store/memory';
+import { PgInstallationRepository, PgMatchRepository } from './store/postgres';
+import type { InstallationRepository, MatchRepository } from './store/types';
+import { SyncEngine, type Logger } from './sync/engine';
+import { AlwaysLeader, MemoryStatusStore, RedisLeaderLock, RedisStatusStore, type LeaderLock, type StatusStore } from './sync/status';
+
+export interface Container {
+  env: Env;
+  provider: FootballDataProvider;
+  matches: MatchRepository;
+  installations: InstallationRepository;
+  bus: Bus;
+  status: StatusStore;
+  lock: LeaderLock;
+  engine: SyncEngine;
+  dispatcher: NotificationDispatcher;
+  readModel: ReadModel;
+  hub: LiveHub;
+  redis?: Redis;
+  readiness: () => Promise<boolean>;
+  close: () => Promise<void>;
+}
+
+export function createProvider(env: Env): FootballDataProvider {
+  if (env.DATA_PROVIDER === 'api-football') {
+    if (!env.API_FOOTBALL_KEY) throw new Error('API_FOOTBALL_KEY manquant');
+    return new ApiFootballProvider({
+      apiKey: env.API_FOOTBALL_KEY,
+      baseUrl: env.API_FOOTBALL_BASE_URL,
+      dailyQuota: env.API_FOOTBALL_DAILY_QUOTA,
+      perMinute: env.API_FOOTBALL_PER_MINUTE,
+      leagues: env.API_FOOTBALL_LEAGUES.split(',').map((s) => s.trim()).filter(Boolean),
+    });
+  }
+  return new DemoProvider({ seed: env.DEMO_SEED, timeScale: env.DEMO_TIME_SCALE, stressMatches: env.DEMO_STRESS_MATCHES });
+}
+
+export async function createContainer(env: Env, log: Logger): Promise<Container> {
+  const provider = createProvider(env);
+  let pool: pg.Pool | undefined;
+  let redis: Redis | undefined;
+  let redisSub: Redis | undefined;
+  let matches: MatchRepository;
+  let installations: InstallationRepository;
+  let bus: Bus;
+  let status: StatusStore;
+  let lock: LeaderLock;
+
+  if (env.DATABASE_URL) {
+    pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 20, idleTimeoutMillis: 30_000 });
+    await migrate(pool);
+    matches = new PgMatchRepository(pool);
+    installations = new PgInstallationRepository(pool);
+  } else {
+    matches = new MemoryMatchRepository();
+    installations = new MemoryInstallationRepository();
+  }
+
+  if (env.REDIS_URL) {
+    redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 3, lazyConnect: false });
+    redisSub = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+    bus = new RedisBus(redis, redisSub);
+    status = new RedisStatusStore(redis);
+    lock = new RedisLeaderLock(redis, `${process.pid}-${randomUUID()}`);
+  } else {
+    bus = new MemoryBus();
+    status = new MemoryStatusStore();
+    lock = new AlwaysLeader();
+  }
+
+  const transport: PushTransport =
+    env.PUSH_TRANSPORT === 'expo' ? new ExpoPushTransport(env.EXPO_ACCESS_TOKEN) : new LogTransport((o, m) => log.info(o, m));
+
+  const engine = new SyncEngine(provider, matches, bus, status, log);
+  const dispatcher = new NotificationDispatcher(matches, installations, transport, log);
+  const readModel = new ReadModel(provider, matches, status);
+  const hub = new LiveHub(bus, provider.environment);
+
+  return {
+    env,
+    provider,
+    matches,
+    installations,
+    bus,
+    status,
+    lock,
+    engine,
+    dispatcher,
+    readModel,
+    hub,
+    ...(redis ? { redis } : {}),
+    readiness: async () => {
+      if (pool) await pool.query('SELECT 1');
+      if (redis) await redis.ping();
+      return true;
+    },
+    close: async () => {
+      await lock.release().catch(() => undefined);
+      await hub.stop();
+      await pool?.end();
+      redis?.disconnect();
+      redisSub?.disconnect();
+    },
+  };
+}

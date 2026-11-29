@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.expo/
+.expo-shared/
+apps/mobile/dist/
+apps/mobile/ios/
+apps/mobile/android/
+web-build/
+*.log
+.DS_Store
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+# Test artefacts
+test-results/
+playwright-report/
