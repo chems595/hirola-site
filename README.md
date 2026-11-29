@@ -16,7 +16,7 @@ docs              Benchmark, fournisseurs, architecture, sécurité, conformité
 
 ## Prérequis
 
-Node.js 22, pnpm 10 (`corepack enable`). Optionnel : Docker (PostgreSQL + Redis), Xcode / Android Studio ou l'app **Expo Go**/un *development build* pour tester sur appareil.
+Node.js 22, pnpm 10 (`corepack enable`). Optionnel : Docker (PostgreSQL + Redis), Xcode / Android Studio ou l'app **Expo Go**/un _development build_ pour tester sur appareil.
 
 ## Démarrer en 2 minutes (mode démonstration, sans base de données)
 
@@ -62,15 +62,15 @@ Voir `FINAL_REPORT.md` §14–16 (EAS Build / EAS Submit, comptes Apple et Googl
 
 ## Documentation
 
-| Document | Contenu |
-|---|---|
-| [`FINAL_REPORT.md`](FINAL_REPORT.md) | Bilan complet, résultats de tests, blocages, prochaines étapes |
-| [`docs/PRODUCT_REQUIREMENTS.md`](docs/PRODUCT_REQUIREMENTS.md) | Exigences et statut de chaque fonctionnalité |
-| [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) | Architecture, choix techniques, temps réel, API |
-| [`docs/FLASHScore_BENCHMARK.md`](docs/FLASHScore_BENCHMARK.md) | Analyse concurrentielle et différenciation |
-| [`docs/DATA_PROVIDER_COMPARISON.md`](docs/DATA_PROVIDER_COMPARISON.md) | Fournisseurs, couverture, coûts, questions contractuelles |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, priorités, monétisation |
-| [`docs/SECURITY_AND_PRIVACY.md`](docs/SECURITY_AND_PRIVACY.md) | Sécurité et RGPD dès la conception |
-| [`docs/security/`](docs/security) | Modèle de menaces, audit interne |
-| [`docs/legal/`](docs/legal) | Registre de conformité et gates, registre RGPD, stores, licences, projets de politique et CGU |
-| [`docs/BRAND_NAMING.md`](docs/BRAND_NAMING.md) | Propositions de noms (non validées) |
+| Document                                                               | Contenu                                                                                       |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`FINAL_REPORT.md`](FINAL_REPORT.md)                                   | Bilan complet, résultats de tests, blocages, prochaines étapes                                |
+| [`docs/PRODUCT_REQUIREMENTS.md`](docs/PRODUCT_REQUIREMENTS.md)         | Exigences et statut de chaque fonctionnalité                                                  |
+| [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md)     | Architecture, choix techniques, temps réel, API                                               |
+| [`docs/FLASHScore_BENCHMARK.md`](docs/FLASHScore_BENCHMARK.md)         | Analyse concurrentielle et différenciation                                                    |
+| [`docs/DATA_PROVIDER_COMPARISON.md`](docs/DATA_PROVIDER_COMPARISON.md) | Fournisseurs, couverture, coûts, questions contractuelles                                     |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md)                                   | Phases, priorités, monétisation                                                               |
+| [`docs/SECURITY_AND_PRIVACY.md`](docs/SECURITY_AND_PRIVACY.md)         | Sécurité et RGPD dès la conception                                                            |
+| [`docs/security/`](docs/security)                                      | Modèle de menaces, audit interne                                                              |
+| [`docs/legal/`](docs/legal)                                            | Registre de conformité et gates, registre RGPD, stores, licences, projets de politique et CGU |
+| [`docs/BRAND_NAMING.md`](docs/BRAND_NAMING.md)                         | Propositions de noms (non validées)                                                           |

@@ -7,14 +7,14 @@ services:
       POSTGRES_USER: pf
       POSTGRES_PASSWORD: pf_dev_only
       POSTGRES_DB: pf
-    ports: ["5432:5432"]
+    ports: ['5432:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pf"]
+      test: ['CMD-SHELL', 'pg_isready -U pf']
       interval: 5s
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ['6379:6379']
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     environment:
@@ -23,13 +23,13 @@ services:
       DATA_PROVIDER: demo
       DATABASE_URL: postgres://pf:pf_dev_only@postgres:5432/pf
       REDIS_URL: redis://redis:6379
-      RUN_SYNC_IN_PROCESS: "false"
+      RUN_SYNC_IN_PROCESS: 'false'
       CORS_ORIGINS: http://localhost:8081,http://localhost:19006
-    ports: ["4000:4000"]
+    ports: ['4000:4000']
     depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
   worker:
     build: { context: ., dockerfile: apps/api/Dockerfile }
-    command: ["node", "dist/worker.js"]
+    command: ['node', 'dist/worker.js']
     environment:
       NODE_ENV: development
       APP_ENV: local

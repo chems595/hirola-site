@@ -1,7 +1,7 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "e2e"
+  - 'apps/*'
+  - 'packages/*'
+  - 'e2e'
 
 # Seules ces dépendances peuvent exécuter des scripts d'installation (supply chain).
 onlyBuiltDependencies:

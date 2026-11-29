@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, 'claude/**']
   pull_request:
 
 permissions:
@@ -15,18 +15,18 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env: { POSTGRES_USER: pf, POSTGRES_PASSWORD: pf, POSTGRES_DB: pf_test }
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: --health-cmd "pg_isready -U pf" --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ['6379:6379']
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
@@ -52,6 +52,6 @@ jobs:
       - run: pnpm --filter @pf/e2e exec playwright install --with-deps chromium
       - name: Export Web
         run: pnpm --filter @pf/mobile export:web
-        env: { EXPO_PUBLIC_API_URL: http://localhost:4010, CI: "1" }
+        env: { EXPO_PUBLIC_API_URL: http://localhost:4010, CI: '1' }
       - run: pnpm --filter @pf/e2e test
-        env: { CI: "1" }
+        env: { CI: '1' }
