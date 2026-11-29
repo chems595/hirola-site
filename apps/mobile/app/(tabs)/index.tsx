@@ -3,7 +3,14 @@
  * Conçu pour rester fluide avec plusieurs centaines de rencontres (FlashList + regroupement
  * mémoïsé + lignes mémoïsées + mises à jour temps réel ciblées).
  */
-import { countByCategory, filterMatches, groupByCompetition, localDateKey, type Match, type MatchStatusCategory } from '@pf/domain';
+import {
+  countByCategory,
+  filterMatches,
+  groupByCompetition,
+  localDateKey,
+  type Match,
+  type MatchStatusCategory,
+} from '@pf/domain';
 import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
@@ -32,7 +39,12 @@ import { radius, space } from '@/theme/tokens';
 
 type Filter = 'all' | MatchStatusCategory | 'favorites';
 type Row =
-  | { type: 'header'; key: string; group: ReturnType<typeof groupByCompetition>[number]; collapsed: boolean }
+  | {
+      type: 'header';
+      key: string;
+      group: ReturnType<typeof groupByCompetition>[number];
+      collapsed: boolean;
+    }
   | { type: 'match'; key: string; match: Match; last: boolean }
   | { type: 'gap'; key: string };
 
@@ -60,7 +72,11 @@ export default function HomeScreen() {
   const groups = useMemo(() => {
     const filtered = filterMatches(
       all,
-      { status: filter === 'favorites' ? 'all' : filter, favoritesOnly: filter === 'favorites', query },
+      {
+        status: filter === 'favorites' ? 'all' : filter,
+        favoritesOnly: filter === 'favorites',
+        query,
+      },
       fav,
     );
     return groupByCompetition(filtered, fav);
@@ -72,7 +88,10 @@ export default function HomeScreen() {
       // Les recherches et filtres stricts déplient tout ; sinon on respecte le choix de l'utilisateur.
       const isCollapsed = !query && (collapsed[g.competition.id] ?? false);
       out.push({ type: 'header', key: `h:${g.competition.id}`, group: g, collapsed: isCollapsed });
-      if (!isCollapsed) g.matches.forEach((m, i) => out.push({ type: 'match', key: m.id, match: m, last: i === g.matches.length - 1 }));
+      if (!isCollapsed)
+        g.matches.forEach((m, i) =>
+          out.push({ type: 'match', key: m.id, match: m, last: i === g.matches.length - 1 }),
+        );
       out.push({ type: 'gap', key: `g:${g.competition.id}` });
     }
     return out;
@@ -89,7 +108,13 @@ export default function HomeScreen() {
       if (item.type === 'header')
         return (
           <View style={{ paddingHorizontal: space.lg }}>
-            <CompetitionHeader competition={item.group.competition} liveCount={item.group.liveCount} total={item.group.matches.length} collapsed={item.collapsed} onToggle={() => toggle(item.group.competition.id)} />
+            <CompetitionHeader
+              competition={item.group.competition}
+              liveCount={item.group.liveCount}
+              total={item.group.matches.length}
+              collapsed={item.collapsed}
+              onToggle={() => toggle(item.group.competition.id)}
+            />
           </View>
         );
       return (
@@ -122,25 +147,78 @@ export default function HomeScreen() {
 
   const header = (
     <View style={{ paddingTop: insets.top + space.sm, backgroundColor: c.bg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.md }}>
-        <BrandMark size={30} color={c.scheme === 'dark' ? c.surfaceHigh : c.text} accent={c.accentFill} />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: space.lg,
+          gap: space.md,
+        }}
+      >
+        <BrandMark
+          size={30}
+          color={c.scheme === 'dark' ? c.surfaceHigh : c.text}
+          accent={c.accentFill}
+        />
         <View style={{ flex: 1 }}>
-          <Text variant="micro" tone="tertiary" style={{ textTransform: 'uppercase' }}>{t('app.name')}</Text>
-          <Text variant="title" numberOfLines={1} style={{ textTransform: rel ? 'none' : 'capitalize' }}>{dayTitle}</Text>
+          <Text variant="micro" tone="tertiary" style={{ textTransform: 'uppercase' }}>
+            {t('app.name')}
+          </Text>
+          <Text
+            variant="title"
+            numberOfLines={1}
+            style={{ textTransform: rel ? 'none' : 'capitalize' }}
+          >
+            {dayTitle}
+          </Text>
         </View>
         {counts.live > 0 ? (
-          <Press onPress={() => setFilter(filter === 'live' ? 'all' : 'live')} highlight={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: c.liveSoft, paddingHorizontal: space.sm, paddingVertical: 4, borderRadius: radius.pill }}>
+          <Press
+            onPress={() => setFilter(filter === 'live' ? 'all' : 'live')}
+            highlight={false}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 2,
+              backgroundColor: c.liveSoft,
+              paddingHorizontal: space.sm,
+              paddingVertical: 4,
+              borderRadius: radius.pill,
+            }}
+          >
             <LiveDot size={6} />
-            <Text variant="label" tone="live">{t('home.liveCount', { count: counts.live })}</Text>
+            <Text variant="label" tone="live">
+              {t('home.liveCount', { count: counts.live })}
+            </Text>
           </Press>
         ) : null}
-        <Press onPress={() => { setSearchOpen((v) => !v); if (searchOpen) setQuery(''); }} accessibilityLabel={t('home.filterPlaceholder')} style={{ padding: space.sm, borderRadius: radius.md }}>
+        <Press
+          onPress={() => {
+            setSearchOpen((v) => !v);
+            if (searchOpen) setQuery('');
+          }}
+          accessibilityLabel={t('home.filterPlaceholder')}
+          style={{ padding: space.sm, borderRadius: radius.md }}
+        >
           <Ionicons name={searchOpen ? 'close' : 'filter'} size={20} color={c.text} />
         </Press>
       </View>
       <DateStrip value={date} today={today} tz={tz} locale={locale} onChange={setDate} />
       {searchOpen ? (
-        <View style={{ marginHorizontal: space.lg, marginBottom: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: c.surface, borderRadius: radius.md, paddingHorizontal: space.md, borderWidth: 1, borderColor: c.border }}>
+        <View
+          style={{
+            marginHorizontal: space.lg,
+            marginBottom: space.sm,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            backgroundColor: c.surface,
+            borderRadius: radius.md,
+            paddingHorizontal: space.md,
+            borderWidth: 1,
+            borderColor: c.border,
+          }}
+        >
           <Ionicons name="search" size={16} color={c.textTertiary} />
           <TextInput
             value={query}
@@ -153,9 +231,24 @@ export default function HomeScreen() {
           />
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.md, flexWrap: 'wrap' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: space.sm,
+          paddingHorizontal: space.lg,
+          paddingBottom: space.md,
+          flexWrap: 'wrap',
+        }}
+      >
         {chips.map((ch) => (
-          <Chip key={ch.key} label={ch.label} count={ch.count ?? null} selected={filter === ch.key} onPress={() => setFilter(ch.key)} left={ch.live && counts.live > 0 ? <LiveDot size={5} /> : undefined} />
+          <Chip
+            key={ch.key}
+            label={ch.label}
+            count={ch.count ?? null}
+            selected={filter === ch.key}
+            onPress={() => setFilter(ch.key)}
+            left={ch.live && counts.live > 0 ? <LiveDot size={5} /> : undefined}
+          />
         ))}
       </View>
       <DataBanner meta={q.data?.meta} />
@@ -164,9 +257,33 @@ export default function HomeScreen() {
 
   let body: React.ReactNode;
   if (q.isPending) body = <MatchListSkeleton />;
-  else if (q.isError && !q.data) body = <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  else if (!all.length) body = <EmptyState title={t('home.noMatchesTitle')} body={t('home.noMatchesBody')} action={date !== today ? { label: t('common.today'), onPress: () => setDate(today) } : undefined} />;
-  else if (!groups.length) body = <EmptyState icon="funnel-outline" title={t('home.noFilterResultTitle')} body={t('home.noFilterResultBody')} action={{ label: t('home.filterAll'), onPress: () => { setFilter('all'); setQuery(''); } }} />;
+  else if (q.isError && !q.data)
+    body = <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  else if (!all.length)
+    body = (
+      <EmptyState
+        title={t('home.noMatchesTitle')}
+        body={t('home.noMatchesBody')}
+        action={
+          date !== today ? { label: t('common.today'), onPress: () => setDate(today) } : undefined
+        }
+      />
+    );
+  else if (!groups.length)
+    body = (
+      <EmptyState
+        icon="funnel-outline"
+        title={t('home.noFilterResultTitle')}
+        body={t('home.noFilterResultBody')}
+        action={{
+          label: t('home.filterAll'),
+          onPress: () => {
+            setFilter('all');
+            setQuery('');
+          },
+        }}
+      />
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -183,7 +300,13 @@ export default function HomeScreen() {
           renderItem={renderItem}
           ListHeaderComponent={header}
           contentContainerStyle={{ paddingBottom: space.xxxl }}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={q.isRefetching}
+              onRefresh={() => void q.refetch()}
+              tintColor={c.accent}
+            />
+          }
           extraData={now}
         />
       )}

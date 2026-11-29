@@ -22,7 +22,11 @@ export class LogTransport implements PushTransport {
   constructor(private readonly log?: (o: object, m: string) => void) {}
   async send(batch: readonly { token: string; message: PushMessage }[]): Promise<PushTicket[]> {
     this.sent.push(...batch);
-    for (const b of batch) this.log?.({ token: `${b.token.slice(0, 12)}…`, title: b.message.title }, 'push (log transport)');
+    for (const b of batch)
+      this.log?.(
+        { token: `${b.token.slice(0, 12)}…`, title: b.message.title },
+        'push (log transport)',
+      );
     return batch.map((b) => ({ token: b.token, ok: true, ticketId: `log-${this.sent.length}` }));
   }
 }
@@ -76,11 +80,21 @@ export class ExpoPushTransport implements PushTransport {
           out.push(
             t.status === 'ok'
               ? { token, ok: true, ...(t.id ? { ticketId: t.id } : {}) }
-              : { token, ok: false, error: t.details?.error ?? t.message ?? 'unknown', tokenInvalid: t.details?.error === 'DeviceNotRegistered' },
+              : {
+                  token,
+                  ok: false,
+                  error: t.details?.error ?? t.message ?? 'unknown',
+                  tokenInvalid: t.details?.error === 'DeviceNotRegistered',
+                },
           );
         });
       } catch (err) {
-        for (const c of chunk) out.push({ token: c.token, ok: false, error: err instanceof Error ? err.message : String(err) });
+        for (const c of chunk)
+          out.push({
+            token: c.token,
+            ok: false,
+            error: err instanceof Error ? err.message : String(err),
+          });
       }
     }
     return out;

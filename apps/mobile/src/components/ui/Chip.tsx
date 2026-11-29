@@ -5,7 +5,19 @@ import { radius, space } from '@/theme/tokens';
 import { Press } from './Pressable';
 import { Text } from './Text';
 
-export function Chip({ label, selected, onPress, left, count }: { label: string; selected: boolean; onPress: () => void; left?: ReactNode; count?: number | null }) {
+export function Chip({
+  label,
+  selected,
+  onPress,
+  left,
+  count,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  left?: ReactNode;
+  count?: number | null;
+}) {
   const c = useTheme();
   return (
     <Press
@@ -27,10 +39,24 @@ export function Chip({ label, selected, onPress, left, count }: { label: string;
       }}
     >
       {left}
-      <Text variant="label" style={{ color: selected ? c.textOnAccent : c.text }}>{label}</Text>
+      <Text variant="label" style={{ color: selected ? c.textOnAccent : c.text }}>
+        {label}
+      </Text>
       {count !== undefined && count !== null ? (
-        <View style={{ minWidth: 18, paddingHorizontal: 5, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? 'rgba(0,0,0,0.12)' : c.surfaceHigh }}>
-          <Text variant="micro" style={{ color: selected ? c.textOnAccent : c.textSecondary }}>{count}</Text>
+        <View
+          style={{
+            minWidth: 18,
+            paddingHorizontal: 5,
+            height: 18,
+            borderRadius: 9,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: selected ? 'rgba(0,0,0,0.12)' : c.surfaceHigh,
+          }}
+        >
+          <Text variant="micro" style={{ color: selected ? c.textOnAccent : c.textSecondary }}>
+            {count}
+          </Text>
         </View>
       ) : null}
     </Press>

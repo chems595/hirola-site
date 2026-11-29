@@ -22,13 +22,31 @@ describe('freshness', () => {
   });
 
   it('match terminé toujours frais ; match censé avoir commencé mais non confirmé = retardé', () => {
-    expect(matchFreshness({ status: 'finished', kickoff: '2026-11-28T20:00:00Z' }, '2026-11-28T22:00:00Z', now)).toBe('fresh');
-    expect(matchFreshness({ status: 'scheduled', kickoff: '2026-11-29T20:15:00Z' }, '2026-11-29T20:10:00Z', now)).toBe('delayed');
+    expect(
+      matchFreshness(
+        { status: 'finished', kickoff: '2026-11-28T20:00:00Z' },
+        '2026-11-28T22:00:00Z',
+        now,
+      ),
+    ).toBe('fresh');
+    expect(
+      matchFreshness(
+        { status: 'scheduled', kickoff: '2026-11-29T20:15:00Z' },
+        '2026-11-29T20:10:00Z',
+        now,
+      ),
+    ).toBe('delayed');
   });
 
   it('extrapolation de minute plafonnée à la fin de période', () => {
-    expect(displayedMinute(40, '2026-11-29T20:27:00Z', now, 45)).toEqual({ minute: 43, overflow: false });
-    expect(displayedMinute(44, '2026-11-29T20:20:00Z', now, 45)).toEqual({ minute: 45, overflow: true });
+    expect(displayedMinute(40, '2026-11-29T20:27:00Z', now, 45)).toEqual({
+      minute: 43,
+      overflow: false,
+    });
+    expect(displayedMinute(44, '2026-11-29T20:20:00Z', now, 45)).toEqual({
+      minute: 45,
+      overflow: true,
+    });
   });
 });
 
@@ -46,7 +64,8 @@ describe('status', () => {
 });
 
 describe('resolveField', () => {
-  const p = (source: Parameters<typeof makeProvenance>[0], at: string) => makeProvenance(source, 'e', at);
+  const p = (source: Parameters<typeof makeProvenance>[0], at: string) =>
+    makeProvenance(source, 'e', at);
 
   it('priorité configurée et corroboration', () => {
     const r = resolveField(

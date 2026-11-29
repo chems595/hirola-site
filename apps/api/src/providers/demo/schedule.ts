@@ -76,7 +76,12 @@ export class DemoSchedule {
     let s = this.scriptCache.get(f.id);
     if (!s) {
       // Le destin « heure à définir » dépend de l'éloignement : on fige le script à la 1re génération.
-      s = generateScript(f, this.universe.teams.get(f.homeId)!, this.universe.teams.get(f.awayId)!, now);
+      s = generateScript(
+        f,
+        this.universe.teams.get(f.homeId)!,
+        this.universe.teams.get(f.awayId)!,
+        now,
+      );
       if (this.scriptCache.size > 50_000) this.scriptCache.clear();
       this.scriptCache.set(f.id, s);
     }
@@ -99,7 +104,12 @@ export class DemoSchedule {
   }
 
   /** Matchs d'une compétition pour une semaine de saison. */
-  fixturesForWeek(comp: DemoCompetitionDef, season: number, week: number, now: Date): DemoFixture[] {
+  fixturesForWeek(
+    comp: DemoCompetitionDef,
+    season: number,
+    week: number,
+    now: Date,
+  ): DemoFixture[] {
     const key = `${comp.id}:${season}:${week}`;
     const hit = this.weekCache.get(key);
     if (hit) return hit;
@@ -118,7 +128,10 @@ export class DemoSchedule {
         const total = weights.reduce((a, b) => a + b, 0);
         let idx = 0;
         weights.forEach((w, day) => {
-          const count = day === weights.length - 1 ? pairs.length - idx : Math.round((w / total) * pairs.length);
+          const count =
+            day === weights.length - 1
+              ? pairs.length - idx
+              : Math.round((w / total) * pairs.length);
           for (let k = 0; k < count && idx < pairs.length; k++, idx++) {
             const [homeId, awayId] = pairs[idx]!;
             const slots = comp.slots ?? ['15:00'];
@@ -146,14 +159,23 @@ export class DemoSchedule {
     return out;
   }
 
-  private knockoutRound(comp: DemoCompetitionDef, season: number, roundIndex: number, now: Date): DemoFixture[] {
-    let teams = new Rng(`${this.seed}:${comp.id}:${season}:draw`).shuffle([...comp.teamIds]).slice(0, 16);
+  private knockoutRound(
+    comp: DemoCompetitionDef,
+    season: number,
+    roundIndex: number,
+    now: Date,
+  ): DemoFixture[] {
+    let teams = new Rng(`${this.seed}:${comp.id}:${season}:draw`)
+      .shuffle([...comp.teamIds])
+      .slice(0, 16);
     let fixtures: DemoFixture[] = [];
     const labels = ['Huitièmes de finale', 'Quarts de finale', 'Demi-finales', 'Finale'];
     for (let r = 0; r <= roundIndex; r++) {
       if (r > 0) teams = fixtures.map((f) => this.winnerOf(f, now));
       const week = comp.roundWeeks![r]!;
-      const day = new Date(seasonStart(season).getTime() + week * WEEK + (comp.roundWeekday ?? 5) * DAY);
+      const day = new Date(
+        seasonStart(season).getTime() + week * WEEK + (comp.roundWeekday ?? 5) * DAY,
+      );
       const slots = comp.slots ?? ['20:00'];
       fixtures = [];
       for (let i = 0; i + 1 < teams.length; i += 2) {
@@ -184,7 +206,10 @@ export class DemoSchedule {
     const compact = dateKey.replaceAll('-', '');
     const count = comp.format === 'showcase' ? 36 : this.stressMatches;
     for (let i = 0; i < count; i++) {
-      const offsetMin = comp.format === 'showcase' ? 10 + i * 40 : 8 * 60 + Math.floor((i * (16 * 60)) / Math.max(count, 1));
+      const offsetMin =
+        comp.format === 'showcase'
+          ? 10 + i * 40
+          : 8 * 60 + Math.floor((i * (16 * 60)) / Math.max(count, 1));
       const a = rng.pick(comp.teamIds);
       let b = rng.pick(comp.teamIds);
       while (b === a) b = rng.pick(comp.teamIds);
@@ -239,13 +264,17 @@ export class DemoSchedule {
     if (daily) {
       const comp = this.comps.get(daily[1] === 'show' ? 'c_demo_showcase' : 'c_demo_friendlies');
       if (!comp) return null;
-      return this.dailyFixtures(comp, `${daily[2]}-${daily[3]}-${daily[4]}`)[Number(daily[5])] ?? null;
+      return (
+        this.dailyFixtures(comp, `${daily[2]}-${daily[3]}-${daily[4]}`)[Number(daily[5])] ?? null
+      );
     }
     const m = /^m_demo_(.+)_(\d{4})_(-?\d+)_(\d+)$/.exec(id);
     if (!m) return null;
     const comp = this.comps.get(`c_demo_${m[1]}`);
     if (!comp) return null;
-    return this.fixturesForWeek(comp, Number(m[2]), Number(m[3]), now).find((f) => f.id === id) ?? null;
+    return (
+      this.fixturesForWeek(comp, Number(m[2]), Number(m[3]), now).find((f) => f.id === id) ?? null
+    );
   }
 
   /** Tous les matchs d'une compétition sur une saison (championnats et coupes). */
@@ -255,7 +284,8 @@ export class DemoSchedule {
       const rounds = 2 * (comp.teamIds.length - 1);
       for (let w = 0; w < rounds; w++) out.push(...this.fixturesForWeek(comp, season, w, now));
     } else if (comp.format === 'knockout') {
-      for (const w of comp.roundWeeks ?? []) out.push(...this.fixturesForWeek(comp, season, w, now));
+      for (const w of comp.roundWeeks ?? [])
+        out.push(...this.fixturesForWeek(comp, season, w, now));
     }
     return out;
   }
@@ -269,7 +299,8 @@ export class DemoSchedule {
       if (!comp.teamIds.includes(teamId)) continue;
       for (const s of seasons) {
         for (const f of this.seasonFixtures(comp, s, now)) {
-          if ((f.homeId === teamId || f.awayId === teamId) && f.kickoff >= from && f.kickoff < to) out.push(f);
+          if ((f.homeId === teamId || f.awayId === teamId) && f.kickoff >= from && f.kickoff < to)
+            out.push(f);
         }
       }
     }

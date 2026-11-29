@@ -1,7 +1,18 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Platform, Pressable as RNPressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import {
+  Platform,
+  Pressable as RNPressable,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const APressable = Animated.createAnimatedComponent(RNPressable);
@@ -16,7 +27,17 @@ export interface PressProps extends Omit<PressableProps, 'style' | 'children'> {
   highlight?: boolean;
 }
 
-export function Press({ children, style, haptic = false, scale = 0.98, highlight = true, onPressIn, onPressOut, onPress, ...rest }: PressProps) {
+export function Press({
+  children,
+  style,
+  haptic = false,
+  scale = 0.98,
+  highlight = true,
+  onPressIn,
+  onPressOut,
+  onPress,
+  ...rest
+}: PressProps) {
   const c = useTheme();
   const s = useSharedValue(1);
   const bg = useSharedValue(0);

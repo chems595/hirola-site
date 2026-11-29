@@ -8,9 +8,12 @@ import { startDispatchLoop } from './notifications/dispatcher';
 import { startSyncLoop } from './sync/engine';
 
 const log = {
-  info: (o: object, m?: string) => console.log(JSON.stringify({ level: 'info', time: new Date().toISOString(), msg: m, ...o })),
-  warn: (o: object, m?: string) => console.warn(JSON.stringify({ level: 'warn', time: new Date().toISOString(), msg: m, ...o })),
-  error: (o: object, m?: string) => console.error(JSON.stringify({ level: 'error', time: new Date().toISOString(), msg: m, ...o })),
+  info: (o: object, m?: string) =>
+    console.log(JSON.stringify({ level: 'info', time: new Date().toISOString(), msg: m, ...o })),
+  warn: (o: object, m?: string) =>
+    console.warn(JSON.stringify({ level: 'warn', time: new Date().toISOString(), msg: m, ...o })),
+  error: (o: object, m?: string) =>
+    console.error(JSON.stringify({ level: 'error', time: new Date().toISOString(), msg: m, ...o })),
 };
 
 /** Durée de conservation des installations inactives (voir DATA_PROTECTION_REGISTER.md). */
@@ -22,7 +25,9 @@ async function main(): Promise<void> {
   const stopSync = startSyncLoop(c.engine, c.lock, log);
   const stopDispatch = startDispatchLoop(c.dispatcher, log);
   const retention = setInterval(async () => {
-    const n = await c.installations.purgeInactive(new Date(Date.now() - INSTALLATION_RETENTION_DAYS * 86_400_000)).catch(() => 0);
+    const n = await c.installations
+      .purgeInactive(new Date(Date.now() - INSTALLATION_RETENTION_DAYS * 86_400_000))
+      .catch(() => 0);
     if (n) log.info({ purged: n }, 'retention purge');
   }, 6 * 3_600_000);
   log.info({ provider: c.provider.id, environment: c.provider.environment }, 'worker started');

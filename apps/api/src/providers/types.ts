@@ -52,7 +52,10 @@ export interface FootballDataProvider {
 
   getStandings(competitionId: string): Promise<Standings | null>;
   getTopScorers(competitionId: string): Promise<TopScorerRow[] | null>;
-  getCompetitionMatches(competitionId: string, range: { from: string; to: string }): Promise<Match[]>;
+  getCompetitionMatches(
+    competitionId: string,
+    range: { from: string; to: string },
+  ): Promise<Match[]>;
   getTeam(teamId: string): Promise<Team | null>;
   getTeamSquad(teamId: string): Promise<Player[] | null>;
   getTeamMatches(teamId: string, range: { from: string; to: string }): Promise<Match[]>;

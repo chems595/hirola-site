@@ -1,4 +1,12 @@
-import type { ApiEnvelope, DayMatches, LiveTopic, Match, MatchChange, MatchDetail, ServerMessage } from '@pf/domain';
+import type {
+  ApiEnvelope,
+  DayMatches,
+  LiveTopic,
+  Match,
+  MatchChange,
+  MatchDetail,
+  ServerMessage,
+} from '@pf/domain';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
@@ -70,7 +78,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     }
     client.start();
     // Économie de batterie : pas de socket en arrière-plan.
-    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? client.start() : client.stop()));
+    const sub = AppState.addEventListener('change', (s) =>
+      s === 'active' ? client.start() : client.stop(),
+    );
     return () => {
       sub.remove();
       client.stop();
@@ -88,4 +98,3 @@ export function useLiveTopic(topic: LiveTopic | null): void {
     return client.subscribe(topic);
   }, [client, topic]);
 }
-

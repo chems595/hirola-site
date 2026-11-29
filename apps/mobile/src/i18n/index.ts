@@ -41,7 +41,15 @@ export function intlLocale(lang: Language): string {
 
 const i18n = createInstance();
 void i18n.use(initReactI18next).init({
-  resources: { fr: { translation: fr }, en: { translation: en }, es: { translation: es }, de: { translation: de }, it: { translation: it }, pt: { translation: pt }, ar: { translation: ar } },
+  resources: {
+    fr: { translation: fr },
+    en: { translation: en },
+    es: { translation: es },
+    de: { translation: de },
+    it: { translation: it },
+    pt: { translation: pt },
+    ar: { translation: ar },
+  },
   lng: deviceLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

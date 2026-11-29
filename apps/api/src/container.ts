@@ -16,7 +16,14 @@ import { MemoryInstallationRepository, MemoryMatchRepository } from './store/mem
 import { PgInstallationRepository, PgMatchRepository } from './store/postgres';
 import type { InstallationRepository, MatchRepository } from './store/types';
 import { SyncEngine, type Logger } from './sync/engine';
-import { AlwaysLeader, MemoryStatusStore, RedisLeaderLock, RedisStatusStore, type LeaderLock, type StatusStore } from './sync/status';
+import {
+  AlwaysLeader,
+  MemoryStatusStore,
+  RedisLeaderLock,
+  RedisStatusStore,
+  type LeaderLock,
+  type StatusStore,
+} from './sync/status';
 
 export interface Container {
   env: Env;
@@ -43,10 +50,16 @@ export function createProvider(env: Env): FootballDataProvider {
       baseUrl: env.API_FOOTBALL_BASE_URL,
       dailyQuota: env.API_FOOTBALL_DAILY_QUOTA,
       perMinute: env.API_FOOTBALL_PER_MINUTE,
-      leagues: env.API_FOOTBALL_LEAGUES.split(',').map((s) => s.trim()).filter(Boolean),
+      leagues: env.API_FOOTBALL_LEAGUES.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
     });
   }
-  return new DemoProvider({ seed: env.DEMO_SEED, timeScale: env.DEMO_TIME_SCALE, stressMatches: env.DEMO_STRESS_MATCHES });
+  return new DemoProvider({
+    seed: env.DEMO_SEED,
+    timeScale: env.DEMO_TIME_SCALE,
+    stressMatches: env.DEMO_STRESS_MATCHES,
+  });
 }
 
 export async function createContainer(env: Env, log: Logger): Promise<Container> {
@@ -83,7 +96,9 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
   }
 
   const transport: PushTransport =
-    env.PUSH_TRANSPORT === 'expo' ? new ExpoPushTransport(env.EXPO_ACCESS_TOKEN) : new LogTransport((o, m) => log.info(o, m));
+    env.PUSH_TRANSPORT === 'expo'
+      ? new ExpoPushTransport(env.EXPO_ACCESS_TOKEN)
+      : new LogTransport((o, m) => log.info(o, m));
 
   const engine = new SyncEngine(provider, matches, bus, status, log);
   const dispatcher = new NotificationDispatcher(matches, installations, transport, log);

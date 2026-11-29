@@ -70,12 +70,7 @@ export interface ShootoutKickEvent extends BaseEvent {
 }
 
 export type MatchEvent =
-  | GoalEvent
-  | MissedPenaltyEvent
-  | CardEvent
-  | SubstitutionEvent
-  | VarEvent
-  | ShootoutKickEvent;
+  GoalEvent | MissedPenaltyEvent | CardEvent | SubstitutionEvent | VarEvent | ShootoutKickEvent;
 
 /** Tri chronologique stable. */
 export function compareEvents(a: MatchEvent, b: MatchEvent): number {

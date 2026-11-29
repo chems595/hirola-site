@@ -28,7 +28,14 @@ export interface SettingsState {
   setQuietHours: (q: { start: string; end: string } | null) => void;
 }
 
-export const DEFAULT_CATEGORIES: NotificationCategory[] = ['kickoff', 'goal', 'goal_cancelled', 'red_card', 'full_time', 'lineups'];
+export const DEFAULT_CATEGORIES: NotificationCategory[] = [
+  'kickoff',
+  'goal',
+  'goal_cancelled',
+  'red_card',
+  'full_time',
+  'lineups',
+];
 
 export const useSettings = create<SettingsState>()(
   persist(
@@ -48,7 +55,11 @@ export const useSettings = create<SettingsState>()(
       setCompact: (compact) => set({ compact }),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
       toggleCategory: (c) =>
-        set((s) => ({ categories: s.categories.includes(c) ? s.categories.filter((x) => x !== c) : [...s.categories, c] })),
+        set((s) => ({
+          categories: s.categories.includes(c)
+            ? s.categories.filter((x) => x !== c)
+            : [...s.categories, c],
+        })),
       setQuietHours: (quietHours) => set({ quietHours }),
     }),
     { name: 'pf.settings.v1', storage: persistStorage, version: 1 },

@@ -11,7 +11,12 @@ export interface StatusDisplay {
   minute: string | null;
 }
 
-export function statusDisplay(m: Match, t: TFunction, now: Date, kickoffLabel: string): StatusDisplay {
+export function statusDisplay(
+  m: Match,
+  t: TFunction,
+  now: Date,
+  kickoffLabel: string,
+): StatusDisplay {
   switch (m.status) {
     case 'scheduled':
       return { label: kickoffLabel, tone: 'neutral', minute: null };
@@ -48,7 +53,8 @@ export function statusDisplay(m: Match, t: TFunction, now: Date, kickoffLabel: s
       if (!m.clock) return { label: t('status.live'), tone: 'live', minute: null };
       // Extrapolation douce entre deux synchronisations, plafonnée à la fin de période.
       const end = periodEndFor(m.status, m.clock.elapsed);
-      if (m.clock.extra) return { label: '', tone: 'live', minute: `${m.clock.elapsed}+${m.clock.extra}'` };
+      if (m.clock.extra)
+        return { label: '', tone: 'live', minute: `${m.clock.elapsed}+${m.clock.extra}'` };
       const d = displayedMinute(m.clock.elapsed, m.clock.measuredAt, now, end);
       return { label: '', tone: 'live', minute: d.overflow ? `${d.minute}+'` : `${d.minute}'` };
     }

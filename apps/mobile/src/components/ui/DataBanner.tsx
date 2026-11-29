@@ -29,23 +29,55 @@ export function useIsOffline(): boolean {
   return offline;
 }
 
-export function DataBanner({ meta, showDemo = true }: { meta?: ResponseMeta | null; showDemo?: boolean }) {
+export function DataBanner({
+  meta,
+  showDemo = true,
+}: {
+  meta?: ResponseMeta | null;
+  showDemo?: boolean;
+}) {
   const { t } = useTranslation();
   const c = useTheme();
   const offline = useIsOffline();
   const liveProvider = useLiveStatus((s) => s.providerHealthy);
   const connection = useLiveStatus((s) => s.connection);
 
-  const items: { key: string; icon: keyof typeof Ionicons.glyphMap; text: string; tone: 'demo' | 'warning' | 'danger' | 'info' }[] = [];
-  if (offline) items.push({ key: 'offline', icon: 'cloud-offline-outline', text: t('banner.offline'), tone: 'danger' });
+  const items: {
+    key: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    text: string;
+    tone: 'demo' | 'warning' | 'danger' | 'info';
+  }[] = [];
+  if (offline)
+    items.push({
+      key: 'offline',
+      icon: 'cloud-offline-outline',
+      text: t('banner.offline'),
+      tone: 'danger',
+    });
   else {
     const providerDown = liveProvider === false || meta?.providerHealthy === false;
-    if (providerDown) items.push({ key: 'provider', icon: 'warning-outline', text: t('banner.providerDown'), tone: 'warning' });
-    else if (meta?.freshness === 'stale') items.push({ key: 'stale', icon: 'time-outline', text: t('banner.stale'), tone: 'warning' });
-    else if (meta?.freshness === 'delayed') items.push({ key: 'delayed', icon: 'time-outline', text: t('banner.delayed'), tone: 'info' });
-    if (connection === 'reconnecting') items.push({ key: 'reco', icon: 'sync-outline', text: t('banner.reconnecting'), tone: 'info' });
+    if (providerDown)
+      items.push({
+        key: 'provider',
+        icon: 'warning-outline',
+        text: t('banner.providerDown'),
+        tone: 'warning',
+      });
+    else if (meta?.freshness === 'stale')
+      items.push({ key: 'stale', icon: 'time-outline', text: t('banner.stale'), tone: 'warning' });
+    else if (meta?.freshness === 'delayed')
+      items.push({ key: 'delayed', icon: 'time-outline', text: t('banner.delayed'), tone: 'info' });
+    if (connection === 'reconnecting')
+      items.push({
+        key: 'reco',
+        icon: 'sync-outline',
+        text: t('banner.reconnecting'),
+        tone: 'info',
+      });
   }
-  if (showDemo && meta?.environment === 'demo') items.push({ key: 'demo', icon: 'flask-outline', text: t('banner.demo'), tone: 'demo' });
+  if (showDemo && meta?.environment === 'demo')
+    items.push({ key: 'demo', icon: 'flask-outline', text: t('banner.demo'), tone: 'demo' });
   if (!items.length) return null;
 
   const colors = {
@@ -62,10 +94,20 @@ export function DataBanner({ meta, showDemo = true }: { meta?: ResponseMeta | nu
           entering={FadeInDown.duration(220)}
           exiting={FadeOutUp.duration(160)}
           accessibilityRole="alert"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors[i.tone].bg, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 7 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            backgroundColor: colors[i.tone].bg,
+            borderRadius: radius.md,
+            paddingHorizontal: space.md,
+            paddingVertical: 7,
+          }}
         >
           <Ionicons name={i.icon} size={14} color={colors[i.tone].fg} />
-          <Text variant="caption" style={{ color: colors[i.tone].fg, flex: 1 }}>{i.text}</Text>
+          <Text variant="caption" style={{ color: colors[i.tone].fg, flex: 1 }}>
+            {i.text}
+          </Text>
         </Animated.View>
       ))}
     </View>

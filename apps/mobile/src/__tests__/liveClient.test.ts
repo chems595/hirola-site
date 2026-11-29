@@ -41,11 +41,20 @@ describe('LiveClient', () => {
   it('ré-abonne les sujets après reconnexion et transmet les messages', () => {
     const messages: unknown[] = [];
     const states: string[] = [];
-    const c = new LiveClient({ url: 'ws://x', onMessage: (m) => messages.push(m), onState: (s) => states.push(s), WebSocketImpl: FakeWS as unknown as typeof WebSocket, random: () => 0 });
+    const c = new LiveClient({
+      url: 'ws://x',
+      onMessage: (m) => messages.push(m),
+      onState: (s) => states.push(s),
+      WebSocketImpl: FakeWS as unknown as typeof WebSocket,
+      random: () => 0,
+    });
     c.start();
     const unsub = c.subscribe('match:1');
     FakeWS.instances[0]!.open();
-    expect(FakeWS.instances[0]!.sent.map((s) => JSON.parse(s))).toContainEqual({ type: 'subscribe', topics: ['match:1'] });
+    expect(FakeWS.instances[0]!.sent.map((s) => JSON.parse(s))).toContainEqual({
+      type: 'subscribe',
+      topics: ['match:1'],
+    });
     FakeWS.instances[0]!.onmessage?.({ data: JSON.stringify({ type: 'pong', at: 1 }) });
     expect(messages).toEqual([{ type: 'pong', at: 1 }]);
 
@@ -55,16 +64,27 @@ describe('LiveClient', () => {
     jest.advanceTimersByTime(300);
     expect(FakeWS.instances).toHaveLength(2);
     FakeWS.instances[1]!.open();
-    expect(FakeWS.instances[1]!.sent.map((s) => JSON.parse(s))).toContainEqual({ type: 'subscribe', topics: ['match:1'] });
+    expect(FakeWS.instances[1]!.sent.map((s) => JSON.parse(s))).toContainEqual({
+      type: 'subscribe',
+      topics: ['match:1'],
+    });
 
     unsub();
-    expect(FakeWS.instances[1]!.sent.map((s) => JSON.parse(s))).toContainEqual({ type: 'unsubscribe', topics: ['match:1'] });
+    expect(FakeWS.instances[1]!.sent.map((s) => JSON.parse(s))).toContainEqual({
+      type: 'unsubscribe',
+      topics: ['match:1'],
+    });
     c.stop();
     expect(states.at(-1)).toBe('closed');
   });
 
   it('compteur de références : deux écrans sur le même sujet', () => {
-    const c = new LiveClient({ url: 'ws://x', onMessage: () => undefined, onState: () => undefined, WebSocketImpl: FakeWS as unknown as typeof WebSocket });
+    const c = new LiveClient({
+      url: 'ws://x',
+      onMessage: () => undefined,
+      onState: () => undefined,
+      WebSocketImpl: FakeWS as unknown as typeof WebSocket,
+    });
     c.start();
     FakeWS.instances[0]!.open();
     const a = c.subscribe('live');
@@ -77,7 +97,14 @@ describe('LiveClient', () => {
   });
 
   it('message illisible ignoré sans planter', () => {
-    const c = new LiveClient({ url: 'ws://x', onMessage: () => { throw new Error('ne doit pas être appelé'); }, onState: () => undefined, WebSocketImpl: FakeWS as unknown as typeof WebSocket });
+    const c = new LiveClient({
+      url: 'ws://x',
+      onMessage: () => {
+        throw new Error('ne doit pas être appelé');
+      },
+      onState: () => undefined,
+      WebSocketImpl: FakeWS as unknown as typeof WebSocket,
+    });
     c.start();
     FakeWS.instances[0]!.open();
     expect(() => FakeWS.instances[0]!.onmessage?.({ data: '{oops' })).not.toThrow();

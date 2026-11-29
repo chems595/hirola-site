@@ -23,7 +23,17 @@ import {
   type TeamStatLine,
   type VarDecision,
 } from '@pf/domain';
-import type { AfCoverage, AfEvent, AfFixture, AfLeague, AfLineup, AfLineupPlayer, AfStanding, AfTeamRef, AfTeamStatistics } from './types';
+import type {
+  AfCoverage,
+  AfEvent,
+  AfFixture,
+  AfLeague,
+  AfLineup,
+  AfLineupPlayer,
+  AfStanding,
+  AfTeamRef,
+  AfTeamStatistics,
+} from './types';
 
 const P = 'api-football' as const;
 
@@ -80,13 +90,34 @@ export function mapCoverage(c: AfCoverage | undefined | null): CoverageFlags | n
 }
 
 /** Rang éditorial par défaut (surchargé par la configuration produit). */
-const TIERS: Record<number, number> = { 2: 1, 39: 1, 140: 1, 135: 1, 78: 1, 61: 1, 3: 2, 848: 3, 1: 1, 4: 1 };
+const TIERS: Record<number, number> = {
+  2: 1,
+  39: 1,
+  140: 1,
+  135: 1,
+  78: 1,
+  61: 1,
+  3: 2,
+  848: 3,
+  1: 1,
+  4: 1,
+};
 
 function teamRef(t: AfTeamRef): TeamRef {
-  return { id: ids.team(t.id), name: t.name, shortName: t.name, code: null, logoUrl: null, color: null };
+  return {
+    id: ids.team(t.id),
+    name: t.name,
+    shortName: t.name,
+    code: null,
+    logoUrl: null,
+    color: null,
+  };
 }
 
-export function competitionRef(f: AfFixture['league'], type: 'league' | 'cup' = 'league'): CompetitionRef {
+export function competitionRef(
+  f: AfFixture['league'],
+  type: 'league' | 'cup' = 'league',
+): CompetitionRef {
   return {
     id: ids.competition(f.id),
     name: f.name,
@@ -104,10 +135,26 @@ export function mapCompetition(l: AfLeague, fetchedAt: Date) {
   const current = l.seasons.find((s) => s.current) ?? l.seasons[l.seasons.length - 1];
   return {
     competition: {
-      ...competitionRef({ id: l.league.id, name: l.league.name, country: l.country.name, season: current?.year ?? 0, round: null }, l.league.type === 'Cup' ? 'cup' : 'league'),
+      ...competitionRef(
+        {
+          id: l.league.id,
+          name: l.league.name,
+          country: l.country.name,
+          season: current?.year ?? 0,
+          round: null,
+        },
+        l.league.type === 'Cup' ? 'cup' : 'league',
+      ),
       country: { code: l.country.code ?? l.country.name, name: l.country.name },
       externalIds: { [P]: String(l.league.id) },
-      currentSeason: current ? { id: `${ids.competition(l.league.id)}_${current.year}`, label: String(current.year), startDate: current.start, endDate: current.end } : null,
+      currentSeason: current
+        ? {
+            id: `${ids.competition(l.league.id)}_${current.year}`,
+            label: String(current.year),
+            startDate: current.start,
+            endDate: current.end,
+          }
+        : null,
     },
     coverage: mapCoverage(current?.coverage),
     fetchedAt,
@@ -131,19 +178,39 @@ export function mapFixture(f: AfFixture, fetchedAt: Date): Match {
     }
   }
   const s = f.score;
-  const pair = (x: { home: number | null; away: number | null }) => (x.home === null && x.away === null ? null : { home: x.home, away: x.away });
-  const winner = f.teams.home.winner === true ? 'home' : f.teams.away.winner === true ? 'away' : ['finished', 'finished_after_extra_time'].includes(status) && f.goals.home !== null && f.goals.home === f.goals.away ? 'draw' : null;
+  const pair = (x: { home: number | null; away: number | null }) =>
+    x.home === null && x.away === null ? null : { home: x.home, away: x.away };
+  const winner =
+    f.teams.home.winner === true
+      ? 'home'
+      : f.teams.away.winner === true
+        ? 'away'
+        : ['finished', 'finished_after_extra_time'].includes(status) &&
+            f.goals.home !== null &&
+            f.goals.home === f.goals.away
+          ? 'draw'
+          : null;
   const at = fetchedAt.toISOString();
   return {
     id: ids.match(f.fixture.id),
     competition: competitionRef(f.league),
-    season: { id: `${ids.competition(f.league.id)}_${f.league.season}`, label: String(f.league.season), startDate: null, endDate: null },
+    season: {
+      id: `${ids.competition(f.league.id)}_${f.league.season}`,
+      label: String(f.league.season),
+      startDate: null,
+      endDate: null,
+    },
     round: f.league.round,
     kickoff: new Date(f.fixture.timestamp * 1000).toISOString(),
     status,
     clock:
-      f.fixture.status.elapsed !== null && ['first_half', 'second_half', 'extra_time', 'live_unknown_phase'].includes(status)
-        ? { elapsed: f.fixture.status.elapsed, extra: f.fixture.status.extra ?? null, measuredAt: at }
+      f.fixture.status.elapsed !== null &&
+      ['first_half', 'second_half', 'extra_time', 'live_unknown_phase'].includes(status)
+        ? {
+            elapsed: f.fixture.status.elapsed,
+            extra: f.fixture.status.extra ?? null,
+            measuredAt: at,
+          }
         : null,
     home: teamRef(f.teams.home),
     away: teamRef(f.teams.away),
@@ -155,7 +222,14 @@ export function mapFixture(f: AfFixture, fetchedAt: Date): Match {
       penalties: pair(s.penalty),
     },
     winner,
-    venue: f.fixture.venue.name ? { id: f.fixture.venue.id ? String(f.fixture.venue.id) : null, name: f.fixture.venue.name, city: f.fixture.venue.city, capacity: null } : null,
+    venue: f.fixture.venue.name
+      ? {
+          id: f.fixture.venue.id ? String(f.fixture.venue.id) : null,
+          name: f.fixture.venue.name,
+          city: f.fixture.venue.city,
+          capacity: null,
+        }
+      : null,
     referee: f.fixture.referee,
     redCards,
     hasLineups: (f.lineups?.length ?? 0) > 0,
@@ -165,7 +239,14 @@ export function mapFixture(f: AfFixture, fetchedAt: Date): Match {
   };
 }
 
-const person = (p: { id: number | null; name: string | null }) => (p.id !== null || p.name ? { id: p.id !== null ? ids.player(p.id) : `p_af_unknown_${p.name}`, name: p.name ?? '—', photoUrl: null } : null);
+const person = (p: { id: number | null; name: string | null }) =>
+  p.id !== null || p.name
+    ? {
+        id: p.id !== null ? ids.player(p.id) : `p_af_unknown_${p.name}`,
+        name: p.name ?? '—',
+        photoUrl: null,
+      }
+    : null;
 
 function varDecision(detail: string): VarDecision {
   const d = detail.toLowerCase();
@@ -197,7 +278,13 @@ export function mapEvents(f: AfFixture, fetchedAt: Date): MatchEvent[] {
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
     const id = `${f.fixture.id}:${base}:${n}`;
-    const common = { id, minute: e.time.elapsed, extraMinute: e.time.extra, side, provenance: makeProvenance(P, id, fetchedAt) };
+    const common = {
+      id,
+      minute: e.time.elapsed,
+      extraMinute: e.time.extra,
+      side,
+      provenance: makeProvenance(P, id, fetchedAt),
+    };
     const detail = e.detail.toLowerCase();
     if (type === 'goal') {
       if (detail === 'missed penalty') {
@@ -215,13 +302,29 @@ export function mapEvents(f: AfFixture, fetchedAt: Date): MatchEvent[] {
         cancelled: false,
       });
     } else if (type === 'card') {
-      const kind = detail.includes('yellow') && detail.includes('red') ? 'second_yellow' : detail.includes('red') ? 'red' : 'yellow';
+      const kind =
+        detail.includes('yellow') && detail.includes('red')
+          ? 'second_yellow'
+          : detail.includes('red')
+            ? 'red'
+            : 'yellow';
       out.push({ ...common, type: 'card', kind, player: person(e.player), reason: e.comments });
     } else if (type === 'subst') {
       // Convention API-Football : `player` = sortant, `assist` = entrant (à confirmer en test réel).
-      out.push({ ...common, type: 'substitution', playerOut: person(e.player), playerIn: person(e.assist) });
+      out.push({
+        ...common,
+        type: 'substitution',
+        playerOut: person(e.player),
+        playerIn: person(e.assist),
+      });
     } else if (type === 'var') {
-      out.push({ ...common, type: 'var', decision: varDecision(e.detail), player: person(e.player), detail: e.detail });
+      out.push({
+        ...common,
+        type: 'var',
+        decision: varDecision(e.detail),
+        player: person(e.player),
+        detail: e.detail,
+      });
     }
   }
   // Annulations VAR
@@ -229,7 +332,14 @@ export function mapEvents(f: AfFixture, fetchedAt: Date): MatchEvent[] {
     if (v.type !== 'var' || v.decision !== 'goal_cancelled') continue;
     const goal = [...out]
       .reverse()
-      .find((g) => g.type === 'goal' && !g.cancelled && g.side === v.side && v.minute - g.minute >= 0 && v.minute - g.minute <= 3);
+      .find(
+        (g) =>
+          g.type === 'goal' &&
+          !g.cancelled &&
+          g.side === v.side &&
+          v.minute - g.minute >= 0 &&
+          v.minute - g.minute <= 3,
+      );
     if (goal && goal.type === 'goal') goal.cancelled = true;
   }
   // Score après chaque but, uniquement si la reconstruction est cohérente avec le score officiel.
@@ -273,7 +383,11 @@ function statValue(v: number | string | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export function mapStatistics(f: AfFixture, stats: AfTeamStatistics[] | undefined, fetchedAt: Date): MatchStatistics | null {
+export function mapStatistics(
+  f: AfFixture,
+  stats: AfTeamStatistics[] | undefined,
+  fetchedAt: Date,
+): MatchStatistics | null {
   if (!stats?.length) return null;
   const home = stats.find((s) => s.team.id === f.teams.home.id);
   const away = stats.find((s) => s.team.id === f.teams.away.id);
@@ -289,7 +403,13 @@ export function mapStatistics(f: AfFixture, stats: AfTeamStatistics[] | undefine
     if (hv === null && av === null) continue;
     lines.push({ key: def.key, unit: def.unit, home: hv, away: av });
   }
-  return lines.length ? { matchId: ids.match(f.fixture.id), lines, provenance: makeProvenance(P, `${f.fixture.id}:stats`, fetchedAt) } : null;
+  return lines.length
+    ? {
+        matchId: ids.match(f.fixture.id),
+        lines,
+        provenance: makeProvenance(P, `${f.fixture.id}:stats`, fetchedAt),
+      }
+    : null;
 }
 
 function mapLineupPlayer(p: AfLineupPlayer, starter: boolean): LineupPlayer {
@@ -304,7 +424,11 @@ function mapLineupPlayer(p: AfLineupPlayer, starter: boolean): LineupPlayer {
   };
 }
 
-export function mapLineups(f: AfFixture, lineups: AfLineup[] | undefined, fetchedAt: Date): MatchLineups | null {
+export function mapLineups(
+  f: AfFixture,
+  lineups: AfLineup[] | undefined,
+  fetchedAt: Date,
+): MatchLineups | null {
   if (!lineups || lineups.length < 2) return null;
   const find = (teamId: number) => lineups.find((l) => l.team.id === teamId);
   const h = find(f.teams.home.id);
@@ -313,18 +437,34 @@ export function mapLineups(f: AfFixture, lineups: AfLineup[] | undefined, fetche
   const side = (l: AfLineup, t: AfTeamRef) => ({
     team: teamRef(t),
     formation: l.formation,
-    coach: l.coach.name ? { id: `coach_af_${l.coach.id ?? l.coach.name}`, name: l.coach.name, photoUrl: null } : null,
+    coach: l.coach.name
+      ? { id: `coach_af_${l.coach.id ?? l.coach.name}`, name: l.coach.name, photoUrl: null }
+      : null,
     starters: l.startXI.map((p) => mapLineupPlayer(p, true)),
     substitutes: l.substitutes.map((p) => mapLineupPlayer(p, false)),
   });
-  return { matchId: ids.match(f.fixture.id), kind: 'confirmed', home: side(h, f.teams.home), away: side(a, f.teams.away), provenance: makeProvenance(P, `${f.fixture.id}:lineups`, fetchedAt) };
+  return {
+    matchId: ids.match(f.fixture.id),
+    kind: 'confirmed',
+    home: side(h, f.teams.home),
+    away: side(a, f.teams.away),
+    provenance: makeProvenance(P, `${f.fixture.id}:lineups`, fetchedAt),
+  };
 }
 
 export function mapStandings(s: AfStanding, fetchedAt: Date): Standings {
   const zone = (d: string | null) => {
     if (!d) return null;
     const l = d.toLowerCase();
-    const kind = l.includes('relegation') ? 'relegation' : l.includes('promotion') ? 'promotion' : l.includes('champions') || l.includes('europa') || l.includes('conference') ? 'continental' : l.includes('play') ? 'playoff' : 'other';
+    const kind = l.includes('relegation')
+      ? 'relegation'
+      : l.includes('promotion')
+        ? 'promotion'
+        : l.includes('champions') || l.includes('europa') || l.includes('conference')
+          ? 'continental'
+          : l.includes('play')
+            ? 'playoff'
+            : 'other';
     return { kind, label: d } as const;
   };
   return {
@@ -343,7 +483,11 @@ export function mapStandings(s: AfStanding, fetchedAt: Date): Standings {
         goalsAgainst: r.all.goals.against,
         goalDifference: r.goalsDiff,
         points: r.points,
-        form: r.form ? (r.form.split('').filter((c) => c === 'W' || c === 'D' || c === 'L') as ('W' | 'D' | 'L')[]) : null,
+        form: r.form
+          ? (r.form.split('').filter((c) => c === 'W' || c === 'D' || c === 'L') as (
+              'W' | 'D' | 'L'
+            )[])
+          : null,
         zone: zone(r.description),
       })),
     })),

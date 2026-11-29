@@ -16,7 +16,12 @@ import { ensureInstallation, syncPreferences } from './installation';
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
   });
 }
 
@@ -51,11 +56,17 @@ export function NotificationsBridge() {
       try {
         if (!registered.current) {
           const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
-          const token = (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data;
+          const token = (
+            await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)
+          ).data;
           await ensureInstallation(token, lang, tz);
           registered.current = true;
         }
-        await syncPreferences(items.map(({ kind, id }) => ({ kind, id })), categories, quiet);
+        await syncPreferences(
+          items.map(({ kind, id }) => ({ kind, id })),
+          categories,
+          quiet,
+        );
       } catch {
         // Réessayé au prochain changement ; l'échec n'empêche pas l'usage de l'application.
       }
@@ -68,7 +79,8 @@ export function NotificationsBridge() {
     if (Platform.OS === 'web') return;
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const matchId = r.notification.request.content.data?.matchId;
-      if (typeof matchId === 'string') router.push({ pathname: '/match/[id]', params: { id: matchId } });
+      if (typeof matchId === 'string')
+        router.push({ pathname: '/match/[id]', params: { id: matchId } });
     });
     return () => sub.remove();
   }, []);

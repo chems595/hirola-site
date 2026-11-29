@@ -26,7 +26,13 @@ export class NotificationDispatcher {
   ) {}
 
   async drain(now: Date = new Date(), limit = 200): Promise<DispatchReport> {
-    const report: DispatchReport = { changes: 0, sent: 0, skippedQuiet: 0, duplicates: 0, failed: 0 };
+    const report: DispatchReport = {
+      changes: 0,
+      sent: 0,
+      skippedQuiet: 0,
+      duplicates: 0,
+      failed: 0,
+    };
     const changes = await this.matches.claimPendingChanges(limit);
     report.changes = changes.length;
     for (const change of changes) await this.dispatchOne(change, now, report);
@@ -54,7 +60,11 @@ export class NotificationDispatcher {
         continue;
       }
       if (inQuietHours(r.quietHours, r.timeZone, now)) {
-        await this.installations.updateDelivery(r.installationId, change.dedupeKey, 'skipped_quiet_hours');
+        await this.installations.updateDelivery(
+          r.installationId,
+          change.dedupeKey,
+          'skipped_quiet_hours',
+        );
         report.skippedQuiet++;
         continue;
       }
@@ -63,23 +73,37 @@ export class NotificationDispatcher {
       batch.push({ token: r.pushToken, message, installationId: r.installationId });
     }
     if (!batch.length) return;
-    const tickets = await this.transport.send(batch.map(({ token, message }) => ({ token, message })));
+    const tickets = await this.transport.send(
+      batch.map(({ token, message }) => ({ token, message })),
+    );
     for (const [i, b] of batch.entries()) {
       const t = tickets[i];
       if (t?.ok) {
         report.sent++;
-        await this.installations.updateDelivery(b.installationId, change.dedupeKey, 'sent', t.ticketId ? { ticketId: t.ticketId } : {});
+        await this.installations.updateDelivery(
+          b.installationId,
+          change.dedupeKey,
+          'sent',
+          t.ticketId ? { ticketId: t.ticketId } : {},
+        );
       } else {
         report.failed++;
-        await this.installations.updateDelivery(b.installationId, change.dedupeKey, 'failed', { error: t?.error ?? 'no ticket' });
+        await this.installations.updateDelivery(b.installationId, change.dedupeKey, 'failed', {
+          error: t?.error ?? 'no ticket',
+        });
         if (t?.tokenInvalid) await this.installations.invalidatePushToken(b.token);
       }
     }
-    if (report.failed) this.log.warn({ change: change.dedupeKey, failed: report.failed }, 'push failures');
+    if (report.failed)
+      this.log.warn({ change: change.dedupeKey, failed: report.failed }, 'push failures');
   }
 }
 
-export function startDispatchLoop(d: NotificationDispatcher, log: Logger, everyMs = 2_000): () => void {
+export function startDispatchLoop(
+  d: NotificationDispatcher,
+  log: Logger,
+  everyMs = 2_000,
+): () => void {
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   const loop = async (): Promise<void> => {

@@ -33,7 +33,13 @@ import type {
 } from '../types';
 import { DemoSchedule, seasonLabel, seasonOf, seasonStart } from './schedule';
 import { stateAt, type DemoFixture, type MatchScript } from './simulation';
-import { buildUniverse, type DemoCompetitionDef, type DemoPlayer, type DemoTeam, type DemoUniverse } from './universe';
+import {
+  buildUniverse,
+  type DemoCompetitionDef,
+  type DemoPlayer,
+  type DemoTeam,
+  type DemoUniverse,
+} from './universe';
 
 const FULL_COVERAGE: CoverageFlags = {
   liveScores: true,
@@ -77,7 +83,14 @@ export class DemoProvider implements FootballDataProvider {
   }
 
   private teamRef(t: DemoTeam): TeamRef {
-    return { id: t.id, name: t.name, shortName: t.shortName, code: t.code, logoUrl: null, color: t.color };
+    return {
+      id: t.id,
+      name: t.name,
+      shortName: t.shortName,
+      code: t.code,
+      logoUrl: null,
+      color: t.color,
+    };
   }
 
   private personRef(p: DemoPlayer | undefined): PersonRef | null {
@@ -104,7 +117,10 @@ export class DemoProvider implements FootballDataProvider {
       externalIds: { demo: c.id },
       currentSeason: {
         id: `${c.id}_${season}`,
-        label: c.format === 'league' || c.format === 'knockout' ? seasonLabel(season) : String(now.getUTCFullYear()),
+        label:
+          c.format === 'league' || c.format === 'knockout'
+            ? seasonLabel(season)
+            : String(now.getUTCFullYear()),
         startDate: seasonStart(season).toISOString().slice(0, 10),
         endDate: null,
       },
@@ -149,7 +165,11 @@ export class DemoProvider implements FootballDataProvider {
           });
           break;
         case 'missed_penalty':
-          out.push({ ...base, type: 'missed_penalty', player: this.personRef(this.player(e.playerId)) });
+          out.push({
+            ...base,
+            type: 'missed_penalty',
+            player: this.personRef(this.player(e.playerId)),
+          });
           break;
         case 'card':
           out.push({
@@ -182,7 +202,10 @@ export class DemoProvider implements FootballDataProvider {
     return out;
   }
 
-  private buildMatch(f: DemoFixture, now: Date): { match: Match; events: MatchEvent[]; script: MatchScript; progress: number } {
+  private buildMatch(
+    f: DemoFixture,
+    now: Date,
+  ): { match: Match; events: MatchEvent[]; script: MatchScript; progress: number } {
     const script = this.schedule.script(f, now);
     const st = stateAt(script, now, this.opts.timeScale);
     const comp = this.schedule.competition(f.competitionId)!;
@@ -202,7 +225,9 @@ export class DemoProvider implements FootballDataProvider {
     const halftime = started && st.play >= ph.h1End ? goals((e) => e.minute <= 45) : null;
     const fulltime = started && st.play >= ph.h2End ? goals((e) => e.minute <= 90) : null;
     const extraTime =
-      script.extraTime && ph.etEnd !== null && st.play >= ph.etEnd ? goals((e) => e.minute > 90) : null;
+      script.extraTime && ph.etEnd !== null && st.play >= ph.etEnd
+        ? goals((e) => e.minute > 90)
+        : null;
     let penalties = null as { home: number; away: number } | null;
     if (script.shootout && ph.penStart !== null && st.play >= ph.penStart) {
       penalties = { home: 0, away: 0 };
@@ -213,15 +238,26 @@ export class DemoProvider implements FootballDataProvider {
 
     let winner: Match['winner'] = null;
     if (st.status.startsWith('finished') && current.home !== null && current.away !== null) {
-      if (penalties && current.home === current.away) winner = penalties.home > penalties.away ? 'home' : 'away';
-      else winner = current.home > current.away ? 'home' : current.home < current.away ? 'away' : 'draw';
+      if (penalties && current.home === current.away)
+        winner = penalties.home > penalties.away ? 'home' : 'away';
+      else
+        winner =
+          current.home > current.away ? 'home' : current.home < current.away ? 'away' : 'draw';
     }
 
-    const lineupsPublished = now.getTime() >= f.kickoff.getTime() - 60 * 60_000 && script.fate !== 'postponed' && script.fate !== 'cancelled';
+    const lineupsPublished =
+      now.getTime() >= f.kickoff.getTime() - 60 * 60_000 &&
+      script.fate !== 'postponed' &&
+      script.fate !== 'cancelled';
     const match: Match = {
       id: f.id,
       competition: this.compRef(comp),
-      season: { id: `${comp.id}_${f.seasonYear}`, label: seasonLabel(f.seasonYear), startDate: null, endDate: null },
+      season: {
+        id: `${comp.id}_${f.seasonYear}`,
+        label: seasonLabel(f.seasonYear),
+        startDate: null,
+        endDate: null,
+      },
       round: f.round,
       kickoff: f.kickoff.toISOString(),
       status: st.status,
@@ -230,7 +266,12 @@ export class DemoProvider implements FootballDataProvider {
       away: this.teamRef(away),
       score: { current, halftime, fulltime, extraTime, penalties },
       winner,
-      venue: { id: null, name: home.venue.name, city: home.venue.city, capacity: home.venue.capacity },
+      venue: {
+        id: null,
+        name: home.venue.name,
+        city: home.venue.city,
+        capacity: home.venue.capacity,
+      },
       referee: null,
       redCards: red,
       hasLineups: lineupsPublished,
@@ -241,7 +282,13 @@ export class DemoProvider implements FootballDataProvider {
     return { match, events, script, progress: st.progress };
   }
 
-  private statistics(matchId: string, script: MatchScript, events: MatchEvent[], progress: number, now: Date): MatchStatistics | null {
+  private statistics(
+    matchId: string,
+    script: MatchScript,
+    events: MatchEvent[],
+    progress: number,
+    now: Date,
+  ): MatchStatistics | null {
     if (progress <= 0) return null;
     const s = script.stats;
     const p = progress;
@@ -252,31 +299,64 @@ export class DemoProvider implements FootballDataProvider {
       if (e.type === 'goal' && e.kind !== 'own_goal') goalsNonOg[e.side]++;
       if (e.type === 'card') (e.kind === 'yellow' ? cards.yellow : cards.red)[e.side]++;
     }
-    const on = { home: Math.max(goalsNonOg.home, scale(s.onTarget.home)), away: Math.max(goalsNonOg.away, scale(s.onTarget.away)) };
+    const on = {
+      home: Math.max(goalsNonOg.home, scale(s.onTarget.home)),
+      away: Math.max(goalsNonOg.away, scale(s.onTarget.away)),
+    };
     const blocked = { home: scale(s.blocked.home), away: scale(s.blocked.away) };
-    const total = { home: Math.max(on.home + blocked.home, scale(s.shots.home)), away: Math.max(on.away + blocked.away, scale(s.shots.away)) };
+    const total = {
+      home: Math.max(on.home + blocked.home, scale(s.shots.home)),
+      away: Math.max(on.away + blocked.away, scale(s.shots.away)),
+    };
     const goalsAgainst = (side: 'home' | 'away'): number =>
-      events.filter((e) => e.type === 'goal' && !e.cancelled && e.side !== side && e.kind !== 'own_goal').length;
+      events.filter(
+        (e) => e.type === 'goal' && !e.cancelled && e.side !== side && e.kind !== 'own_goal',
+      ).length;
     const passes = { home: scale(s.passes.home), away: scale(s.passes.away) };
-    const line = (key: MatchStatistics['lines'][number]['key'], unit: MatchStatistics['lines'][number]['unit'], home: number, away: number) => ({ key, unit, home, away });
+    const line = (
+      key: MatchStatistics['lines'][number]['key'],
+      unit: MatchStatistics['lines'][number]['unit'],
+      home: number,
+      away: number,
+    ) => ({ key, unit, home, away });
     return {
       matchId,
       provenance: this.prov(`${matchId}:stats`, now),
       lines: [
         line('possession', 'percent', s.possessionHome, 100 - s.possessionHome),
-        line('expected_goals', 'decimal', Math.round(total.home * s.xgPerShot.home * 100) / 100, Math.round(total.away * s.xgPerShot.away * 100) / 100),
+        line(
+          'expected_goals',
+          'decimal',
+          Math.round(total.home * s.xgPerShot.home * 100) / 100,
+          Math.round(total.away * s.xgPerShot.away * 100) / 100,
+        ),
         line('total_shots', 'count', total.home, total.away),
         line('shots_on_target', 'count', on.home, on.away),
-        line('shots_off_target', 'count', total.home - on.home - blocked.home, total.away - on.away - blocked.away),
+        line(
+          'shots_off_target',
+          'count',
+          total.home - on.home - blocked.home,
+          total.away - on.away - blocked.away,
+        ),
         line('blocked_shots', 'count', blocked.home, blocked.away),
         line('corners', 'count', scale(s.corners.home), scale(s.corners.away)),
         line('fouls', 'count', scale(s.fouls.home), scale(s.fouls.away)),
         line('offsides', 'count', scale(s.offsides.home), scale(s.offsides.away)),
         line('yellow_cards', 'count', cards.yellow.home, cards.yellow.away),
         line('red_cards', 'count', cards.red.home, cards.red.away),
-        line('goalkeeper_saves', 'count', Math.max(0, on.away - goalsAgainst('home')), Math.max(0, on.home - goalsAgainst('away'))),
+        line(
+          'goalkeeper_saves',
+          'count',
+          Math.max(0, on.away - goalsAgainst('home')),
+          Math.max(0, on.home - goalsAgainst('away')),
+        ),
         line('total_passes', 'count', passes.home, passes.away),
-        line('accurate_passes', 'count', Math.round((passes.home * s.passAccuracy.home) / 100), Math.round((passes.away * s.passAccuracy.away) / 100)),
+        line(
+          'accurate_passes',
+          'count',
+          Math.round((passes.home * s.passAccuracy.home) / 100),
+          Math.round((passes.away * s.passAccuracy.away) / 100),
+        ),
         line('pass_accuracy', 'percent', s.passAccuracy.home, s.passAccuracy.away),
       ],
     };
@@ -304,7 +384,13 @@ export class DemoProvider implements FootballDataProvider {
         substitutes: lu.bench.map((id) => toLp(id)),
       };
     };
-    return { matchId: f.id, kind: 'confirmed', home: side('home'), away: side('away'), provenance: this.prov(`${f.id}:lineups`, now) };
+    return {
+      matchId: f.id,
+      kind: 'confirmed',
+      home: side('home'),
+      away: side('away'),
+      provenance: this.prov(`${f.id}:lineups`, now),
+    };
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -337,7 +423,20 @@ export class DemoProvider implements FootballDataProvider {
       for (const f of this.schedule.fixturesOnUtcDate(k, now)) {
         if (f.kickoff.getTime() > now.getTime()) continue;
         const m = this.buildMatch(f, now).match;
-        if (['live', 'first_half', 'halftime', 'second_half', 'extra_time_break', 'extra_time', 'penalty_shootout', 'suspended', 'interrupted'].includes(m.status)) out.push(m);
+        if (
+          [
+            'live',
+            'first_half',
+            'halftime',
+            'second_half',
+            'extra_time_break',
+            'extra_time',
+            'penalty_shootout',
+            'suspended',
+            'interrupted',
+          ].includes(m.status)
+        )
+          out.push(m);
       }
     }
     return out;
@@ -364,8 +463,17 @@ export class DemoProvider implements FootballDataProvider {
     const results: { f: DemoFixture; home: number; away: number; script: MatchScript }[] = [];
     for (const f of this.schedule.seasonFixtures(comp, season, now)) {
       const { match, script } = this.buildMatch(f, now);
-      if (match.status === 'finished' || match.status === 'finished_after_extra_time' || match.status === 'finished_after_penalties') {
-        results.push({ f, home: match.score.current.home ?? 0, away: match.score.current.away ?? 0, script });
+      if (
+        match.status === 'finished' ||
+        match.status === 'finished_after_extra_time' ||
+        match.status === 'finished_after_penalties'
+      ) {
+        results.push({
+          f,
+          home: match.score.current.home ?? 0,
+          away: match.score.current.away ?? 0,
+          script,
+        });
       }
     }
     return results.sort((a, b) => a.f.kickoff.getTime() - b.f.kickoff.getTime());
@@ -378,17 +486,39 @@ export class DemoProvider implements FootballDataProvider {
     const season = seasonOf(now);
     const rows = new Map<string, StandingRow>();
     for (const id of comp.teamIds) {
-      rows.set(id, { rank: 0, team: this.teamRef(this.universe.teams.get(id)!), played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0, form: [], zone: null });
+      rows.set(id, {
+        rank: 0,
+        team: this.teamRef(this.universe.teams.get(id)!),
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        goalDifference: 0,
+        points: 0,
+        form: [],
+        zone: null,
+      });
     }
     for (const r of this.finishedLeagueResults(comp, season, now)) {
       const h = rows.get(r.f.homeId)!;
       const a = rows.get(r.f.awayId)!;
-      for (const [row, gf, ga] of [[h, r.home, r.away], [a, r.away, r.home]] as const) {
+      for (const [row, gf, ga] of [
+        [h, r.home, r.away],
+        [a, r.away, r.home],
+      ] as const) {
         row.played++;
         row.goalsFor += gf;
         row.goalsAgainst += ga;
         const res = gf > ga ? 'W' : gf === ga ? 'D' : 'L';
-        if (res === 'W') { row.won++; row.points += 3; } else if (res === 'D') { row.drawn++; row.points += 1; } else row.lost++;
+        if (res === 'W') {
+          row.won++;
+          row.points += 3;
+        } else if (res === 'D') {
+          row.drawn++;
+          row.points += 1;
+        } else row.lost++;
         row.form!.push(res);
       }
     }
@@ -397,21 +527,35 @@ export class DemoProvider implements FootballDataProvider {
       r.goalDifference = r.goalsFor - r.goalsAgainst;
       r.form = r.form!.slice(-5);
     }
-    list.sort((a, b) => b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor || a.team.name.localeCompare(b.team.name));
+    list.sort(
+      (a, b) =>
+        b.points - a.points ||
+        b.goalDifference - a.goalDifference ||
+        b.goalsFor - a.goalsFor ||
+        a.team.name.localeCompare(b.team.name),
+    );
     const n = list.length;
     list.forEach((r, i) => {
       r.rank = i + 1;
       if (i < 4) r.zone = { kind: 'continental', label: 'Qualification Continental Champions Cup' };
       else if (i >= n - 3) r.zone = { kind: 'relegation', label: 'Relégation' };
     });
-    return { competitionId, seasonId: `${competitionId}_${season}`, groups: [{ name: null, rows: list }], provenance: this.prov(`${competitionId}:standings`, now) };
+    return {
+      competitionId,
+      seasonId: `${competitionId}_${season}`,
+      groups: [{ name: null, rows: list }],
+      provenance: this.prov(`${competitionId}:standings`, now),
+    };
   }
 
   async getTopScorers(competitionId: string): Promise<TopScorerRow[] | null> {
     const comp = this.schedule.competition(competitionId);
     if (!comp || (comp.format !== 'league' && comp.format !== 'knockout')) return null;
     const now = this.now();
-    const tally = new Map<string, { goals: number; assists: number; pens: number; apps: Set<string> }>();
+    const tally = new Map<
+      string,
+      { goals: number; assists: number; pens: number; apps: Set<string> }
+    >();
     const bump = (id: string) => {
       let t = tally.get(id);
       if (!t) tally.set(id, (t = { goals: 0, assists: 0, pens: 0, apps: new Set() }));
@@ -433,11 +577,22 @@ export class DemoProvider implements FootballDataProvider {
       .slice(0, 25)
       .map(([pid, t], i) => {
         const p = this.player(pid)!;
-        return { rank: i + 1, player: this.personRef(p)!, team: this.teamRef(this.universe.teams.get(p.teamId)!), goals: t.goals, assists: t.assists, penalties: t.pens, appearances: null };
+        return {
+          rank: i + 1,
+          player: this.personRef(p)!,
+          team: this.teamRef(this.universe.teams.get(p.teamId)!),
+          goals: t.goals,
+          assists: t.assists,
+          penalties: t.pens,
+          appearances: null,
+        };
       });
   }
 
-  async getCompetitionMatches(competitionId: string, range: { from: string; to: string }): Promise<Match[]> {
+  async getCompetitionMatches(
+    competitionId: string,
+    range: { from: string; to: string },
+  ): Promise<Match[]> {
     const comp = this.schedule.competition(competitionId);
     if (!comp) return [];
     const now = this.now();
@@ -476,17 +631,32 @@ export class DemoProvider implements FootballDataProvider {
     // Vue « effectif » : identité et poste uniquement (les statistiques se chargent sur la fiche).
     const now = this.now();
     return t.players.map((p) => ({
-      id: p.id, name: p.name, firstName: p.firstName, lastName: p.lastName, photoUrl: null,
-      nationality: p.nationality, birthDate: p.birthDate, heightCm: p.heightCm, preferredFoot: p.foot,
-      position: p.position, currentTeam: this.teamRef(t), shirtNumber: p.number, career: [],
-      seasonStats: [], marketValue: null, marketValueHistory: [], externalIds: { demo: p.id },
+      id: p.id,
+      name: p.name,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      photoUrl: null,
+      nationality: p.nationality,
+      birthDate: p.birthDate,
+      heightCm: p.heightCm,
+      preferredFoot: p.foot,
+      position: p.position,
+      currentTeam: this.teamRef(t),
+      shirtNumber: p.number,
+      career: [],
+      seasonStats: [],
+      marketValue: null,
+      marketValueHistory: [],
+      externalIds: { demo: p.id },
       provenance: this.prov(p.id, now),
     }));
   }
 
   async getTeamMatches(teamId: string, range: { from: string; to: string }): Promise<Match[]> {
     const now = this.now();
-    return this.schedule.teamFixtures(teamId, new Date(range.from), new Date(range.to), now).map((f) => this.buildMatch(f, now).match);
+    return this.schedule
+      .teamFixtures(teamId, new Date(range.from), new Date(range.to), now)
+      .map((f) => this.buildMatch(f, now).match);
   }
 
   async getTeamTransfers(teamId: string): Promise<Transfer[] | null> {
@@ -524,10 +694,22 @@ export class DemoProvider implements FootballDataProvider {
       if (comp.format !== 'league' && comp.format !== 'knockout') continue;
       if (!comp.teamIds.includes(team.id)) continue;
       const row: PlayerSeasonStats = {
-        season: { id: `${comp.id}_${season}`, label: seasonLabel(season), startDate: null, endDate: null },
+        season: {
+          id: `${comp.id}_${season}`,
+          label: seasonLabel(season),
+          startDate: null,
+          endDate: null,
+        },
         competition: this.compRef(comp),
         team: this.teamRef(team),
-        appearances: 0, starts: 0, minutes: 0, goals: 0, assists: 0, yellowCards: 0, redCards: 0, rating: null,
+        appearances: 0,
+        starts: 0,
+        minutes: 0,
+        goals: 0,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        rating: null,
       };
       for (const r of this.finishedLeagueResults(comp, season, now)) {
         const side = r.f.homeId === team.id ? 'home' : r.f.awayId === team.id ? 'away' : null;
@@ -536,13 +718,23 @@ export class DemoProvider implements FootballDataProvider {
         const starter = lu.starters.some((s) => s.playerId === p.id);
         const subIn = r.script.events.find((e) => e.type === 'sub' && e.inId === p.id);
         if (!starter && !subIn) continue;
-        const subOut = r.script.events.find((e) => (e.type === 'sub' && e.outId === p.id) || (e.type === 'card' && e.kind !== 'yellow' && e.playerId === p.id));
+        const subOut = r.script.events.find(
+          (e) =>
+            (e.type === 'sub' && e.outId === p.id) ||
+            (e.type === 'card' && e.kind !== 'yellow' && e.playerId === p.id),
+        );
         row.appearances!++;
         if (starter) row.starts!++;
         const end = subOut ? subOut.minute : r.script.extraTime ? 120 : 90;
         row.minutes! += Math.max(0, end - (subIn ? subIn.minute : 0));
         for (const e of r.script.events) {
-          if (e.type === 'goal' && e.cancelAt === null && e.kind !== 'own_goal' && e.playerId === p.id) row.goals!++;
+          if (
+            e.type === 'goal' &&
+            e.cancelAt === null &&
+            e.kind !== 'own_goal' &&
+            e.playerId === p.id
+          )
+            row.goals!++;
           if (e.type === 'goal' && e.cancelAt === null && e.assistId === p.id) row.assists!++;
           if (e.type === 'card' && e.playerId === p.id) {
             if (e.kind === 'yellow') row.yellowCards!++;
@@ -554,9 +746,21 @@ export class DemoProvider implements FootballDataProvider {
     }
     const career = [
       ...(p.previousTeamId
-        ? [{ team: this.teamRef(this.universe.teams.get(p.previousTeamId)!), from: `${p.joinedYear - 3}-07-01`, to: `${p.joinedYear}-06-30`, kind: 'permanent' as const }]
+        ? [
+            {
+              team: this.teamRef(this.universe.teams.get(p.previousTeamId)!),
+              from: `${p.joinedYear - 3}-07-01`,
+              to: `${p.joinedYear}-06-30`,
+              kind: 'permanent' as const,
+            },
+          ]
         : []),
-      { team: this.teamRef(team), from: `${p.joinedYear}-07-01`, to: null, kind: 'permanent' as const },
+      {
+        team: this.teamRef(team),
+        from: `${p.joinedYear}-07-01`,
+        to: null,
+        kind: 'permanent' as const,
+      },
     ];
     return {
       id: p.id,
@@ -593,17 +797,32 @@ export class DemoProvider implements FootballDataProvider {
       .slice(0, limit);
   }
 
-  async search(query: string): Promise<{ teams: Team[]; competitions: Competition[]; players: Player[] }> {
+  async search(
+    query: string,
+  ): Promise<{ teams: Team[]; competitions: Competition[]; players: Player[] }> {
     const q = normalizeText(query);
     if (q.length < 2) return { teams: [], competitions: [], players: [] };
     const now = this.now();
-    const teams = [...this.universe.teams.values()].filter((t) => normalizeText(t.name).includes(q)).slice(0, 10);
-    const comps = this.universe.competitions.filter((c) => c.format !== 'friendlies' && normalizeText(`${c.name} ${c.country.name}`).includes(q)).slice(0, 10);
-    const players = [...this.universe.players.values()].filter((p) => normalizeText(p.name).includes(q)).slice(0, 10);
+    const teams = [...this.universe.teams.values()]
+      .filter((t) => normalizeText(t.name).includes(q))
+      .slice(0, 10);
+    const comps = this.universe.competitions
+      .filter(
+        (c) =>
+          c.format !== 'friendlies' && normalizeText(`${c.name} ${c.country.name}`).includes(q),
+      )
+      .slice(0, 10);
+    const players = [...this.universe.players.values()]
+      .filter((p) => normalizeText(p.name).includes(q))
+      .slice(0, 10);
     return {
-      teams: (await Promise.all(teams.map((t) => this.getTeam(t.id)))).filter((t): t is Team => t !== null),
+      teams: (await Promise.all(teams.map((t) => this.getTeam(t.id)))).filter(
+        (t): t is Team => t !== null,
+      ),
       competitions: comps.map((c) => this.competition(c, now)),
-      players: (await Promise.all(players.map((p) => this.getPlayer(p.id)))).filter((p): p is Player => p !== null),
+      players: (await Promise.all(players.map((p) => this.getPlayer(p.id)))).filter(
+        (p): p is Player => p !== null,
+      ),
     };
   }
 

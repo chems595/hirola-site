@@ -36,23 +36,35 @@ async function http(path: string, total: number, concurrency: number) {
   );
   const dur = (performance.now() - t0) / 1000;
   lat.sort((a, b) => a - b);
-  return { path, requests: total, concurrency, rps: Math.round(total / dur), p50: +pct(lat, 50).toFixed(1), p95: +pct(lat, 95).toFixed(1), p99: +pct(lat, 99).toFixed(1), payloadKB: +(bytes / 1024).toFixed(1), errors };
+  return {
+    path,
+    requests: total,
+    concurrency,
+    rps: Math.round(total / dur),
+    p50: +pct(lat, 50).toFixed(1),
+    p95: +pct(lat, 95).toFixed(1),
+    p99: +pct(lat, 99).toFixed(1),
+    payloadKB: +(bytes / 1024).toFixed(1),
+    errors,
+  };
 }
 
 async function wsFanout(clients: number) {
   const url = `${base.replace(/^http/, 'ws')}/v1/live`;
   const sockets: WebSocket[] = [];
   await Promise.all(
-    Array.from({ length: clients }, () =>
-      new Promise<void>((resolve, reject) => {
-        const ws = new WebSocket(url);
-        ws.once('open', () => {
-          ws.send(JSON.stringify({ type: 'subscribe', topics: ['live'] }));
-          resolve();
-        });
-        ws.once('error', reject);
-        sockets.push(ws);
-      }),
+    Array.from(
+      { length: clients },
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const ws = new WebSocket(url);
+          ws.once('open', () => {
+            ws.send(JSON.stringify({ type: 'subscribe', topics: ['live'] }));
+            resolve();
+          });
+          ws.once('error', reject);
+          sockets.push(ws);
+        }),
     ),
   );
   // Mesure : temps jusqu'à ce que chaque client ait reçu au moins un message « match » poussé par la synchro.
@@ -75,7 +87,11 @@ async function wsFanout(clients: number) {
   );
   sockets.forEach((s) => s.close());
   const ok = times.filter((x) => !Number.isNaN(x)).sort((a, b) => a - b);
-  return { clients, received: ok.length, spreadMs: ok.length ? +(ok[ok.length - 1]! - ok[0]!).toFixed(1) : null };
+  return {
+    clients,
+    received: ok.length,
+    spreadMs: ok.length ? +(ok[ok.length - 1]! - ok[0]!).toFixed(1) : null,
+  };
 }
 
 const today = new Date().toISOString().slice(0, 10);

@@ -10,11 +10,24 @@ async function main(): Promise<void> {
   const bootLog = {
     info: (o: object, m?: string) => console.log(JSON.stringify({ level: 'info', msg: m, ...o })),
     warn: (o: object, m?: string) => console.warn(JSON.stringify({ level: 'warn', msg: m, ...o })),
-    error: (o: object, m?: string) => console.error(JSON.stringify({ level: 'error', msg: m, ...o })),
+    error: (o: object, m?: string) =>
+      console.error(JSON.stringify({ level: 'error', msg: m, ...o })),
   };
   const c = await createContainer(env, bootLog);
-  const app = await buildServer({ env, readModel: c.readModel, installations: c.installations, hub: c.hub, status: c.status, readiness: c.readiness, ...(c.redis ? { redis: c.redis } : {}) });
-  const log = { info: app.log.info.bind(app.log), warn: app.log.warn.bind(app.log), error: app.log.error.bind(app.log) };
+  const app = await buildServer({
+    env,
+    readModel: c.readModel,
+    installations: c.installations,
+    hub: c.hub,
+    status: c.status,
+    readiness: c.readiness,
+    ...(c.redis ? { redis: c.redis } : {}),
+  });
+  const log = {
+    info: app.log.info.bind(app.log),
+    warn: app.log.warn.bind(app.log),
+    error: app.log.error.bind(app.log),
+  };
   await c.hub.start();
 
   const stops: (() => void)[] = [];

@@ -1,7 +1,13 @@
 /** Langue de référence. Toute autre langue doit fournir exactement les mêmes clés (testé). */
 const fr = {
   app: { name: 'Projet Football' },
-  tabs: { matches: 'Matchs', competitions: 'Compétitions', favorites: 'Favoris', search: 'Recherche', settings: 'Réglages' },
+  tabs: {
+    matches: 'Matchs',
+    competitions: 'Compétitions',
+    favorites: 'Favoris',
+    search: 'Recherche',
+    settings: 'Réglages',
+  },
   common: {
     retry: 'Réessayer',
     notAvailable: 'Non renseigné',
@@ -64,11 +70,13 @@ const fr = {
   },
   errors: {
     offlineTitle: 'Pas de connexion',
-    offlineBody: 'Vérifiez votre connexion Internet. Les données déjà consultées restent disponibles.',
+    offlineBody:
+      'Vérifiez votre connexion Internet. Les données déjà consultées restent disponibles.',
     backendTitle: 'Serveur injoignable',
     backendBody: "Nos serveurs ne répondent pas pour l'instant. Réessayez dans un moment.",
     providerTitle: 'Source de données indisponible',
-    providerBody: 'Notre fournisseur de données ne répond pas. Les informations affichées peuvent être en retard.',
+    providerBody:
+      'Notre fournisseur de données ne répond pas. Les informations affichées peuvent être en retard.',
     notFoundTitle: 'Introuvable',
     notFoundBody: "Ce contenu n'existe pas ou n'est plus disponible.",
     serverTitle: 'Erreur inattendue',
@@ -189,7 +197,8 @@ const fr = {
     feeUndisclosed: 'Montant non communiqué',
     transferIn: 'Arrivée',
     transferOut: 'Départ',
-    transferConfirmedOnly: 'Transferts officiels uniquement. Les rumeurs ne sont jamais affichées ici.',
+    transferConfirmedOnly:
+      'Transferts officiels uniquement. Les rumeurs ne sont jamais affichées ici.',
     transferKind: {
       permanent: 'Transfert',
       loan: 'Prêt',
@@ -233,12 +242,15 @@ const fr = {
     present: "aujourd'hui",
     loan: 'Prêt',
     marketValue: 'Valeur marchande',
-    marketValueUnavailable: 'Non disponible : aucune source de valeurs marchandes sous licence n’est encore intégrée.',
-    marketValueEstimate: 'Estimation au {{date}} · {{source}} — ce n’est ni une indemnité de transfert ni un salaire.',
+    marketValueUnavailable:
+      'Non disponible : aucune source de valeurs marchandes sous licence n’est encore intégrée.',
+    marketValueEstimate:
+      'Estimation au {{date}} · {{source}} — ce n’est ni une indemnité de transfert ni un salaire.',
   },
   favorites: {
     emptyTitle: 'Suivez ce qui compte pour vous',
-    emptyBody: 'Touchez l’étoile sur une équipe, une compétition ou un match pour le retrouver ici.',
+    emptyBody:
+      'Touchez l’étoile sur une équipe, une compétition ou un match pour le retrouver ici.',
     teams: 'Équipes',
     competitions: 'Compétitions',
     matches: 'Matchs suivis',
@@ -276,9 +288,11 @@ const fr = {
     notificationsUnsupported: 'Notifications non disponibles sur cette plateforme.',
     quietHours: 'Heures calmes (23:00–07:00)',
     privacy: 'Confidentialité',
-    privacyHint: 'Favoris et réglages restent sur votre appareil. Aucun compte, aucune publicité, aucun traceur.',
+    privacyHint:
+      'Favoris et réglages restent sur votre appareil. Aucun compte, aucune publicité, aucun traceur.',
     deleteServerData: 'Supprimer mes données serveur',
-    deleteServerDataHint: 'Efface l’identifiant de notifications et vos abonnements sur nos serveurs.',
+    deleteServerDataHint:
+      'Efface l’identifiant de notifications et vos abonnements sur nos serveurs.',
     deleteDone: 'Données serveur supprimées.',
     deleteNothing: 'Aucune donnée serveur à supprimer.',
     clearLocal: 'Effacer les données locales',
@@ -288,7 +302,8 @@ const fr = {
     envDemo: 'Démonstration (fictif)',
     envLive: 'Réel',
     dataSources: 'Sources des données',
-    dataSourcesBody: 'Les données sportives proviennent de fournisseurs identifiés ; chaque information conserve sa source et son horodatage.',
+    dataSourcesBody:
+      'Les données sportives proviennent de fournisseurs identifiés ; chaque information conserve sa source et son horodatage.',
     legal: 'Mentions légales',
   },
   notifCategories: {

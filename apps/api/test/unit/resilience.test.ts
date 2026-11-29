@@ -11,12 +11,38 @@ describe('retry', () => {
   });
   it('ne réessaie pas les erreurs non transitoires', async () => {
     let n = 0;
-    await expect(withRetry(async () => { n++; throw new ProviderError('x', 'auth'); }, { retries: 3, baseDelayMs: 1, maxDelayMs: 1, isRetryable: (e) => e instanceof ProviderError && e.retryable, sleep: async () => {} })).rejects.toThrow();
+    await expect(
+      withRetry(
+        async () => {
+          n++;
+          throw new ProviderError('x', 'auth');
+        },
+        {
+          retries: 3,
+          baseDelayMs: 1,
+          maxDelayMs: 1,
+          isRetryable: (e) => e instanceof ProviderError && e.retryable,
+          sleep: async () => {},
+        },
+      ),
+    ).rejects.toThrow();
     expect(n).toBe(1);
   });
   it('réessaie les erreurs réseau', async () => {
     let n = 0;
-    const v = await withRetry(async () => { if (++n < 3) throw new ProviderError('x', 'network'); return 'ok'; }, { retries: 3, baseDelayMs: 1, maxDelayMs: 1, isRetryable: (e) => e instanceof ProviderError && e.retryable, sleep: async () => {} });
+    const v = await withRetry(
+      async () => {
+        if (++n < 3) throw new ProviderError('x', 'network');
+        return 'ok';
+      },
+      {
+        retries: 3,
+        baseDelayMs: 1,
+        maxDelayMs: 1,
+        isRetryable: (e) => e instanceof ProviderError && e.retryable,
+        sleep: async () => {},
+      },
+    );
     expect(v).toBe('ok');
     expect(n).toBe(3);
   });
@@ -26,7 +52,10 @@ describe('CircuitBreaker', () => {
   it('ouvre après N échecs puis semi-ouvre après le délai', async () => {
     let t = 0;
     const cb = new CircuitBreaker(2, 1000, () => t);
-    const fail = () => cb.exec(async () => { throw new Error('x'); });
+    const fail = () =>
+      cb.exec(async () => {
+        throw new Error('x');
+      });
     await expect(fail()).rejects.toThrow('x');
     await expect(fail()).rejects.toThrow('x');
     expect(cb.state).toBe('open');
@@ -64,7 +93,11 @@ describe('TtlCache', () => {
   it('single-flight : un seul chargement pour des appels concurrents', async () => {
     const c = new TtlCache<number>();
     let loads = 0;
-    const load = async () => { loads++; await new Promise((r) => setTimeout(r, 10)); return 42; };
+    const load = async () => {
+      loads++;
+      await new Promise((r) => setTimeout(r, 10));
+      return 42;
+    };
     const r = await Promise.all(Array.from({ length: 50 }, () => c.getOrLoad('k', 1000, load)));
     expect(r.every((x) => x === 42)).toBe(true);
     expect(loads).toBe(1);
@@ -72,7 +105,10 @@ describe('TtlCache', () => {
   it('expiration et éviction LRU', () => {
     let t = 0;
     const c = new TtlCache<number>(2, () => t);
-    c.set('a', 1, 100); c.set('b', 2, 100); c.get('a'); c.set('c', 3, 100);
+    c.set('a', 1, 100);
+    c.set('b', 2, 100);
+    c.get('a');
+    c.set('c', 3, 100);
     expect(c.get('b')).toBeUndefined();
     expect(c.get('a')).toBe(1);
     t = 200;
@@ -80,7 +116,11 @@ describe('TtlCache', () => {
   });
   it('un échec de chargement n’est pas mis en cache', async () => {
     const c = new TtlCache<number>();
-    await expect(c.getOrLoad('k', 1000, async () => { throw new Error('x'); })).rejects.toThrow();
+    await expect(
+      c.getOrLoad('k', 1000, async () => {
+        throw new Error('x');
+      }),
+    ).rejects.toThrow();
     expect(await c.getOrLoad('k', 1000, async () => 1)).toBe(1);
   });
 });

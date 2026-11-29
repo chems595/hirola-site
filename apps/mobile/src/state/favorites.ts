@@ -34,7 +34,8 @@ export const useFavorites = create<FavoritesState>()(
         return !exists;
       },
       has: (kind, id) => get().items.some((x) => x.kind === kind && x.id === id),
-      remove: (kind, id) => set((s) => ({ items: s.items.filter((x) => !(x.kind === kind && x.id === id)) })),
+      remove: (kind, id) =>
+        set((s) => ({ items: s.items.filter((x) => !(x.kind === kind && x.id === id)) })),
       clear: () => set({ items: [] }),
     }),
     { name: 'pf.favorites.v1', storage: persistStorage, version: 1 },

@@ -13,7 +13,9 @@ test.describe('Parcours essentiels', () => {
   test('accueil : matchs du jour groupés, bandeau démo, filtres', async ({ page }) => {
     const errors = await collectErrors(page);
     await page.goto('/');
-    await expect(page.getByText('Données de démonstration — résultats fictifs').first()).toBeVisible();
+    await expect(
+      page.getByText('Données de démonstration — résultats fictifs').first(),
+    ).toBeVisible();
     await expect(page.getByText("Aujourd'hui").first()).toBeVisible();
     // Au moins une compétition et un compteur « Tous » non nul.
     const all = page.getByRole('button', { name: /Tous/ });
@@ -37,7 +39,10 @@ test.describe('Parcours essentiels', () => {
     const errors = await collectErrors(page);
     await page.goto('/');
     await page.getByRole('button', { name: /Terminés/ }).click();
-    await page.getByRole('button', { name: /contre .*Terminé/ }).first().click();
+    await page
+      .getByRole('button', { name: /contre .*Terminé/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/match\//);
     await expect(page.getByRole('tab', { name: 'Résumé' })).toBeVisible();
     await expect(page.getByText(/Fin du match/).first()).toBeVisible();
@@ -50,14 +55,20 @@ test.describe('Parcours essentiels', () => {
     expect(errors).toEqual([]);
   });
 
-  test('favoris : suivre une compétition puis la retrouver dans l’espace Favoris', async ({ page }) => {
+  test('favoris : suivre une compétition puis la retrouver dans l’espace Favoris', async ({
+    page,
+  }) => {
     await page.goto('/competitions');
     const first = page.getByRole('button', { name: 'Ajouter aux favoris', exact: true }).first();
     await first.click();
     await expect(page).toHaveURL(/\/competitions/); // l'étoile ne déclenche pas la navigation de la ligne
-    await expect(page.getByRole('button', { name: 'Retirer des favoris', exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Retirer des favoris', exact: true }).first(),
+    ).toBeVisible();
     await page.goto('/favorites');
-    await expect(page.getByRole('button', { name: 'Retirer des favoris', exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Retirer des favoris', exact: true }).first(),
+    ).toBeVisible();
   });
 
   test('recherche universelle', async ({ page }) => {
@@ -102,7 +113,13 @@ test.describe('Parcours essentiels', () => {
 
   test('fournisseur en panne : message dédié', async ({ page }) => {
     await page.route('**/v1/matches?**', (r) =>
-      r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'provider_unavailable', message: 'x', requestId: 'r' } }) }),
+      r.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: { code: 'provider_unavailable', message: 'x', requestId: 'r' },
+        }),
+      }),
     );
     await page.goto('/');
     await expect(page.getByText('Source de données indisponible')).toBeVisible({ timeout: 20_000 });

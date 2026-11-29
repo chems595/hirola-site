@@ -42,17 +42,25 @@ describe('grouping', () => {
     expect(filterMatches(ms, { competitionIds: ['top'] })).toHaveLength(2);
     expect(filterMatches(ms, { query: 'equipe fav' }).map((m) => m.id)).toEqual(['d']);
     expect(
-      filterMatches(ms, { favoritesOnly: true }, {
-        teamIds: new Set(['fav']),
-        competitionIds: new Set(),
-        matchIds: new Set(),
-      }).map((m) => m.id),
+      filterMatches(
+        ms,
+        { favoritesOnly: true },
+        {
+          teamIds: new Set(['fav']),
+          competitionIds: new Set(),
+          matchIds: new Set(),
+        },
+      ).map((m) => m.id),
     ).toEqual(['d']);
   });
 
   it('reste performant avec 1 000 matchs', () => {
     const many = Array.from({ length: 1000 }, (_, i) =>
-      match({ id: `m${i}`, competition: comp(`c${i % 120}`, (i % 7) + 1), kickoff: `2026-11-29T${String(i % 24).padStart(2, '0')}:00:00Z` }),
+      match({
+        id: `m${i}`,
+        competition: comp(`c${i % 120}`, (i % 7) + 1),
+        kickoff: `2026-11-29T${String(i % 24).padStart(2, '0')}:00:00Z`,
+      }),
     );
     const t = performance.now();
     const g = groupByCompetition(many);

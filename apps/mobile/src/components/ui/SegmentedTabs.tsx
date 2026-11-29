@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { Press } from './Pressable';
@@ -13,7 +19,15 @@ export interface TabItem<K extends string> {
 }
 
 /** Onglets avec indicateur animé (soulignement qui glisse). */
-export function SegmentedTabs<K extends string>({ items, value, onChange }: { items: TabItem<K>[]; value: K; onChange: (k: K) => void }) {
+export function SegmentedTabs<K extends string>({
+  items,
+  value,
+  onChange,
+}: {
+  items: TabItem<K>[];
+  value: K;
+  onChange: (k: K) => void;
+}) {
   const c = useTheme();
   const reduced = useReducedMotion();
   const [layouts, setLayouts] = useState<Record<string, { x: number; w: number }>>({});
@@ -30,11 +44,18 @@ export function SegmentedTabs<K extends string>({ items, value, onChange }: { it
       w.value = withSpring(l.w, { damping: 22, stiffness: 260 });
     }
   }, [layouts, value, reduced, x, w]);
-  const indicator = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: w.value }));
+  const indicator = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }],
+    width: w.value,
+  }));
 
   return (
     <View style={{ borderBottomWidth: 1, borderBottomColor: c.border }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.md }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: space.md }}
+      >
         <View style={{ flexDirection: 'row' }} accessibilityRole="tablist">
           {items.map((it) => {
             const active = it.key === value;
@@ -48,20 +69,52 @@ export function SegmentedTabs<K extends string>({ items, value, onChange }: { it
                 accessibilityState={{ selected: active }}
                 onLayout={(e: LayoutChangeEvent) => {
                   const { x: lx, width } = e.nativeEvent.layout;
-                  setLayouts((p) => (p[it.key]?.x === lx && p[it.key]?.w === width ? p : { ...p, [it.key]: { x: lx, w: width } }));
+                  setLayouts((p) =>
+                    p[it.key]?.x === lx && p[it.key]?.w === width
+                      ? p
+                      : { ...p, [it.key]: { x: lx, w: width } },
+                  );
                 }}
-                style={{ paddingHorizontal: space.md, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                style={{
+                  paddingHorizontal: space.md,
+                  paddingVertical: space.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
               >
-                <Text variant="label" style={{ color: active ? c.text : c.textTertiary }}>{it.label}</Text>
+                <Text variant="label" style={{ color: active ? c.text : c.textTertiary }}>
+                  {it.label}
+                </Text>
                 {it.badge ? (
-                  <View style={{ backgroundColor: c.liveSoft, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 }}>
-                    <Text variant="micro" tone="live">{it.badge}</Text>
+                  <View
+                    style={{
+                      backgroundColor: c.liveSoft,
+                      borderRadius: 8,
+                      paddingHorizontal: 5,
+                      paddingVertical: 1,
+                    }}
+                  >
+                    <Text variant="micro" tone="live">
+                      {it.badge}
+                    </Text>
                   </View>
                 ) : null}
               </Press>
             );
           })}
-          <Animated.View style={[{ position: 'absolute', bottom: 0, height: 2.5, borderRadius: 2, backgroundColor: c.accent }, indicator]} />
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                bottom: 0,
+                height: 2.5,
+                borderRadius: 2,
+                backgroundColor: c.accent,
+              },
+              indicator,
+            ]}
+          />
         </View>
       </ScrollView>
     </View>

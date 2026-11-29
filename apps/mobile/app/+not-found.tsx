@@ -9,7 +9,12 @@ export default function NotFound() {
   const { t } = useTranslation();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, justifyContent: 'center' }}>
-      <EmptyState icon="help-circle-outline" title={t('errors.notFoundTitle')} body={t('errors.notFoundBody')} action={{ label: t('tabs.matches'), onPress: () => router.replace('/') }} />
+      <EmptyState
+        icon="help-circle-outline"
+        title={t('errors.notFoundTitle')}
+        body={t('errors.notFoundBody')}
+        action={{ label: t('tabs.matches'), onPress: () => router.replace('/') }}
+      />
     </View>
   );
 }

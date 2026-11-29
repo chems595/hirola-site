@@ -2,7 +2,7 @@
   "name": "projet-football",
   "private": true,
   "version": "0.1.0",
-  "description": "PROJET FOOTBALL — suivi du football en direct (mobile iOS/Android + Web) et backend temps réel.",
+  "description": "PROJET FOOTBALL \u2014 suivi du football en direct (mobile iOS/Android + Web) et backend temps r\u00e9el.",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.0.0"
@@ -11,7 +11,7 @@
     "build": "pnpm -r --filter ./packages/** --filter ./apps/api run build",
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm -r run lint",
-    "test": "pnpm -r run test",
+    "test": "pnpm -r --filter=!@pf/e2e run test",
     "test:integration": "pnpm --filter @pf/api run test:integration",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

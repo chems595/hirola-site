@@ -30,16 +30,27 @@ const config: ExpoConfig = {
       NSPrivacyCollectedDataTypes: [],
       NSPrivacyAccessedAPITypes: [
         // AsyncStorage / préférences utilisateur
-        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+        },
       ],
     },
   },
   android: {
-    package: IS_PROD ? 'com.projetfootball.app' : `com.projetfootball.app.${APP_ENV.replace(/[^a-z]/g, '')}`,
+    package: IS_PROD
+      ? 'com.projetfootball.app'
+      : `com.projetfootball.app.${APP_ENV.replace(/[^a-z]/g, '')}`,
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#07090D' },
     // Permissions minimales : notifications uniquement (aucune localisation, contacts, etc.).
     permissions: ['POST_NOTIFICATIONS'],
-    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.READ_CONTACTS', 'android.permission.RECORD_AUDIO', 'com.google.android.gms.permission.AD_ID'],
+    blockedPermissions: [
+      'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.READ_CONTACTS',
+      'android.permission.RECORD_AUDIO',
+      'com.google.android.gms.permission.AD_ID',
+    ],
   },
   web: {
     bundler: 'metro',
@@ -50,7 +61,16 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-localization',
     'expo-secure-store',
-    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#F4F5F1', dark: { image: './assets/splash-icon.png', backgroundColor: '#07090D' } }],
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 180,
+        resizeMode: 'contain',
+        backgroundColor: '#F4F5F1',
+        dark: { image: './assets/splash-icon.png', backgroundColor: '#07090D' },
+      },
+    ],
     ['expo-notifications', { color: '#C6FF3D', defaultChannel: 'match-events' }],
     ['expo-font', {}],
   ],

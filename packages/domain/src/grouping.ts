@@ -36,11 +36,7 @@ export interface CompetitionGroup {
 
 /** Normalisation pour la recherche : minuscules, sans diacritiques. */
 export function normalizeText(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 export function involvesFavorite(m: Match, fav: Favorites): boolean {
@@ -129,7 +125,9 @@ export function groupByCompetition(
 }
 
 /** Compteurs pour les onglets de filtre. */
-export function countByCategory(matches: readonly Match[]): Record<MatchStatusCategory | 'all', number> {
+export function countByCategory(
+  matches: readonly Match[],
+): Record<MatchStatusCategory | 'all', number> {
   const counts = { all: matches.length, live: 0, upcoming: 0, finished: 0, off: 0 };
   for (const m of matches) counts[statusCategory(m.status)]++;
   return counts;

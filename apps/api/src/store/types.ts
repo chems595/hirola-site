@@ -31,7 +31,11 @@ export interface StoredMatch {
 export interface MatchUpdate {
   match: Match;
   /** `undefined` = détails inchangés (on ne les écrase pas). */
-  detail?: { events: MatchEvent[]; statistics: MatchStatistics | null; lineups: MatchLineups | null };
+  detail?: {
+    events: MatchEvent[];
+    statistics: MatchStatistics | null;
+    lineups: MatchLineups | null;
+  };
   syncedAt: string;
 }
 
@@ -50,9 +54,13 @@ export interface MatchRepository {
   /** Réserve des changements non encore distribués (outbox) — un seul consommateur par ligne. */
   claimPendingChanges(limit: number): Promise<MatchChange[]>;
 
-  upsertCompetitions(list: readonly { competition: Competition; coverage: CoverageFlags | null }[]): Promise<void>;
+  upsertCompetitions(
+    list: readonly { competition: Competition; coverage: CoverageFlags | null }[],
+  ): Promise<void>;
   listCompetitions(): Promise<{ competition: Competition; coverage: CoverageFlags | null }[]>;
-  getCompetition(id: string): Promise<{ competition: Competition; coverage: CoverageFlags | null } | null>;
+  getCompetition(
+    id: string,
+  ): Promise<{ competition: Competition; coverage: CoverageFlags | null } | null>;
 }
 
 export interface Installation {
@@ -78,16 +86,29 @@ export interface Recipient {
 export type DeliveryStatus = 'pending' | 'sent' | 'failed' | 'skipped_quiet_hours';
 
 export interface InstallationRepository {
-  create(input: Omit<Installation, 'createdAt' | 'lastSeenAt' | 'preferences'>): Promise<Installation>;
+  create(
+    input: Omit<Installation, 'createdAt' | 'lastSeenAt' | 'preferences'>,
+  ): Promise<Installation>;
   get(id: string): Promise<Installation | null>;
-  touch(id: string, patch: Partial<Pick<Installation, 'locale' | 'timeZone' | 'pushToken'>>): Promise<void>;
+  touch(
+    id: string,
+    patch: Partial<Pick<Installation, 'locale' | 'timeZone' | 'pushToken'>>,
+  ): Promise<void>;
   setPreferences(id: string, prefs: SubscriptionPreferences): Promise<void>;
   /** Suppression complète (droit à l'effacement) : installation, abonnements, historique d'envoi. */
   delete(id: string): Promise<boolean>;
-  findRecipients(targets: readonly FollowTarget[], category: NotificationCategory): Promise<Recipient[]>;
+  findRecipients(
+    targets: readonly FollowTarget[],
+    category: NotificationCategory,
+  ): Promise<Recipient[]>;
   /** Réserve l'envoi (installation, clé) ; `false` si déjà réservé ⇒ jamais de doublon. */
   reserveDelivery(installationId: string, dedupeKey: string): Promise<boolean>;
-  updateDelivery(installationId: string, dedupeKey: string, status: DeliveryStatus, detail?: { ticketId?: string; error?: string }): Promise<void>;
+  updateDelivery(
+    installationId: string,
+    dedupeKey: string,
+    status: DeliveryStatus,
+    detail?: { ticketId?: string; error?: string },
+  ): Promise<void>;
   invalidatePushToken(token: string): Promise<void>;
   /** Rétention : supprime les installations inactives depuis `before`. */
   purgeInactive(before: Date): Promise<number>;

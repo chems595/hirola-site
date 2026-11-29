@@ -243,7 +243,10 @@ export interface StandingRow {
   /** Forme récente du plus ancien au plus récent (W/D/L) si fournie. */
   form: ('W' | 'D' | 'L')[] | null;
   /** Libellé de zone fourni par la source (ex. qualification, relégation). */
-  zone: { kind: 'promotion' | 'continental' | 'relegation' | 'playoff' | 'other'; label: string } | null;
+  zone: {
+    kind: 'promotion' | 'continental' | 'relegation' | 'playoff' | 'other';
+    label: string;
+  } | null;
 }
 
 export interface StandingGroup {
@@ -323,7 +326,8 @@ export interface Player {
   provenance: Provenance;
 }
 
-export type TransferKind = 'permanent' | 'loan' | 'loan_return' | 'free' | 'end_of_contract' | 'unknown';
+export type TransferKind =
+  'permanent' | 'loan' | 'loan_return' | 'free' | 'end_of_contract' | 'unknown';
 
 export interface Transfer {
   id: string;

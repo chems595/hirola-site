@@ -125,7 +125,9 @@ function buildLineup(rng: Rng, team: DemoTeam): ScriptLineup {
   };
   const take = (pos: 'G' | 'D' | 'M' | 'F'): DemoPlayer =>
     pool[pos].shift() ?? pool.M.shift() ?? pool.D.shift() ?? pool.F.shift()!;
-  const starters: LineupSlot[] = [{ playerId: take('G').id, position: 'G', row: 1, col: 1, captain: false }];
+  const starters: LineupSlot[] = [
+    { playerId: take('G').id, position: 'G', row: 1, col: 1, captain: false },
+  ];
   rows.forEach((count, i) => {
     const pos: 'D' | 'M' | 'F' = i === 0 ? 'D' : i === rows.length - 1 ? 'F' : 'M';
     for (let c = 1; c <= count; c++) {
@@ -134,7 +136,10 @@ function buildLineup(rng: Rng, team: DemoTeam): ScriptLineup {
   });
   starters[rng.int(1, starters.length - 1)]!.captain = true;
   const used = new Set(starters.map((s) => s.playerId));
-  const bench = team.players.filter((p) => !used.has(p.id)).map((p) => p.id).slice(0, 11);
+  const bench = team.players
+    .filter((p) => !used.has(p.id))
+    .map((p) => p.id)
+    .slice(0, 11);
   return { formation, starters, bench };
 }
 
@@ -166,7 +171,8 @@ export function generateScript(
   else if (roll < 0.018) fate = 'cancelled';
   else if (roll < 0.025) fate = 'abandoned';
   if (fate === 'normal' && daysAhead > 10 && rng.chance(0.15)) fate = 'time_tbd';
-  const suspension = fate === 'normal' && rng.chance(0.02) ? { at: rng.int(20, 80), duration: 12 } : null;
+  const suspension =
+    fate === 'normal' && rng.chance(0.02) ? { at: rng.int(20, 80), duration: 12 } : null;
 
   const lineups = { home: buildLineup(rng, home), away: buildLineup(rng, away) };
   const events: ScriptEvent[] = [];
@@ -189,7 +195,9 @@ export function generateScript(
   const inAt = new Map<string, number>(); // joueur → minute d'entrée
   for (const side of ['home', 'away'] as const) {
     const lu = lineups[side];
-    const outfield = rng.shuffle(lu.starters.filter((s) => s.position !== 'G').map((s) => s.playerId));
+    const outfield = rng.shuffle(
+      lu.starters.filter((s) => s.position !== 'G').map((s) => s.playerId),
+    );
     const bench = rng.shuffle([...lu.bench]);
     const n = rng.int(3, 5);
     for (let i = 0; i < n; i++) {
@@ -218,13 +226,25 @@ export function generateScript(
     const candidates = onPitch(side, minute);
     const playerId = rng.pick(candidates);
     outAt.set(playerId, minute);
-    events.push({ id: nextId(), type: 'card', kind: 'red', side, minute, extra: null, at: 0, playerId });
+    events.push({
+      id: nextId(),
+      type: 'card',
+      kind: 'red',
+      side,
+      minute,
+      extra: null,
+      at: 0,
+      playerId,
+    });
   }
 
   // --- Buts ---------------------------------------------------------------------------------------
   const lambda = (a: DemoTeam, b: DemoTeam, base: number): number =>
     Math.max(0.15, base * (a.strength / b.strength) ** 0.9);
-  const goalsFor = { home: rng.poisson(lambda(home, away, 1.5)), away: rng.poisson(lambda(away, home, 1.15)) };
+  const goalsFor = {
+    home: rng.poisson(lambda(home, away, 1.5)),
+    away: rng.poisson(lambda(away, home, 1.15)),
+  };
 
   const scorerFrom = (side: Side, minute: number, kind: 'normal' | 'penalty'): string => {
     const ids = onPitch(side, minute);
@@ -241,7 +261,13 @@ export function generateScript(
     for (let i = 0; i < goalsFor[side]; i++) {
       const stoppage = rng.chance(0.08);
       const half = rng.chance(0.5) ? 1 : 2;
-      const minute = stoppage ? (half === 1 ? 45 : 90) : half === 1 ? rng.int(1, 45) : rng.int(46, 90);
+      const minute = stoppage
+        ? half === 1
+          ? 45
+          : 90
+        : half === 1
+          ? rng.int(1, 45)
+          : rng.int(46, 90);
       const extra = stoppage ? rng.int(1, half === 1 ? e1 : e2) : null;
       rawGoals.push({ side, minute, extra });
     }
@@ -251,10 +277,13 @@ export function generateScript(
     list.sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0));
     for (const g of list) {
       const r = rng.next();
-      const kind: 'normal' | 'own_goal' | 'penalty' = r < 0.06 ? 'own_goal' : r < 0.15 ? 'penalty' : 'normal';
+      const kind: 'normal' | 'own_goal' | 'penalty' =
+        r < 0.06 ? 'own_goal' : r < 0.15 ? 'penalty' : 'normal';
       const opp: Side = g.side === 'home' ? 'away' : 'home';
       const playerId =
-        kind === 'own_goal' ? rng.pick(onPitch(opp, g.minute)) : scorerFrom(g.side, g.minute, kind === 'penalty' ? 'penalty' : 'normal');
+        kind === 'own_goal'
+          ? rng.pick(onPitch(opp, g.minute))
+          : scorerFrom(g.side, g.minute, kind === 'penalty' ? 'penalty' : 'normal');
       let assistId: string | null = null;
       if (kind === 'normal' && rng.chance(0.7)) {
         const mates = onPitch(g.side, g.minute).filter((id) => id !== playerId);
@@ -281,7 +310,15 @@ export function generateScript(
   if (rng.chance(0.15)) {
     const side: Side = rng.chance(0.5) ? 'home' : 'away';
     const minute = rng.int(5, 88);
-    events.push({ id: nextId(), type: 'missed_penalty', side, minute, extra: null, at: 0, playerId: scorerFrom(side, minute, 'penalty') });
+    events.push({
+      id: nextId(),
+      type: 'missed_penalty',
+      side,
+      minute,
+      extra: null,
+      at: 0,
+      playerId: scorerFrom(side, minute, 'penalty'),
+    });
   }
 
   // --- Cartons jaunes (et second jaune) --------------------------------------------------------
@@ -294,12 +331,30 @@ export function generateScript(
     if (!candidates.length) continue;
     const playerId = rng.pick(candidates);
     yellowed.set(playerId, minute);
-    events.push({ id: nextId(), type: 'card', kind: 'yellow', side, minute, extra: null, at: 0, playerId });
+    events.push({
+      id: nextId(),
+      type: 'card',
+      kind: 'yellow',
+      side,
+      minute,
+      extra: null,
+      at: 0,
+      playerId,
+    });
     if (rng.chance(0.05) && minute < 85) {
       const m2 = rng.int(minute + 2, 89);
       if (onPitch(side, m2).includes(playerId)) {
         outAt.set(playerId, m2);
-        events.push({ id: nextId(), type: 'card', kind: 'second_yellow', side, minute: m2, extra: null, at: 0, playerId });
+        events.push({
+          id: nextId(),
+          type: 'card',
+          kind: 'second_yellow',
+          side,
+          minute: m2,
+          extra: null,
+          at: 0,
+          playerId,
+        });
       }
     }
   }
@@ -307,7 +362,8 @@ export function generateScript(
   // --- Score réglementaire et prolongations ------------------------------------------------------
   const countGoals = (maxMinute: number): Record<Side, number> => {
     const s = { home: 0, away: 0 };
-    for (const e of events) if (e.type === 'goal' && e.cancelAt === null && e.minute <= maxMinute) s[e.side]++;
+    for (const e of events)
+      if (e.type === 'goal' && e.cancelAt === null && e.minute <= maxMinute) s[e.side]++;
     return s;
   };
   const reg = countGoals(90);
@@ -328,8 +384,12 @@ export function generateScript(
   if (shootout) {
     ph.penStart = ph.etEnd! + 3;
     const shooters = {
-      home: onPitch('home', 120).filter((id) => !lineups.home.starters.some((s) => s.playerId === id && s.position === 'G')),
-      away: onPitch('away', 120).filter((id) => !lineups.away.starters.some((s) => s.playerId === id && s.position === 'G')),
+      home: onPitch('home', 120).filter(
+        (id) => !lineups.home.starters.some((s) => s.playerId === id && s.position === 'G'),
+      ),
+      away: onPitch('away', 120).filter(
+        (id) => !lineups.away.starters.some((s) => s.playerId === id && s.position === 'G'),
+      ),
     };
     const tally = { home: 0, away: 0 };
     let order = 0;
@@ -337,7 +397,9 @@ export function generateScript(
       const side: Side = i % 2 === 0 ? 'home' : 'away';
       const scored = rng.chance(0.76);
       if (scored) tally[side]++;
-      const list = shooters[side].length ? shooters[side] : lineups[side].starters.map((s) => s.playerId);
+      const list = shooters[side].length
+        ? shooters[side]
+        : lineups[side].starters.map((s) => s.playerId);
       events.push({
         id: nextId(),
         type: 'shootout_kick',
@@ -352,7 +414,11 @@ export function generateScript(
       const taken = { home: Math.ceil(order / 2), away: Math.floor(order / 2) };
       if (order <= 10) {
         // Série de 5 : arrêt dès qu'une équipe ne peut plus être rejointe.
-        if (tally.home > tally.away + (5 - taken.away) || tally.away > tally.home + (5 - taken.home)) break;
+        if (
+          tally.home > tally.away + (5 - taken.away) ||
+          tally.away > tally.home + (5 - taken.home)
+        )
+          break;
       } else if (order % 2 === 0 && tally.home !== tally.away) {
         break; // mort subite
       }
@@ -367,7 +433,16 @@ export function generateScript(
     if (e.type === 'goal' && e.cancelAt === -1) {
       e.cancelAt = e.at + 2;
       const minute = Math.min(e.minute + 2, e.minute <= 45 ? 45 : e.minute <= 90 ? 90 : 120);
-      varEvents.push({ id: nextId(), type: 'var_goal_cancelled', side: e.side, minute, extra: e.extra, at: e.cancelAt, goalId: e.id, playerId: e.playerId });
+      varEvents.push({
+        id: nextId(),
+        type: 'var_goal_cancelled',
+        side: e.side,
+        minute,
+        extra: e.extra,
+        at: e.cancelAt,
+        goalId: e.id,
+        playerId: e.playerId,
+      });
     }
   }
   events.push(...varEvents);
@@ -376,7 +451,13 @@ export function generateScript(
   for (const e of events) {
     if (e.type === 'goal') {
       if (e.cancelAt === null) running[e.side]++;
-      e.scoreAfter = e.cancelAt === null ? { ...running } : { home: running.home + (e.side === 'home' ? 1 : 0), away: running.away + (e.side === 'away' ? 1 : 0) };
+      e.scoreAfter =
+        e.cancelAt === null
+          ? { ...running }
+          : {
+              home: running.home + (e.side === 'home' ? 1 : 0),
+              away: running.away + (e.side === 'away' ? 1 : 0),
+            };
     }
   }
 
@@ -388,10 +469,13 @@ export function generateScript(
   const ratio = home.strength / (home.strength + away.strength);
   const shotsH = Math.max(nonOgGoals('home') + 2, rng.poisson(9 + 8 * ratio));
   const shotsA = Math.max(nonOgGoals('away') + 2, rng.poisson(9 + 8 * (1 - ratio)));
-  const onT = (shots: number, side: Side): number => Math.max(nonOgGoals(side), Math.round(shots * (0.28 + rng.next() * 0.15)));
+  const onT = (shots: number, side: Side): number =>
+    Math.max(nonOgGoals(side), Math.round(shots * (0.28 + rng.next() * 0.15)));
   const passesH = rng.int(320, 620);
   const passesA = rng.int(300, 600);
-  const possessionHome = Math.round(Math.min(72, Math.max(28, 50 + (ratio - 0.5) * 60 + rng.int(-6, 6))));
+  const possessionHome = Math.round(
+    Math.min(72, Math.max(28, 50 + (ratio - 0.5) * 60 + rng.int(-6, 6))),
+  );
   const stats: FinalStats = {
     shots: { home: shotsH, away: shotsA },
     onTarget: { home: onT(shotsH, 'home'), away: onT(shotsA, 'away') },
@@ -405,7 +489,20 @@ export function generateScript(
     xgPerShot: { home: 0.07 + rng.next() * 0.06, away: 0.07 + rng.next() * 0.06 },
   };
 
-  return { fixture, fate, e1, e2, extraTime, shootout, abandonAt, suspension, events, lineups, stats, phases: ph };
+  return {
+    fixture,
+    fate,
+    e1,
+    e2,
+    extraTime,
+    shootout,
+    abandonAt,
+    suspension,
+    events,
+    lineups,
+    stats,
+    phases: ph,
+  };
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -425,8 +522,10 @@ export function stateAt(script: MatchScript, now: Date, timeScale = 1): MatchSta
   const ph = script.phases;
   const real = ((now.getTime() - script.fixture.kickoff.getTime()) / 60_000) * timeScale;
 
-  if (script.fate === 'postponed') return { status: 'postponed', play: -1, clock: null, progress: 0 };
-  if (script.fate === 'cancelled') return { status: 'cancelled', play: -1, clock: null, progress: 0 };
+  if (script.fate === 'postponed')
+    return { status: 'postponed', play: -1, clock: null, progress: 0 };
+  if (script.fate === 'cancelled')
+    return { status: 'cancelled', play: -1, clock: null, progress: 0 };
   if (script.fate === 'time_tbd') return { status: 'time_tbd', play: -1, clock: null, progress: 0 };
   if (real < 0) return { status: 'scheduled', play: -1, clock: null, progress: 0 };
 
@@ -434,13 +533,23 @@ export function stateAt(script: MatchScript, now: Date, timeScale = 1): MatchSta
   const sus = script.suspension;
   if (sus && real >= sus.at) {
     if (real < sus.at + sus.duration) {
-      return { status: 'suspended', play: sus.at, clock: clockFor(sus.at, script), progress: progressFor(sus.at, script) };
+      return {
+        status: 'suspended',
+        play: sus.at,
+        clock: clockFor(sus.at, script),
+        progress: progressFor(sus.at, script),
+      };
     }
     play = real - sus.duration;
   }
 
   if (script.abandonAt !== null && play >= script.abandonAt) {
-    return { status: 'abandoned', play: script.abandonAt, clock: null, progress: progressFor(script.abandonAt, script) };
+    return {
+      status: 'abandoned',
+      play: script.abandonAt,
+      clock: null,
+      progress: progressFor(script.abandonAt, script),
+    };
   }
   if (play >= ph.end) {
     const status: MatchStatus = script.shootout
@@ -457,7 +566,10 @@ export function stateAt(script: MatchScript, now: Date, timeScale = 1): MatchSta
   else if (ph.etStart !== null && play < ph.etStart) status = 'extra_time_break';
   else if (ph.etEnd !== null && play < ph.etEnd) status = 'extra_time';
   else status = 'penalty_shootout';
-  const clock = status === 'halftime' || status === 'extra_time_break' || status === 'penalty_shootout' ? null : clockFor(play, script);
+  const clock =
+    status === 'halftime' || status === 'extra_time_break' || status === 'penalty_shootout'
+      ? null
+      : clockFor(play, script);
   return { status, play, clock, progress: progressFor(play, script) };
 }
 
@@ -469,7 +581,9 @@ function clockFor(play: number, script: MatchScript): { elapsed: number; extra: 
   }
   if (play < ph.h2End || ph.etStart === null) {
     const m = 46 + Math.floor(Math.max(0, play - ph.h2Start));
-    return m > 90 ? { elapsed: 90, extra: Math.min(m - 90, script.e2) } : { elapsed: m, extra: null };
+    return m > 90
+      ? { elapsed: 90, extra: Math.min(m - 90, script.e2) }
+      : { elapsed: m, extra: null };
   }
   const m = 91 + Math.floor(Math.max(0, play - ph.etStart));
   return m > 120 ? { elapsed: 120, extra: m - 120 } : { elapsed: m, extra: null };

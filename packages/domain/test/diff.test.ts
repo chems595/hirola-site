@@ -65,8 +65,16 @@ describe('diffMatch', () => {
   });
 
   it('un nouveau but au même score après annulation a une clé distincte', () => {
-    const first = diffMatch(snap(live(0, 0, { updatedAt: 't1' })), snap(live(1, 0, { updatedAt: 't2' })), now);
-    const second = diffMatch(snap(live(0, 0, { updatedAt: 't3' })), snap(live(1, 0, { updatedAt: 't4' })), now);
+    const first = diffMatch(
+      snap(live(0, 0, { updatedAt: 't1' })),
+      snap(live(1, 0, { updatedAt: 't2' })),
+      now,
+    );
+    const second = diffMatch(
+      snap(live(0, 0, { updatedAt: 't3' })),
+      snap(live(1, 0, { updatedAt: 't4' })),
+      now,
+    );
     expect(first[0]!.dedupeKey).not.toBe(second[0]!.dedupeKey);
   });
 
@@ -97,18 +105,24 @@ describe('diffMatch', () => {
       'second_half_started',
     ]);
     expect(
-      kinds(diffMatch(snap(live(1, 0, { status: 'second_half' })), snap(live(1, 0, { status: 'finished' })), now)),
+      kinds(
+        diffMatch(
+          snap(live(1, 0, { status: 'second_half' })),
+          snap(live(1, 0, { status: 'finished' })),
+          now,
+        ),
+      ),
     ).toEqual(['full_time']);
   });
 
   it('prolongations puis tirs au but', () => {
     const et = live(1, 1, { status: 'extra_time' });
-    expect(kinds(diffMatch(snap(live(1, 1, { status: 'extra_time_break' })), snap(et), now))).toEqual([
-      'extra_time_started',
-    ]);
-    expect(kinds(diffMatch(snap(et), snap(live(1, 1, { status: 'penalty_shootout' })), now))).toEqual([
-      'penalty_shootout_started',
-    ]);
+    expect(
+      kinds(diffMatch(snap(live(1, 1, { status: 'extra_time_break' })), snap(et), now)),
+    ).toEqual(['extra_time_started']);
+    expect(
+      kinds(diffMatch(snap(et), snap(live(1, 1, { status: 'penalty_shootout' })), now)),
+    ).toEqual(['penalty_shootout_started']);
   });
 
   it('report et changement d’horaire', () => {
@@ -127,7 +141,9 @@ describe('diffMatch', () => {
       'resumed',
       'second_half_started',
     ]);
-    expect(kinds(diffMatch(snap(s), snap(live(0, 0, { status: 'abandoned' })), now))).toEqual(['abandoned']);
+    expect(kinds(diffMatch(snap(s), snap(live(0, 0, { status: 'abandoned' })), now))).toEqual([
+      'abandoned',
+    ]);
   });
 
   it('ignore une régression de statut (correction fournisseur) sans notifier', () => {
@@ -143,7 +159,48 @@ describe('diffMatch', () => {
 
   it('est déterministe', () => {
     const a = snap(live(0, 0));
-    const b = snap(live(2, 0, { status: 'halftime' }), [goal('g1', 'home'), goal('g2', 'home')], true);
+    const b = snap(
+      live(2, 0, { status: 'halftime' }),
+      [goal('g1', 'home'), goal('g2', 'home')],
+      true,
+    );
     expect(diffMatch(a, b, now)).toEqual(diffMatch(a, b, now));
+  });
+
+  it('premier chargement des détails : aucun événement historique notifié', () => {
+    const red: CardEvent = {
+      id: 'r1',
+      type: 'card',
+      kind: 'red',
+      minute: 20,
+      extraMinute: null,
+      side: 'home',
+      player: null,
+      reason: null,
+      provenance: live(0, 0).provenance,
+    };
+    const prev = { ...snap(live(1, 0)), detailsKnown: false };
+    const next = snap(live(1, 0), [goal('g1', 'home'), red], true);
+    expect(diffMatch(prev, next, now)).toEqual([]);
+  });
+
+  it('détails inconnus + nouveau but : buteur seulement si le score correspond exactement', () => {
+    const prev = { ...snap(live(1, 0)), detailsKnown: false };
+    const old = goal('g1', 'home', {
+      scoreAfter: { home: 1, away: 0 },
+      player: { id: 'p1', name: 'Ancien', photoUrl: null },
+    });
+    const fresh = goal('g2', 'home', {
+      scoreAfter: { home: 2, away: 0 },
+      player: { id: 'p2', name: 'Nouveau', photoUrl: null },
+    });
+    const c = diffMatch(prev, snap(live(2, 0), [old, fresh]), now);
+    expect(c.map((x) => x.player?.name)).toEqual(['Nouveau']);
+    const noScore = diffMatch(
+      prev,
+      snap(live(2, 0), [goal('g1', 'home'), goal('g2', 'home')]),
+      now,
+    );
+    expect(noScore[0]!.player).toBeNull(); // jamais de buteur deviné
   });
 });

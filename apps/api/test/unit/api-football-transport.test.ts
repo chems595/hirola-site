@@ -3,7 +3,10 @@ import { ApiFootballProvider } from '../../src/providers/api-football/provider';
 import { ProviderError } from '../../src/lib/retry';
 import { afFixture } from '../fixtures/api-football';
 
-function provider(responses: (() => Response)[], extra: Partial<ConstructorParameters<typeof ApiFootballProvider>[0]> = {}) {
+function provider(
+  responses: (() => Response)[],
+  extra: Partial<ConstructorParameters<typeof ApiFootballProvider>[0]> = {},
+) {
   const calls: URL[] = [];
   let i = 0;
   const fetchImpl = (async (url: URL, init?: RequestInit) => {
@@ -12,12 +15,32 @@ function provider(responses: (() => Response)[], extra: Partial<ConstructorParam
     const r = responses[Math.min(i++, responses.length - 1)]!;
     return r();
   }) as unknown as typeof fetch;
-  const p = new ApiFootballProvider({ apiKey: 'test-key', baseUrl: 'https://example.invalid', dailyQuota: 100, perMinute: 100, leagues: [], fetchImpl, sleep: async () => {}, ...extra });
+  const p = new ApiFootballProvider({
+    apiKey: 'test-key',
+    baseUrl: 'https://example.invalid',
+    dailyQuota: 100,
+    perMinute: 100,
+    leagues: [],
+    fetchImpl,
+    sleep: async () => {},
+    ...extra,
+  });
   return { p, calls };
 }
 
-const ok = (response: unknown[], headers: Record<string, string> = {}) => () =>
-  new Response(JSON.stringify({ get: 'fixtures', parameters: {}, errors: [], results: response.length, response }), { status: 200, headers: { 'content-type': 'application/json', ...headers } });
+const ok =
+  (response: unknown[], headers: Record<string, string> = {}) =>
+  () =>
+    new Response(
+      JSON.stringify({
+        get: 'fixtures',
+        parameters: {},
+        errors: [],
+        results: response.length,
+        response,
+      }),
+      { status: 200, headers: { 'content-type': 'application/json', ...headers } },
+    );
 
 describe('ApiFootballProvider transport', () => {
   it('appelle /fixtures?live=all et normalise', async () => {
@@ -38,7 +61,13 @@ describe('ApiFootballProvider transport', () => {
   });
 
   it('erreur fournisseur dans un HTTP 200 (clé invalide) ⇒ ProviderError auth, sans retry', async () => {
-    const { p, calls } = provider([() => new Response(JSON.stringify({ errors: { token: 'Error/Missing application key' }, response: [] }), { status: 200 })]);
+    const { p, calls } = provider([
+      () =>
+        new Response(
+          JSON.stringify({ errors: { token: 'Error/Missing application key' }, response: [] }),
+          { status: 200 },
+        ),
+    ]);
     await expect(p.getLiveMatches()).rejects.toMatchObject({ kind: 'auth' });
     expect(calls).toHaveLength(1);
   });

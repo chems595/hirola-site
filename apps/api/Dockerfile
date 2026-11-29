@@ -6,7 +6,7 @@ RUN corepack enable
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
 COPY packages/domain/package.json packages/domain/
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @pf/api... --ignore-scripts=false
+RUN pnpm install --frozen-lockfile --filter @pf/api...
 COPY tsconfig.base.json ./
 COPY packages/domain packages/domain
 COPY apps/api apps/api

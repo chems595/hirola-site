@@ -4,12 +4,20 @@ import { type as typeScale, type TypeVariant } from '@/theme/tokens';
 
 export interface TextProps extends RNTextProps {
   variant?: TypeVariant;
-  tone?: 'primary' | 'secondary' | 'tertiary' | 'accent' | 'live' | 'danger' | 'warning' | 'onAccent';
+  tone?:
+    'primary' | 'secondary' | 'tertiary' | 'accent' | 'live' | 'danger' | 'warning' | 'onAccent';
   align?: TextStyle['textAlign'];
   tabular?: boolean;
 }
 
-export function Text({ variant = 'body', tone = 'primary', align, tabular, style, ...rest }: TextProps) {
+export function Text({
+  variant = 'body',
+  tone = 'primary',
+  align,
+  tabular,
+  style,
+  ...rest
+}: TextProps) {
   const c = useTheme();
   const color = {
     primary: c.text,
@@ -25,7 +33,12 @@ export function Text({ variant = 'body', tone = 'primary', align, tabular, style
     <RNText
       {...rest}
       maxFontSizeMultiplier={1.6}
-      style={[typeScale[variant], { color, textAlign: align }, tabular && { fontVariant: ['tabular-nums'] }, style]}
+      style={[
+        typeScale[variant],
+        { color, textAlign: align },
+        tabular && { fontVariant: ['tabular-nums'] },
+        style,
+      ]}
     />
   );
 }

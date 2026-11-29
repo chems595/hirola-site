@@ -9,11 +9,19 @@ import type { Bus, BusMessage } from './bus';
 
 const MAX_TOPICS = 400;
 const MAX_BUFFERED = 1_000_000;
+/** Anti-abus : messages client autorisés par fenêtre de 10 s. */
+const MAX_MESSAGES_PER_WINDOW = 60;
 const TOPIC_RE = /^(live|match:[A-Za-z0-9_\-:.]{1,120})$/;
 
 const clientMessage = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('subscribe'), topics: z.array(z.string().regex(TOPIC_RE)).max(MAX_TOPICS) }),
-  z.object({ type: z.literal('unsubscribe'), topics: z.array(z.string().regex(TOPIC_RE)).max(MAX_TOPICS) }),
+  z.object({
+    type: z.literal('subscribe'),
+    topics: z.array(z.string().regex(TOPIC_RE)).max(MAX_TOPICS),
+  }),
+  z.object({
+    type: z.literal('unsubscribe'),
+    topics: z.array(z.string().regex(TOPIC_RE)).max(MAX_TOPICS),
+  }),
   z.object({ type: z.literal('ping'), at: z.number() }),
 ]);
 
@@ -21,6 +29,8 @@ interface Client {
   socket: WebSocket;
   topics: Set<string>;
   alive: boolean;
+  windowStart: number;
+  messages: number;
 }
 
 export class LiveHub {
@@ -29,7 +39,7 @@ export class LiveHub {
   private heartbeat: NodeJS.Timeout | undefined;
   private unsubscribe: (() => Promise<void>) | undefined;
   readonly heartbeatMs = 25_000;
-  stats = { delivered: 0, droppedSlow: 0 };
+  stats = { delivered: 0, droppedSlow: 0, droppedAbuse: 0 };
 
   constructor(
     private readonly bus: Bus,
@@ -80,12 +90,28 @@ export class LiveHub {
   }
 
   handle(socket: WebSocket): void {
-    const client: Client = { socket, topics: new Set(), alive: true };
+    const client: Client = {
+      socket,
+      topics: new Set(),
+      alive: true,
+      windowStart: Date.now(),
+      messages: 0,
+    };
     this.clients.add(client);
     socket.on('pong', () => {
       client.alive = true;
     });
     socket.on('message', (raw) => {
+      const nowMs = Date.now();
+      if (nowMs - client.windowStart > 10_000) {
+        client.windowStart = nowMs;
+        client.messages = 0;
+      }
+      if (++client.messages > MAX_MESSAGES_PER_WINDOW) {
+        this.stats.droppedAbuse++;
+        socket.close(1008, 'rate limited');
+        return;
+      }
       let parsed: ClientMessage;
       try {
         const res = clientMessage.safeParse(JSON.parse(String(raw)));
@@ -114,7 +140,12 @@ export class LiveHub {
       for (const t of client.topics) this.removeTopic(client, t);
       this.clients.delete(client);
     });
-    this.send(client, { type: 'hello', environment: this.environment, serverTime: new Date().toISOString(), heartbeatMs: this.heartbeatMs });
+    this.send(client, {
+      type: 'hello',
+      environment: this.environment,
+      serverTime: new Date().toISOString(),
+      heartbeatMs: this.heartbeatMs,
+    });
   }
 
   private removeTopic(c: Client, t: string): void {

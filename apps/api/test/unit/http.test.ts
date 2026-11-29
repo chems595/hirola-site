@@ -27,7 +27,13 @@ beforeAll(async () => {
   await engine.syncCompetitions();
   await engine.tick(now);
   await hub.start();
-  app = await buildServer({ env, readModel: new ReadModel(provider, repo, status, () => now), installations, hub, status });
+  app = await buildServer({
+    env,
+    readModel: new ReadModel(provider, repo, status, () => now),
+    installations,
+    hub,
+    status,
+  });
   await app.listen({ port: 0, host: '127.0.0.1' });
 });
 afterAll(async () => {
@@ -85,31 +91,101 @@ describe('REST', () => {
 
 describe('installations (sans compte)', () => {
   it('cycle complet : enregistrement, préférences authentifiées, suppression', async () => {
-    const reg = await app.inject({ method: 'POST', url: '/v1/installations', payload: { platform: 'ios', locale: 'fr-FR', timeZone: 'Europe/Paris', pushToken: 'ExponentPushToken[abc123]' } });
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/v1/installations',
+      payload: {
+        platform: 'ios',
+        locale: 'fr-FR',
+        timeZone: 'Europe/Paris',
+        pushToken: 'ExponentPushToken[abc123]',
+      },
+    });
     expect(reg.statusCode).toBe(201);
     const { installationId, installationSecret } = reg.json();
     expect(installationSecret.length).toBeGreaterThan(30);
     const auth = { authorization: `Bearer ${installationSecret}` };
 
-    expect((await app.inject({ method: 'GET', url: `/v1/installations/${installationId}/preferences` })).statusCode).toBe(401);
-    expect((await app.inject({ method: 'GET', url: `/v1/installations/${installationId}/preferences`, headers: { authorization: 'Bearer wrong' } })).statusCode).toBe(401);
+    expect(
+      (await app.inject({ method: 'GET', url: `/v1/installations/${installationId}/preferences` }))
+        .statusCode,
+    ).toBe(401);
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/v1/installations/${installationId}/preferences`,
+          headers: { authorization: 'Bearer wrong' },
+        })
+      ).statusCode,
+    ).toBe(401);
 
-    const prefs = { follows: [{ kind: 'team', id: 't_demo_1' }], categories: ['goal', 'full_time'], quietHours: { start: '23:00', end: '07:00' } };
-    expect((await app.inject({ method: 'PUT', url: `/v1/installations/${installationId}/preferences`, headers: auth, payload: prefs })).statusCode).toBe(204);
-    expect((await app.inject({ method: 'GET', url: `/v1/installations/${installationId}/preferences`, headers: auth })).json()).toEqual(prefs);
+    const prefs = {
+      follows: [{ kind: 'team', id: 't_demo_1' }],
+      categories: ['goal', 'full_time'],
+      quietHours: { start: '23:00', end: '07:00' },
+    };
+    expect(
+      (
+        await app.inject({
+          method: 'PUT',
+          url: `/v1/installations/${installationId}/preferences`,
+          headers: auth,
+          payload: prefs,
+        })
+      ).statusCode,
+    ).toBe(204);
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/v1/installations/${installationId}/preferences`,
+          headers: auth,
+        })
+      ).json(),
+    ).toEqual(prefs);
 
-    const bad = await app.inject({ method: 'PUT', url: `/v1/installations/${installationId}/preferences`, headers: auth, payload: { ...prefs, categories: ['spam'] } });
+    const bad = await app.inject({
+      method: 'PUT',
+      url: `/v1/installations/${installationId}/preferences`,
+      headers: auth,
+      payload: { ...prefs, categories: ['spam'] },
+    });
     expect(bad.statusCode).toBe(400);
 
-    expect((await app.inject({ method: 'DELETE', url: `/v1/installations/${installationId}`, headers: auth })).statusCode).toBe(204);
+    expect(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: `/v1/installations/${installationId}`,
+          headers: auth,
+        })
+      ).statusCode,
+    ).toBe(204);
     expect(await installations.get(installationId)).toBeNull();
-    expect((await app.inject({ method: 'GET', url: `/v1/installations/${installationId}/preferences`, headers: auth })).statusCode).toBe(401);
+    expect(
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/v1/installations/${installationId}/preferences`,
+          headers: auth,
+        })
+      ).statusCode,
+    ).toBe(401);
   });
 
   it('refuse un jeton push non conforme et un fuseau invalide', async () => {
-    const r = await app.inject({ method: 'POST', url: '/v1/installations', payload: { platform: 'ios', locale: 'fr', timeZone: 'UTC', pushToken: 'not-a-token' } });
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/installations',
+      payload: { platform: 'ios', locale: 'fr', timeZone: 'UTC', pushToken: 'not-a-token' },
+    });
     expect(r.statusCode).toBe(400);
-    const r2 = await app.inject({ method: 'POST', url: '/v1/installations', payload: { platform: 'ios', locale: 'fr', timeZone: 'Nowhere/City', pushToken: null } });
+    const r2 = await app.inject({
+      method: 'POST',
+      url: '/v1/installations',
+      payload: { platform: 'ios', locale: 'fr', timeZone: 'Nowhere/City', pushToken: null },
+    });
     expect(r2.statusCode).toBe(400);
   });
 });
@@ -128,8 +204,14 @@ describe('WebSocket /v1/live', () => {
     ws.send(JSON.stringify({ type: 'ping', at: 1 }));
     ws.send('{oops');
     await new Promise((r) => setTimeout(r, 50));
-    await bus.publish({ topics: ['match:abc'], message: { type: 'provider_status', healthy: true, at: 'x' } });
-    await bus.publish({ topics: ['match:other'], message: { type: 'provider_status', healthy: false, at: 'y' } });
+    await bus.publish({
+      topics: ['match:abc'],
+      message: { type: 'provider_status', healthy: true, at: 'x' },
+    });
+    await bus.publish({
+      topics: ['match:other'],
+      message: { type: 'provider_status', healthy: false, at: 'y' },
+    });
     await new Promise((r) => setTimeout(r, 50));
     const types = received.map((m) => m.type);
     expect(types).toContain('pong');
@@ -137,5 +219,14 @@ describe('WebSocket /v1/live', () => {
     const statuses = received.filter((m) => m.type === 'provider_status');
     expect(statuses).toHaveLength(1);
     ws.close();
+  });
+
+  it('coupe un client qui inonde le serveur de messages', async () => {
+    const addr = app.server.address() as { port: number };
+    const ws = new WebSocket(`ws://127.0.0.1:${addr.port}/v1/live`);
+    await new Promise((r) => ws.once('open', r));
+    const closed = new Promise<number>((r) => ws.once('close', (code) => r(code)));
+    for (let i = 0; i < 100; i++) ws.send(JSON.stringify({ type: 'ping', at: i }));
+    expect(await closed).toBe(1008);
   });
 });

@@ -5,7 +5,12 @@
  * ne doivent pas muter les résultats.
  */
 import { randomUUID } from 'node:crypto';
-import type { FollowTarget, MatchChange, NotificationCategory, SubscriptionPreferences } from '@pf/domain';
+import type {
+  FollowTarget,
+  MatchChange,
+  NotificationCategory,
+  SubscriptionPreferences,
+} from '@pf/domain';
 import type {
   DeliveryStatus,
   Installation,
@@ -22,7 +27,10 @@ export class MemoryMatchRepository implements MatchRepository {
   private readonly matches = new Map<string, StoredMatch>();
   private readonly changeKeys = new Set<string>();
   private readonly pending: MatchChange[] = [];
-  private readonly competitions = new Map<string, Awaited<ReturnType<MatchRepository['listCompetitions']>>[number]>();
+  private readonly competitions = new Map<
+    string,
+    Awaited<ReturnType<MatchRepository['listCompetitions']>>[number]
+  >();
 
   async getMatch(id: string) {
     return this.matches.get(id) ?? null;
@@ -44,8 +52,9 @@ export class MemoryMatchRepository implements MatchRepository {
   async listUnfinalized(from: Date, to: Date) {
     const a = from.toISOString();
     const b = to.toISOString();
-    return [...this.matches.values()]
-      .filter((m) => m.finalizedAt === null && m.match.kickoff >= a && m.match.kickoff <= b);
+    return [...this.matches.values()].filter(
+      (m) => m.finalizedAt === null && m.match.kickoff >= a && m.match.kickoff <= b,
+    );
   }
 
   async commit(updates: readonly MatchUpdate[], changes: readonly MatchChange[]) {
@@ -104,11 +113,20 @@ const DEFAULT_PREFS: SubscriptionPreferences = {
 
 export class MemoryInstallationRepository implements InstallationRepository {
   private readonly installations = new Map<string, Installation>();
-  private readonly deliveries = new Map<string, { status: DeliveryStatus; ticketId?: string; error?: string }>();
+  private readonly deliveries = new Map<
+    string,
+    { status: DeliveryStatus; ticketId?: string; error?: string }
+  >();
 
   async create(input: Omit<Installation, 'createdAt' | 'lastSeenAt' | 'preferences'>) {
     const now = new Date().toISOString();
-    const inst: Installation = { ...input, id: input.id || randomUUID(), createdAt: now, lastSeenAt: now, preferences: clone(DEFAULT_PREFS) };
+    const inst: Installation = {
+      ...input,
+      id: input.id || randomUUID(),
+      createdAt: now,
+      lastSeenAt: now,
+      preferences: clone(DEFAULT_PREFS),
+    };
     this.installations.set(inst.id, inst);
     return clone(inst);
   }
@@ -129,7 +147,8 @@ export class MemoryInstallationRepository implements InstallationRepository {
   }
 
   async delete(id: string) {
-    for (const k of [...this.deliveries.keys()]) if (k.startsWith(`${id}|`)) this.deliveries.delete(k);
+    for (const k of [...this.deliveries.keys()])
+      if (k.startsWith(`${id}|`)) this.deliveries.delete(k);
     return this.installations.delete(id);
   }
 
@@ -139,7 +158,13 @@ export class MemoryInstallationRepository implements InstallationRepository {
     for (const i of this.installations.values()) {
       if (!i.pushToken || !i.preferences.categories.includes(category)) continue;
       if (!i.preferences.follows.some((f) => keys.has(`${f.kind}:${f.id}`))) continue;
-      out.push({ installationId: i.id, pushToken: i.pushToken, locale: i.locale, timeZone: i.timeZone, quietHours: i.preferences.quietHours });
+      out.push({
+        installationId: i.id,
+        pushToken: i.pushToken,
+        locale: i.locale,
+        timeZone: i.timeZone,
+        quietHours: i.preferences.quietHours,
+      });
     }
     return out;
   }
@@ -151,7 +176,12 @@ export class MemoryInstallationRepository implements InstallationRepository {
     return true;
   }
 
-  async updateDelivery(installationId: string, dedupeKey: string, status: DeliveryStatus, detail: { ticketId?: string; error?: string } = {}) {
+  async updateDelivery(
+    installationId: string,
+    dedupeKey: string,
+    status: DeliveryStatus,
+    detail: { ticketId?: string; error?: string } = {},
+  ) {
     this.deliveries.set(`${installationId}|${dedupeKey}`, { status, ...detail });
   }
 

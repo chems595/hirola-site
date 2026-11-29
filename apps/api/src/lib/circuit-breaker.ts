@@ -45,7 +45,8 @@ export class CircuitBreaker {
       return result;
     } catch (err) {
       this.failures++;
-      if (state === 'half_open' || this.failures >= this.failureThreshold) this.openedAt = this.now();
+      if (state === 'half_open' || this.failures >= this.failureThreshold)
+        this.openedAt = this.now();
       throw err;
     } finally {
       if (state === 'half_open') this.halfOpenInFlight = false;

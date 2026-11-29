@@ -33,7 +33,13 @@ export interface ServerDeps {
   readiness?: () => Promise<boolean>;
 }
 
-const idParam = z.object({ id: z.string().min(1).max(128).regex(/^[A-Za-z0-9_\-:.]+$/) });
+const idParam = z.object({
+  id: z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[A-Za-z0-9_\-:.]+$/),
+});
 const uuidParam = z.object({ id: z.uuid() });
 
 const pushTokenSchema = z
@@ -43,7 +49,11 @@ const pushTokenSchema = z
 
 const registerSchema = z.object({
   platform: z.enum(['ios', 'android', 'web']),
-  locale: z.string().min(2).max(35).regex(/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/),
+  locale: z
+    .string()
+    .min(2)
+    .max(35)
+    .regex(/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/),
   timeZone: z.string().max(64).refine(isValidTimeZone, 'Fuseau inconnu'),
   pushToken: pushTokenSchema.nullable(),
 });
@@ -51,7 +61,9 @@ const registerSchema = z.object({
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const preferencesSchema = z.object({
   follows: z
-    .array(z.object({ kind: z.enum(['team', 'competition', 'match', 'player']), id: idParam.shape.id }))
+    .array(
+      z.object({ kind: z.enum(['team', 'competition', 'match', 'player']), id: idParam.shape.id }),
+    )
     .max(500),
   categories: z.array(z.enum(NOTIFICATION_CATEGORIES)).max(NOTIFICATION_CATEGORIES.length),
   quietHours: z.object({ start: hhmm, end: hhmm }).nullable(),
@@ -76,7 +88,10 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 }
 
 function cache(reply: FastifyReply, seconds: number): void {
-  reply.header('cache-control', seconds > 0 ? `public, max-age=${seconds}, stale-while-revalidate=${seconds * 2}` : 'no-store');
+  reply.header(
+    'cache-control',
+    seconds > 0 ? `public, max-age=${seconds}, stale-while-revalidate=${seconds * 2}` : 'no-store',
+  );
 }
 
 export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
@@ -96,33 +111,69 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   });
 
   // Compression (une journée chargée : ~580 Ko de JSON → quelques dizaines de Ko).
-  await app.register(compress, { global: true, threshold: 2048, encodings: ['br', 'gzip'], brotliOptions: { params: { 1: 4 } } });
-  await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } });
-  const origins = env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean);
-  await app.register(cors, { origin: origins, methods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 600 });
+  await app.register(compress, {
+    global: true,
+    threshold: 2048,
+    encodings: ['br', 'gzip'],
+    brotliOptions: { params: { 1: 4 } },
+  });
+  await app.register(helmet, {
+    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
+  });
+  const origins = env.CORS_ORIGINS.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  await app.register(cors, {
+    origin: origins,
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    maxAge: 600,
+  });
   await app.register(rateLimit, {
     max: env.RATE_LIMIT_PER_MINUTE,
     timeWindow: '1 minute',
     ...(deps.redis ? { redis: deps.redis, nameSpace: 'pf:rl:' } : {}),
-    errorResponseBuilder: (req) => ({ error: { code: 'rate_limited', message: 'Trop de requêtes', requestId: String(req.id) } }),
+    errorResponseBuilder: (req) => ({
+      error: { code: 'rate_limited', message: 'Trop de requêtes', requestId: String(req.id) },
+    }),
   });
   await app.register(websocket, { options: { maxPayload: 16 * 1024 } });
 
   app.setErrorHandler((err: unknown, req, reply) => {
     const requestId = String(req.id);
-    if (err instanceof HttpError) return reply.status(err.status).send({ error: { code: err.code, message: err.message, requestId } });
-    if (err instanceof NotFoundError) return reply.status(404).send({ error: { code: 'not_found', message: err.message, requestId } });
+    if (err instanceof HttpError)
+      return reply
+        .status(err.status)
+        .send({ error: { code: err.code, message: err.message, requestId } });
+    if (err instanceof NotFoundError)
+      return reply
+        .status(404)
+        .send({ error: { code: 'not_found', message: err.message, requestId } });
     if (err instanceof ProviderError || err instanceof CircuitOpenError) {
       req.log.warn({ err: err.message }, 'provider unavailable');
-      return reply.status(503).send({ error: { code: 'provider_unavailable', message: 'Source de données temporairement indisponible', requestId } });
+      return reply.status(503).send({
+        error: {
+          code: 'provider_unavailable',
+          message: 'Source de données temporairement indisponible',
+          requestId,
+        },
+      });
     }
     const status = (err as { statusCode?: number }).statusCode;
     if (status === 429) return reply.status(429).send(err);
-    if (status && status >= 400 && status < 500) return reply.status(status).send({ error: { code: 'bad_request', message: (err as Error).message, requestId } });
+    if (status && status >= 400 && status < 500)
+      return reply
+        .status(status)
+        .send({ error: { code: 'bad_request', message: (err as Error).message, requestId } });
     req.log.error({ err }, 'unhandled error');
-    return reply.status(500).send({ error: { code: 'internal', message: 'Erreur interne', requestId } });
+    return reply
+      .status(500)
+      .send({ error: { code: 'internal', message: 'Erreur interne', requestId } });
   });
-  app.setNotFoundHandler((req, reply) => reply.status(404).send({ error: { code: 'not_found', message: 'Route inconnue', requestId: String(req.id) } }));
+  app.setNotFoundHandler((req, reply) =>
+    reply
+      .status(404)
+      .send({ error: { code: 'not_found', message: 'Route inconnue', requestId: String(req.id) } }),
+  );
 
   // --- Santé ------------------------------------------------------------------------------------
   app.get('/health/live', async () => ({ ok: true }));
@@ -210,15 +261,26 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return id;
   };
 
-  app.post('/v1/installations', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
-    const body = parse(registerSchema, req.body);
-    const id = randomUUID();
-    const secret = randomBytes(32).toString('base64url');
-    await installations.create({ id, secretHash: sha256(secret), platform: body.platform, locale: body.locale, timeZone: body.timeZone, pushToken: body.pushToken });
-    cache(reply, 0);
-    const res: RegisterInstallationResponse = { installationId: id, installationSecret: secret };
-    return reply.status(201).send(res);
-  });
+  app.post(
+    '/v1/installations',
+    { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const body = parse(registerSchema, req.body);
+      const id = randomUUID();
+      const secret = randomBytes(32).toString('base64url');
+      await installations.create({
+        id,
+        secretHash: sha256(secret),
+        platform: body.platform,
+        locale: body.locale,
+        timeZone: body.timeZone,
+        pushToken: body.pushToken,
+      });
+      cache(reply, 0);
+      const res: RegisterInstallationResponse = { installationId: id, installationSecret: secret };
+      return reply.status(201).send(res);
+    },
+  );
 
   app.put('/v1/installations/:id', async (req, reply) => {
     const id = await authenticate(req);

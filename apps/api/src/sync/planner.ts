@@ -115,7 +115,10 @@ export function planSync(
       const longOver = -kickoffIn > 6 * 3_600_000;
       if (sinceEnd > intervals.reconcileWindowMs || longOver) {
         // Finalisation seulement si un détail a été récupéré APRÈS la fin du match.
-        const detailAfterEnd = m.detailSyncedAt !== null && m.terminalSince !== null && m.detailSyncedAt >= m.terminalSince;
+        const detailAfterEnd =
+          m.detailSyncedAt !== null &&
+          m.terminalSince !== null &&
+          m.detailSyncedAt >= m.terminalSince;
         if (detailAfterEnd) finalizeIds.push(m.id);
         else detailIds.push(m.id);
       } else if (sinceDetail >= intervals.reconcileEveryMs * f || m.detailSyncedAt === null) {

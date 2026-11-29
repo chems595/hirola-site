@@ -27,6 +27,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
+      - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test

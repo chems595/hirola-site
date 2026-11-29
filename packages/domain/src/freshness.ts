@@ -59,7 +59,9 @@ export function displayedMinute(
   const drift = Math.max(0, Math.floor((now.getTime() - new Date(measuredAt).getTime()) / 60_000));
   const raw = elapsed + drift;
   if (elapsed >= periodEnd) return { minute: elapsed, overflow: true };
-  return raw >= periodEnd ? { minute: periodEnd, overflow: true } : { minute: raw, overflow: false };
+  return raw >= periodEnd
+    ? { minute: periodEnd, overflow: true }
+    : { minute: raw, overflow: false };
 }
 
 export function periodEndFor(status: Match['status'], elapsed: number): number {

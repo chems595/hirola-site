@@ -12,12 +12,20 @@ export interface RetryOptions {
 export const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-export function backoffDelay(attempt: number, base: number, max: number, random = Math.random): number {
+export function backoffDelay(
+  attempt: number,
+  base: number,
+  max: number,
+  random = Math.random,
+): number {
   const exp = Math.min(max, base * 2 ** attempt);
   return Math.floor(random() * exp);
 }
 
-export async function withRetry<T>(fn: (attempt: number) => Promise<T>, opts: RetryOptions): Promise<T> {
+export async function withRetry<T>(
+  fn: (attempt: number) => Promise<T>,
+  opts: RetryOptions,
+): Promise<T> {
   const sleep = opts.sleep ?? defaultSleep;
   let lastErr: unknown;
   for (let attempt = 0; attempt <= opts.retries; attempt++) {
@@ -28,7 +36,9 @@ export async function withRetry<T>(fn: (attempt: number) => Promise<T>, opts: Re
       const retryable = opts.isRetryable ? opts.isRetryable(err) : true;
       if (!retryable || attempt === opts.retries) break;
       const hinted = err instanceof ProviderError && err.retryAfterMs ? err.retryAfterMs : 0;
-      await sleep(Math.max(hinted, backoffDelay(attempt, opts.baseDelayMs, opts.maxDelayMs, opts.random)));
+      await sleep(
+        Math.max(hinted, backoffDelay(attempt, opts.baseDelayMs, opts.maxDelayMs, opts.random)),
+      );
     }
   }
   throw lastErr;

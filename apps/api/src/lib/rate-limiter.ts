@@ -48,7 +48,9 @@ export class ProviderRateLimiter {
 
   get remainingToday(): number {
     const local = this.dailyLimit - this.usedToday;
-    return this.remainingFromProvider === null ? local : Math.min(local, this.remainingFromProvider);
+    return this.remainingFromProvider === null
+      ? local
+      : Math.min(local, this.remainingFromProvider);
   }
 
   /** Tente de consommer un jeton. Retourne le délai d'attente (ms) si impossible, 0 sinon. */

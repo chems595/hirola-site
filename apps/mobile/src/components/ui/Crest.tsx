@@ -15,7 +15,10 @@ function hashColor(seed: string): string {
 
 export function initials(name: string, code?: string | null): string {
   if (code && code.length >= 2) return code.slice(0, 3).toUpperCase();
-  const words = name.replace(/[()]/g, '').split(/\s+/).filter((w) => w.length > 2 && !/^(fc|sc|as|us|ac|club|de|del|the)$/i.test(w));
+  const words = name
+    .replace(/[()]/g, '')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !/^(fc|sc|as|us|ac|club|de|del|the)$/i.test(w));
   const base = words[0] ?? name;
   return base.slice(0, 3).toUpperCase();
 }
@@ -28,7 +31,13 @@ interface CrestProps {
   shape?: 'shield' | 'round';
 }
 
-export const Crest = memo(function Crest({ name, code, color, size = 28, shape = 'shield' }: CrestProps) {
+export const Crest = memo(function Crest({
+  name,
+  code,
+  color,
+  size = 28,
+  shape = 'shield',
+}: CrestProps) {
   const c = useTheme();
   const fill = color ?? hashColor(name);
   const label = initials(name, code);
@@ -39,15 +48,34 @@ export const Crest = memo(function Crest({ name, code, color, size = 28, shape =
       ? 'M16 1.5 L29 6 V15.5 C29 23.5 23.2 28.8 16 30.5 C8.8 28.8 3 23.5 3 15.5 V6 Z'
       : 'M16 2 A14 14 0 1 1 15.99 2 Z';
   return (
-    <Svg width={size} height={size} viewBox="0 0 32 32" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={fill} stopOpacity={1} />
           <Stop offset="1" stopColor={fill} stopOpacity={0.78} />
         </LinearGradient>
       </Defs>
-      <Path d={path} fill={`url(#${id})`} stroke={c.scheme === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)'} strokeWidth={1} />
-      <SvgText x="16" y={label.length > 2 ? 19.5 : 20.5} fontSize={label.length > 2 ? 9.5 : 11.5} fontFamily={fonts.displayBold} fontWeight="700" fill="#FFFFFF" textAnchor="middle">
+      <Path
+        d={path}
+        fill={`url(#${id})`}
+        stroke={c.scheme === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)'}
+        strokeWidth={1}
+      />
+      <SvgText
+        x="16"
+        y={label.length > 2 ? 19.5 : 20.5}
+        fontSize={label.length > 2 ? 9.5 : 11.5}
+        fontFamily={fonts.displayBold}
+        fontWeight="700"
+        fill="#FFFFFF"
+        textAnchor="middle"
+      >
         {label}
       </SvgText>
     </Svg>

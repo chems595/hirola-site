@@ -29,7 +29,15 @@ export interface AfFixture {
     venue: { id: number | null; name: string | null; city: string | null };
     status: { long: string; short: string; elapsed: number | null; extra?: number | null };
   };
-  league: { id: number; name: string; country: string; logo?: string | null; flag?: string | null; season: number; round: string | null };
+  league: {
+    id: number;
+    name: string;
+    country: string;
+    logo?: string | null;
+    flag?: string | null;
+    season: number;
+    round: string | null;
+  };
   teams: { home: AfTeamRef; away: AfTeamRef };
   goals: { home: number | null; away: number | null };
   score: {
@@ -54,7 +62,13 @@ export interface AfEvent {
 }
 
 export interface AfLineupPlayer {
-  player: { id: number; name: string; number: number | null; pos: string | null; grid: string | null };
+  player: {
+    id: number;
+    name: string;
+    number: number | null;
+    pos: string | null;
+    grid: string | null;
+  };
 }
 
 export interface AfLineup {
@@ -71,7 +85,12 @@ export interface AfTeamStatistics {
 }
 
 export interface AfCoverage {
-  fixtures: { events: boolean; lineups: boolean; statistics_fixtures: boolean; statistics_players: boolean };
+  fixtures: {
+    events: boolean;
+    lineups: boolean;
+    statistics_fixtures: boolean;
+    statistics_players: boolean;
+  };
   standings: boolean;
   players: boolean;
   top_scorers: boolean;
@@ -100,7 +119,13 @@ export interface AfStanding {
       group: string | null;
       form: string | null;
       description: string | null;
-      all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } };
+      all: {
+        played: number;
+        win: number;
+        draw: number;
+        lose: number;
+        goals: { for: number; against: number };
+      };
     }[][];
   };
 }

@@ -48,7 +48,10 @@ export function materiallyEqual(a: Match, b: Match): boolean {
 const DETAIL_BATCH = 20;
 
 export class SyncEngine {
-  private readonly state: { lastLiveFetchAt: string | null; lastDayFetchAt: Record<string, string> } = {
+  private readonly state: {
+    lastLiveFetchAt: string | null;
+    lastDayFetchAt: Record<string, string>;
+  } = {
     lastLiveFetchAt: null,
     lastDayFetchAt: {},
   };
@@ -93,10 +96,14 @@ export class SyncEngine {
     const errors: string[] = [];
     const health = this.provider.health();
 
-    const known = await this.repo.listUnfinalized(new Date(now.getTime() - 36 * 3_600_000), new Date(now.getTime() + 8 * 86_400_000));
+    const known = await this.repo.listUnfinalized(
+      new Date(now.getTime() - 36 * 3_600_000),
+      new Date(now.getTime() + 8 * 86_400_000),
+    );
     const byId = new Map(known.map((s) => [s.match.id, s]));
     for (const s of known) {
-      if (isTerminal(s.match.status) && !this.terminalSince.has(s.match.id)) this.terminalSince.set(s.match.id, at);
+      if (isTerminal(s.match.status) && !this.terminalSince.has(s.match.id))
+        this.terminalSince.set(s.match.id, at);
     }
 
     const plan = planSync(
@@ -156,7 +163,8 @@ export class SyncEngine {
     const ids = [...detailIds];
     for (let i = 0; i < ids.length; i += DETAIL_BATCH) {
       try {
-        for (const d of await this.provider.getMatchDetails(ids.slice(i, i + DETAIL_BATCH))) details.set(d.match.id, d);
+        for (const d of await this.provider.getMatchDetails(ids.slice(i, i + DETAIL_BATCH)))
+          details.set(d.match.id, d);
         anyFetchOk = true;
       } catch (err) {
         errors.push(this.recordError(err, 'details', at));
@@ -177,17 +185,49 @@ export class SyncEngine {
       const fetched = detail?.match ?? summaries.get(id);
       if (!fetched) continue;
       let next = fetched;
-      const unchanged = prev && materiallyEqual(prev.match, next);
       // updatedAt n'évolue qu'en cas de changement réel : clés de déduplication stables.
+      // Sans détail dans ce tick, certains fournisseurs renvoient des résumés sans compositions
+      // ni événements : on conserve alors l'information déjà connue (pas d'oscillation).
+      if (!detail && prev) {
+        next = {
+          ...next,
+          hasLineups: next.hasLineups || prev.lineups !== null,
+          redCards: {
+            home: Math.max(next.redCards.home, prev.match.redCards.home),
+            away: Math.max(next.redCards.away, prev.match.redCards.away),
+          },
+        };
+      }
+      const unchanged = prev && materiallyEqual(prev.match, next);
       next = { ...next, updatedAt: unchanged ? prev.match.updatedAt : at };
-      const prevSnap = prev ? { match: prev.match, events: prev.events, hasLineups: prev.lineups !== null } : null;
+      const prevSnap = prev
+        ? {
+            match: prev.match,
+            events: prev.events,
+            hasLineups: prev.lineups !== null,
+            // Détails jamais chargés : les événements à venir sont historiques, pas nouveaux.
+            detailsKnown: prev.detailSyncedAt !== null,
+          }
+        : null;
       const nextSnap = {
         match: next,
         events: detail ? detail.events : (prev?.events ?? []),
         hasLineups: detail ? detail.lineups !== null : prev?.lineups != null,
       };
       changes.push(...diffMatch(prevSnap, nextSnap, now));
-      updates.push({ match: next, syncedAt: at, ...(detail ? { detail: { events: detail.events, statistics: detail.statistics, lineups: detail.lineups } } : {}) });
+      updates.push({
+        match: next,
+        syncedAt: at,
+        ...(detail
+          ? {
+              detail: {
+                events: detail.events,
+                statistics: detail.statistics,
+                lineups: detail.lineups,
+              },
+            }
+          : {}),
+      });
       if (!unchanged || detail) toPublish.push(next);
       if (isTerminal(next.status) && !this.terminalSince.has(id)) this.terminalSince.set(id, at);
     }
@@ -212,10 +252,14 @@ export class SyncEngine {
     // --- 5. Diffusion temps réel -----------------------------------------------------------------
     for (const m of toPublish) {
       const msg: ServerMessage = { type: 'match', match: m, lastSyncedAt: at };
-      await this.bus.publish({ topics: [`match:${m.id}`, 'live'], message: msg }).catch(() => undefined);
+      await this.bus
+        .publish({ topics: [`match:${m.id}`, 'live'], message: msg })
+        .catch(() => undefined);
     }
     for (const c of fresh) {
-      await this.bus.publish({ topics: [`match:${c.matchId}`, 'live'], message: { type: 'change', change: c } }).catch(() => undefined);
+      await this.bus
+        .publish({ topics: [`match:${c.matchId}`, 'live'], message: { type: 'change', change: c } })
+        .catch(() => undefined);
     }
 
     // --- 6. État ---------------------------------------------------------------------------------
@@ -230,11 +274,16 @@ export class SyncEngine {
       quotaRemainingToday: h.quotaRemainingToday,
       budgetHealth: h.budgetHealth,
       slowdown: plan.slowdown,
-      liveMatches: [...byId.values()].filter((s) => isLive((summaries.get(s.match.id) ?? s.match).status)).length,
+      liveMatches: [...byId.values()].filter((s) =>
+        isLive((summaries.get(s.match.id) ?? s.match).status),
+      ).length,
     };
     if (wasHealthy !== this.status.providerHealthy) {
       await this.bus
-        .publish({ topics: ['live'], message: { type: 'provider_status', healthy: this.status.providerHealthy, at } })
+        .publish({
+          topics: ['live'],
+          message: { type: 'provider_status', healthy: this.status.providerHealthy, at },
+        })
         .catch(() => undefined);
     }
     await this.statusStore.write(this.status).catch(() => undefined);
@@ -249,7 +298,8 @@ export class SyncEngine {
       errors,
       durationMs: Date.now() - started,
     };
-    if (errors.length) this.log.warn({ report: { ...report, changes: fresh.length } }, 'sync tick with errors');
+    if (errors.length)
+      this.log.warn({ report: { ...report, changes: fresh.length } }, 'sync tick with errors');
     return report;
   }
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, ageAt, dayRangeUtc, isDateKey, isValidTimeZone, localDateKey, localTime } from '../src';
+import {
+  addDays,
+  ageAt,
+  dayRangeUtc,
+  isDateKey,
+  isValidTimeZone,
+  localDateKey,
+  localTime,
+} from '../src';
 
 describe('time', () => {
   it('journée locale Paris (hiver, UTC+1)', () => {

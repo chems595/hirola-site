@@ -34,8 +34,16 @@ const HOUR = 60 * MIN;
 const FRESHNESS_RANK: Record<Freshness, number> = { fresh: 0, delayed: 1, stale: 2 };
 
 const NO_COVERAGE: CoverageFlags = {
-  liveScores: false, events: false, lineups: false, matchStatistics: false, playerStatistics: false,
-  standings: false, topScorers: false, topAssists: false, injuries: false, transfers: false,
+  liveScores: false,
+  events: false,
+  lineups: false,
+  matchStatistics: false,
+  playerStatistics: false,
+  standings: false,
+  topScorers: false,
+  topAssists: false,
+  injuries: false,
+  transfers: false,
 };
 
 export class NotFoundError extends Error {
@@ -53,7 +61,9 @@ export interface Result<T> {
 export class ReadModel {
   private readonly loaded = new TtlCache<boolean>(2_000);
   private readonly cold = new TtlCache<unknown>(5_000);
-  private readonly dayCache = new TtlCache<Result<{ date: string; timeZone: string; matches: Match[] }>>(500);
+  private readonly dayCache = new TtlCache<
+    Result<{ date: string; timeZone: string; matches: Match[] }>
+  >(500);
 
   constructor(
     private readonly provider: FootballDataProvider,
@@ -79,7 +89,10 @@ export class ReadModel {
     };
   }
 
-  private freshnessOf(list: readonly StoredMatch[]): { freshness: Freshness; lastSyncedAt: string | null } {
+  private freshnessOf(list: readonly StoredMatch[]): {
+    freshness: Freshness;
+    lastSyncedAt: string | null;
+  } {
     const now = this.now();
     let worst: Freshness = 'fresh';
     let liveMin: string | null = null;
@@ -87,7 +100,8 @@ export class ReadModel {
     for (const s of list) {
       const f = matchFreshness(s.match, s.lastSyncedAt, now);
       if (FRESHNESS_RANK[f] > FRESHNESS_RANK[worst]) worst = f;
-      if (isLive(s.match.status) && (liveMin === null || s.lastSyncedAt < liveMin)) liveMin = s.lastSyncedAt;
+      if (isLive(s.match.status) && (liveMin === null || s.lastSyncedAt < liveMin))
+        liveMin = s.lastSyncedAt;
       if (max === null || s.lastSyncedAt > max) max = s.lastSyncedAt;
     }
     return { freshness: worst, lastSyncedAt: liveMin ?? max };
@@ -109,8 +123,13 @@ export class ReadModel {
       const matches = await this.provider.getMatchesByUtcDate(dateKey);
       const at = this.now().toISOString();
       if (matches.length) {
-        await this.repo.commit(matches.map((match) => ({ match, syncedAt: at })), []);
-        const old = matches.filter((m) => isTerminal(m.status) && dateKey < addDays(today, -1)).map((m) => m.id);
+        await this.repo.commit(
+          matches.map((match) => ({ match, syncedAt: at })),
+          [],
+        );
+        const old = matches
+          .filter((m) => isTerminal(m.status) && dateKey < addDays(today, -1))
+          .map((m) => m.id);
         // Archives : déjà définitives, jamais re-synchronisées par le worker.
         await this.repo.markFinalized(old, at);
       }
@@ -118,13 +137,19 @@ export class ReadModel {
     });
   }
 
-  async day(date: string, timeZone: string): Promise<Result<{ date: string; timeZone: string; matches: Match[] }>> {
+  async day(
+    date: string,
+    timeZone: string,
+  ): Promise<Result<{ date: string; timeZone: string; matches: Match[] }>> {
     // Micro-cache (1 s) : sous forte affluence, N requêtes identiques partagent un seul calcul.
     // Le temps réel passe par WebSocket ; la fraîcheur perdue est d'au plus une seconde.
     return this.dayCache.getOrLoad(`${date}|${timeZone}`, 1_000, async () => {
       const range = dayRangeUtc(date, timeZone);
       let stored = await this.repo.listByKickoffRange(range.start, range.end);
-      const keys = new Set([range.start.toISOString().slice(0, 10), new Date(range.end.getTime() - 1).toISOString().slice(0, 10)]);
+      const keys = new Set([
+        range.start.toISOString().slice(0, 10),
+        new Date(range.end.getTime() - 1).toISOString().slice(0, 10),
+      ]);
       let loadedSomething = false;
       for (const k of keys) {
         const have = stored.some((s) => s.match.kickoff.slice(0, 10) === k);
@@ -132,7 +157,10 @@ export class ReadModel {
       }
       if (loadedSomething) stored = await this.repo.listByKickoffRange(range.start, range.end);
       const { freshness, lastSyncedAt } = this.freshnessOf(stored);
-      return { data: { date, timeZone, matches: stored.map((s) => s.match) }, meta: await this.meta(lastSyncedAt, freshness) };
+      return {
+        data: { date, timeZone, matches: stored.map((s) => s.match) },
+        meta: await this.meta(lastSyncedAt, freshness),
+      };
     });
   }
 
@@ -150,7 +178,16 @@ export class ReadModel {
       await this.loaded.getOrLoad(`detail:${id}`, MIN, async () => {
         const [d] = await this.provider.getMatchDetails([id]);
         if (!d) return false;
-        await this.repo.commit([{ match: d.match, syncedAt: this.now().toISOString(), detail: { events: d.events, statistics: d.statistics, lineups: d.lineups } }], []);
+        await this.repo.commit(
+          [
+            {
+              match: d.match,
+              syncedAt: this.now().toISOString(),
+              detail: { events: d.events, statistics: d.statistics, lineups: d.lineups },
+            },
+          ],
+          [],
+        );
         return true;
       });
       s = await this.repo.getMatch(id);
@@ -159,7 +196,13 @@ export class ReadModel {
     const comp = await this.repo.getCompetition(s.match.competition.id);
     const { freshness } = this.freshnessOf([s]);
     return {
-      data: { match: s.match, events: s.events, statistics: s.statistics, lineups: s.lineups, coverage: comp?.coverage ?? NO_COVERAGE },
+      data: {
+        match: s.match,
+        events: s.events,
+        statistics: s.statistics,
+        lineups: s.lineups,
+        coverage: comp?.coverage ?? NO_COVERAGE,
+      },
       meta: await this.meta(s.lastSyncedAt, freshness),
     };
   }
@@ -170,7 +213,10 @@ export class ReadModel {
     const list = await this.cached(`h2h:${s.match.home.id}:${s.match.away.id}`, 6 * HOUR, () =>
       this.provider.getHeadToHead(s.match.home.id, s.match.away.id, 10),
     );
-    return { data: { matchId, matches: list.filter((m) => m.id !== matchId) }, meta: await this.meta(this.now().toISOString(), 'fresh') };
+    return {
+      data: { matchId, matches: list.filter((m) => m.id !== matchId) },
+      meta: await this.meta(this.now().toISOString(), 'fresh'),
+    };
   }
 
   async competitions(): Promise<Result<CompetitionSummary[]>> {
@@ -179,7 +225,11 @@ export class ReadModel {
       list = await this.cached('competitions', 10 * MIN, () => this.provider.listCompetitions());
       await this.repo.upsertCompetitions(list);
     }
-    list.sort((a, b) => a.competition.tier - b.competition.tier || a.competition.name.localeCompare(b.competition.name));
+    list.sort(
+      (a, b) =>
+        a.competition.tier - b.competition.tier ||
+        a.competition.name.localeCompare(b.competition.name),
+    );
     return { data: list, meta: await this.meta(this.now().toISOString(), 'fresh') };
   }
 
@@ -188,20 +238,38 @@ export class ReadModel {
   }
 
   async competitionPage(id: string): Promise<Result<CompetitionPage>> {
-    const c = (await this.repo.getCompetition(id)) ?? (await this.competitions()).data.find((x) => x.competition.id === id) ?? null;
+    const c =
+      (await this.repo.getCompetition(id)) ??
+      (await this.competitions()).data.find((x) => x.competition.id === id) ??
+      null;
     if (!c) throw new NotFoundError('Compétition');
     const now = this.now();
     const [standings, topScorers, matches] = await Promise.all([
       c.coverage?.standings === false ? Promise.resolve(null) : this.standings(id),
-      c.coverage?.topScorers === false ? Promise.resolve(null) : this.cached(`scorers:${id}`, 10 * MIN, () => this.provider.getTopScorers(id)),
+      c.coverage?.topScorers === false
+        ? Promise.resolve(null)
+        : this.cached(`scorers:${id}`, 10 * MIN, () => this.provider.getTopScorers(id)),
       this.cached(`compMatches:${id}:${now.toISOString().slice(0, 13)}`, 5 * MIN, () =>
-        this.provider.getCompetitionMatches(id, { from: new Date(now.getTime() - 21 * 86_400_000).toISOString(), to: new Date(now.getTime() + 21 * 86_400_000).toISOString() }),
+        this.provider.getCompetitionMatches(id, {
+          from: new Date(now.getTime() - 21 * 86_400_000).toISOString(),
+          to: new Date(now.getTime() + 21 * 86_400_000).toISOString(),
+        }),
       ),
     ]);
-    const recent = matches.filter((m) => isTerminal(m.status)).slice(-10).reverse();
+    const recent = matches
+      .filter((m) => isTerminal(m.status))
+      .slice(-10)
+      .reverse();
     const upcoming = matches.filter((m) => !isTerminal(m.status)).slice(0, 10);
     return {
-      data: { competition: c.competition, coverage: c.coverage, standings, recent, upcoming, topScorers },
+      data: {
+        competition: c.competition,
+        coverage: c.coverage,
+        standings,
+        recent,
+        upcoming,
+        topScorers,
+      },
       meta: await this.meta(now.toISOString(), 'fresh'),
     };
   }
@@ -212,7 +280,10 @@ export class ReadModel {
     if (!team) throw new NotFoundError('Équipe');
     const [matches, squad, transfers, comps] = await Promise.all([
       this.cached(`teamMatches:${id}:${now.toISOString().slice(0, 13)}`, 5 * MIN, () =>
-        this.provider.getTeamMatches(id, { from: new Date(now.getTime() - 60 * 86_400_000).toISOString(), to: new Date(now.getTime() + 45 * 86_400_000).toISOString() }),
+        this.provider.getTeamMatches(id, {
+          from: new Date(now.getTime() - 60 * 86_400_000).toISOString(),
+          to: new Date(now.getTime() + 45 * 86_400_000).toISOString(),
+        }),
       ),
       this.cached(`squad:${id}`, 6 * HOUR, () => this.provider.getTeamSquad(id)),
       this.cached(`transfers:${id}`, 6 * HOUR, () => this.provider.getTeamTransfers(id)),
@@ -222,10 +293,15 @@ export class ReadModel {
     return {
       data: {
         team,
-        recent: matches.filter((m) => isTerminal(m.status)).slice(-8).reverse(),
+        recent: matches
+          .filter((m) => isTerminal(m.status))
+          .slice(-8)
+          .reverse(),
         upcoming: matches.filter((m) => !isTerminal(m.status)).slice(0, 8),
         squad,
-        competitions: comps.data.filter((c) => compIds.has(c.competition.id)).map((c) => c.competition),
+        competitions: comps.data
+          .filter((c) => compIds.has(c.competition.id))
+          .map((c) => c.competition),
         transfers,
       },
       meta: await this.meta(now.toISOString(), 'fresh'),
@@ -239,7 +315,9 @@ export class ReadModel {
   }
 
   async search(q: string): Promise<Result<SearchResults>> {
-    const r = await this.cached(`search:${q.toLowerCase()}`, 10 * MIN, () => this.provider.search(q));
+    const r = await this.cached(`search:${q.toLowerCase()}`, 10 * MIN, () =>
+      this.provider.search(q),
+    );
     return { data: { query: q, ...r }, meta: await this.meta(this.now().toISOString(), 'fresh') };
   }
 }

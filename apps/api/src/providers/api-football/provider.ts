@@ -23,7 +23,12 @@ import {
 import { CircuitBreaker } from '../../lib/circuit-breaker';
 import { ProviderRateLimiter } from '../../lib/rate-limiter';
 import { isRetryableProviderError, ProviderError, withRetry, defaultSleep } from '../../lib/retry';
-import type { CompetitionWithCoverage, FootballDataProvider, MatchDetailPayload, ProviderHealth } from '../types';
+import type {
+  CompetitionWithCoverage,
+  FootballDataProvider,
+  MatchDetailPayload,
+  ProviderHealth,
+} from '../types';
 import { ids, mapCompetition, mapEventsAndDetails, mapFixture, mapStandings } from './mapping';
 import type { AfEnvelope, AfFixture, AfLeague, AfStanding } from './types';
 
@@ -70,11 +75,14 @@ export class ApiFootballProvider implements FootballDataProvider {
       withRetry(
         async () => {
           const wait = this.limiter.tryAcquire();
-          if (wait === Number.POSITIVE_INFINITY) throw new ProviderError('Quota journalier épuisé', 'quota');
+          if (wait === Number.POSITIVE_INFINITY)
+            throw new ProviderError('Quota journalier épuisé', 'quota');
           if (wait > 0) {
-            if (wait > 10_000) throw new ProviderError('Limite par minute atteinte', 'quota', 429, wait);
+            if (wait > 10_000)
+              throw new ProviderError('Limite par minute atteinte', 'quota', 429, wait);
             await this.sleep(wait);
-            if (this.limiter.tryAcquire() !== 0) throw new ProviderError('Limite par minute atteinte', 'quota', 429, wait);
+            if (this.limiter.tryAcquire() !== 0)
+              throw new ProviderError('Limite par minute atteinte', 'quota', 429, wait);
           }
           const url = new URL(path, this.opts.baseUrl);
           for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
@@ -85,8 +93,12 @@ export class ApiFootballProvider implements FootballDataProvider {
               signal: AbortSignal.timeout(this.opts.timeoutMs ?? 10_000),
             });
           } catch (err) {
-            const timeout = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
-            throw new ProviderError(timeout ? 'Délai dépassé' : 'Erreur réseau', timeout ? 'timeout' : 'network');
+            const timeout =
+              err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+            throw new ProviderError(
+              timeout ? 'Délai dépassé' : 'Erreur réseau',
+              timeout ? 'timeout' : 'network',
+            );
           }
           const remaining = res.headers.get('x-ratelimit-requests-remaining');
           this.limiter.observeProviderRemaining(remaining === null ? null : Number(remaining));
@@ -94,7 +106,8 @@ export class ApiFootballProvider implements FootballDataProvider {
             const ra = Number(res.headers.get('retry-after') ?? '60') * 1000;
             throw new ProviderError('HTTP 429', 'quota', 429, Number.isFinite(ra) ? ra : 60_000);
           }
-          if (res.status === 401 || res.status === 403) throw new ProviderError(`HTTP ${res.status}`, 'auth', res.status);
+          if (res.status === 401 || res.status === 403)
+            throw new ProviderError(`HTTP ${res.status}`, 'auth', res.status);
           if (!res.ok) throw new ProviderError(`HTTP ${res.status}`, 'http', res.status);
           let body: AfEnvelope<T>;
           try {
@@ -106,13 +119,24 @@ export class ApiFootballProvider implements FootballDataProvider {
           const errs = Array.isArray(body.errors) ? body.errors : Object.values(body.errors ?? {});
           if (errs.length) {
             const msg = errs.map(String).join('; ');
-            const kind = /limit|quota|requests/i.test(msg) ? 'quota' : /token|key|subscription|access/i.test(msg) ? 'auth' : 'http';
+            const kind = /limit|quota|requests/i.test(msg)
+              ? 'quota'
+              : /token|key|subscription|access/i.test(msg)
+                ? 'auth'
+                : 'http';
             throw new ProviderError(`Erreur fournisseur : ${msg}`, kind, res.status);
           }
-          if (!Array.isArray(body.response)) throw new ProviderError('Schéma inattendu', 'invalid_payload', res.status);
+          if (!Array.isArray(body.response))
+            throw new ProviderError('Schéma inattendu', 'invalid_payload', res.status);
           return body;
         },
-        { retries: 2, baseDelayMs: 500, maxDelayMs: 4_000, isRetryable: isRetryableProviderError, sleep: this.sleep },
+        {
+          retries: 2,
+          baseDelayMs: 500,
+          maxDelayMs: 4_000,
+          isRetryable: isRetryableProviderError,
+          sleep: this.sleep,
+        },
       ),
     );
   }
@@ -123,7 +147,11 @@ export class ApiFootballProvider implements FootballDataProvider {
 
   private ext(internal: string): string {
     const e = ids.external(internal);
-    if (!e) throw new ProviderError(`Identifiant étranger à API-Football : ${internal}`, 'invalid_payload');
+    if (!e)
+      throw new ProviderError(
+        `Identifiant étranger à API-Football : ${internal}`,
+        'invalid_payload',
+      );
     return e;
   }
 
@@ -173,7 +201,10 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getStandings(competitionId: string): Promise<Standings | null> {
-    const res = await this.request<AfStanding>('/standings', { league: this.ext(competitionId), season: this.season(competitionId) });
+    const res = await this.request<AfStanding>('/standings', {
+      league: this.ext(competitionId),
+      season: this.season(competitionId),
+    });
     const s = res.response[0];
     return s ? mapStandings(s, this.now()) : null;
   }
@@ -181,15 +212,30 @@ export class ApiFootballProvider implements FootballDataProvider {
   async getTopScorers(competitionId: string): Promise<TopScorerRow[] | null> {
     interface Row {
       player: { id: number; name: string };
-      statistics: { team: { id: number; name: string }; goals: { total: number | null; assists: number | null }; penalty: { scored: number | null }; games: { appearences: number | null } }[];
+      statistics: {
+        team: { id: number; name: string };
+        goals: { total: number | null; assists: number | null };
+        penalty: { scored: number | null };
+        games: { appearences: number | null };
+      }[];
     }
-    const res = await this.request<Row>('/players/topscorers', { league: this.ext(competitionId), season: this.season(competitionId) });
+    const res = await this.request<Row>('/players/topscorers', {
+      league: this.ext(competitionId),
+      season: this.season(competitionId),
+    });
     return res.response.map((r, i) => {
       const s = r.statistics[0];
       return {
         rank: i + 1,
         player: { id: ids.player(r.player.id), name: r.player.name, photoUrl: null },
-        team: { id: ids.team(s?.team.id ?? 0), name: s?.team.name ?? '—', shortName: s?.team.name ?? '—', code: null, logoUrl: null, color: null },
+        team: {
+          id: ids.team(s?.team.id ?? 0),
+          name: s?.team.name ?? '—',
+          shortName: s?.team.name ?? '—',
+          code: null,
+          logoUrl: null,
+          color: null,
+        },
         goals: s?.goals.total ?? 0,
         assists: s?.goals.assists ?? null,
         penalties: s?.penalty.scored ?? null,
@@ -198,7 +244,10 @@ export class ApiFootballProvider implements FootballDataProvider {
     });
   }
 
-  async getCompetitionMatches(competitionId: string, range: { from: string; to: string }): Promise<Match[]> {
+  async getCompetitionMatches(
+    competitionId: string,
+    range: { from: string; to: string },
+  ): Promise<Match[]> {
     const res = await this.request<AfFixture>('/fixtures', {
       league: this.ext(competitionId),
       season: this.season(competitionId),
@@ -207,13 +256,27 @@ export class ApiFootballProvider implements FootballDataProvider {
       timezone: 'UTC',
     });
     const at = this.now();
-    return res.response.map((f) => mapFixture(f, at)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    return res.response
+      .map((f) => mapFixture(f, at))
+      .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   }
 
   async getTeam(teamId: string): Promise<Team | null> {
     interface Row {
-      team: { id: number; name: string; code: string | null; country: string; founded: number | null; national: boolean };
-      venue: { id: number | null; name: string | null; city: string | null; capacity: number | null };
+      team: {
+        id: number;
+        name: string;
+        code: string | null;
+        country: string;
+        founded: number | null;
+        national: boolean;
+      };
+      venue: {
+        id: number | null;
+        name: string | null;
+        city: string | null;
+        capacity: number | null;
+      };
     }
     const res = await this.request<Row>('/teams', { id: this.ext(teamId) });
     const r = res.response[0];
@@ -227,7 +290,14 @@ export class ApiFootballProvider implements FootballDataProvider {
       color: null,
       country: { code: r.team.country, name: r.team.country },
       founded: r.team.founded,
-      venue: r.venue.name ? { id: r.venue.id ? String(r.venue.id) : null, name: r.venue.name, city: r.venue.city, capacity: r.venue.capacity } : null,
+      venue: r.venue.name
+        ? {
+            id: r.venue.id ? String(r.venue.id) : null,
+            name: r.venue.name,
+            city: r.venue.city,
+            capacity: r.venue.capacity,
+          }
+        : null,
       coach: null,
       isNational: r.team.national,
       gender: 'men',
@@ -244,41 +314,93 @@ export class ApiFootballProvider implements FootballDataProvider {
     const res = await this.request<Row>('/players/squads', { team: this.ext(teamId) });
     const r = res.response[0];
     if (!r) return null;
-    const pos = (p: string | null) => (p === 'Goalkeeper' ? 'G' : p === 'Defender' ? 'D' : p === 'Midfielder' ? 'M' : p === 'Attacker' ? 'F' : null);
+    const pos = (p: string | null) =>
+      p === 'Goalkeeper'
+        ? 'G'
+        : p === 'Defender'
+          ? 'D'
+          : p === 'Midfielder'
+            ? 'M'
+            : p === 'Attacker'
+              ? 'F'
+              : null;
     const at = this.now();
     return r.players.map((p) => ({
-      id: ids.player(p.id), name: p.name, firstName: null, lastName: null, photoUrl: null, nationality: null,
-      birthDate: null, heightCm: null, preferredFoot: null, position: pos(p.position),
-      currentTeam: { id: ids.team(r.team.id), name: r.team.name, shortName: r.team.name, code: null, logoUrl: null, color: null },
-      shirtNumber: p.number, career: [], seasonStats: [], marketValue: null, marketValueHistory: [],
-      externalIds: { [P]: String(p.id) }, provenance: makeProvenance(P, String(p.id), at),
+      id: ids.player(p.id),
+      name: p.name,
+      firstName: null,
+      lastName: null,
+      photoUrl: null,
+      nationality: null,
+      birthDate: null,
+      heightCm: null,
+      preferredFoot: null,
+      position: pos(p.position),
+      currentTeam: {
+        id: ids.team(r.team.id),
+        name: r.team.name,
+        shortName: r.team.name,
+        code: null,
+        logoUrl: null,
+        color: null,
+      },
+      shirtNumber: p.number,
+      career: [],
+      seasonStats: [],
+      marketValue: null,
+      marketValueHistory: [],
+      externalIds: { [P]: String(p.id) },
+      provenance: makeProvenance(P, String(p.id), at),
     }));
   }
 
   async getTeamMatches(teamId: string, range: { from: string; to: string }): Promise<Match[]> {
     const res = await this.request<AfFixture>('/fixtures', {
       team: this.ext(teamId),
-      season: this.now().getUTCMonth() >= 6 ? this.now().getUTCFullYear() : this.now().getUTCFullYear() - 1,
+      season:
+        this.now().getUTCMonth() >= 6
+          ? this.now().getUTCFullYear()
+          : this.now().getUTCFullYear() - 1,
       from: range.from.slice(0, 10),
       to: range.to.slice(0, 10),
       timezone: 'UTC',
     });
     const at = this.now();
-    return res.response.map((f) => mapFixture(f, at)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    return res.response
+      .map((f) => mapFixture(f, at))
+      .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   }
 
   async getTeamTransfers(teamId: string): Promise<Transfer[] | null> {
     interface Row {
       player: { id: number; name: string };
-      transfers: { date: string; type: string | null; teams: { in: { id: number; name: string }; out: { id: number; name: string } } }[];
+      transfers: {
+        date: string;
+        type: string | null;
+        teams: { in: { id: number; name: string }; out: { id: number; name: string } };
+      }[];
     }
     const res = await this.request<Row>('/transfers', { team: this.ext(teamId) });
     const at = this.now();
-    const ref = (t: { id: number; name: string }) => ({ id: ids.team(t.id), name: t.name, shortName: t.name, code: null, logoUrl: null, color: null });
+    const ref = (t: { id: number; name: string }) => ({
+      id: ids.team(t.id),
+      name: t.name,
+      shortName: t.name,
+      code: null,
+      logoUrl: null,
+      color: null,
+    });
     return res.response.flatMap((r) =>
       r.transfers.map((t, i) => {
         const type = (t.type ?? '').toLowerCase();
-        const kind: Transfer['kind'] = type === 'loan' ? 'loan' : type === 'free' ? 'free' : type.includes('back from loan') || type.includes('return') ? 'loan_return' : 'unknown';
+        const kind: Transfer['kind'] =
+          type === 'loan'
+            ? 'loan'
+            : type === 'free'
+              ? 'free'
+              : type.includes('back from loan') || type.includes('return')
+                ? 'loan_return'
+                : 'unknown';
         return {
           id: `tr_af_${r.player.id}_${t.date}_${i}`,
           player: { id: ids.player(r.player.id), name: r.player.name, photoUrl: null },
@@ -298,18 +420,31 @@ export class ApiFootballProvider implements FootballDataProvider {
   async getPlayer(playerId: string): Promise<Player | null> {
     interface Row {
       player: {
-        id: number; name: string; firstname: string | null; lastname: string | null;
-        birth: { date: string | null }; nationality: string | null; height: string | null;
+        id: number;
+        name: string;
+        firstname: string | null;
+        lastname: string | null;
+        birth: { date: string | null };
+        nationality: string | null;
+        height: string | null;
       };
       statistics: {
         team: { id: number; name: string };
         league: { id: number; name: string; country: string; season: number };
-        games: { appearences: number | null; lineups: number | null; minutes: number | null; number: number | null; position: string | null; rating: string | null };
+        games: {
+          appearences: number | null;
+          lineups: number | null;
+          minutes: number | null;
+          number: number | null;
+          position: string | null;
+          rating: string | null;
+        };
         goals: { total: number | null; assists: number | null };
         cards: { yellow: number | null; red: number | null };
       }[];
     }
-    const season = this.now().getUTCMonth() >= 6 ? this.now().getUTCFullYear() : this.now().getUTCFullYear() - 1;
+    const season =
+      this.now().getUTCMonth() >= 6 ? this.now().getUTCFullYear() : this.now().getUTCFullYear() - 1;
     const res = await this.request<Row>('/players', { id: this.ext(playerId), season });
     const r = res.response[0];
     if (!r) return null;
@@ -317,24 +452,55 @@ export class ApiFootballProvider implements FootballDataProvider {
     const first = r.statistics[0];
     const pos = first?.games.position;
     const height = r.player.height ? Number.parseInt(r.player.height, 10) : NaN;
-    const teamRef = (t: { id: number; name: string }) => ({ id: ids.team(t.id), name: t.name, shortName: t.name, code: null, logoUrl: null, color: null });
+    const teamRef = (t: { id: number; name: string }) => ({
+      id: ids.team(t.id),
+      name: t.name,
+      shortName: t.name,
+      code: null,
+      logoUrl: null,
+      color: null,
+    });
     return {
       id: ids.player(r.player.id),
       name: r.player.name,
       firstName: r.player.firstname,
       lastName: r.player.lastname,
       photoUrl: null,
-      nationality: r.player.nationality ? { code: r.player.nationality, name: r.player.nationality } : null,
+      nationality: r.player.nationality
+        ? { code: r.player.nationality, name: r.player.nationality }
+        : null,
       birthDate: r.player.birth.date,
       heightCm: Number.isFinite(height) ? height : null,
       preferredFoot: null,
-      position: pos === 'Goalkeeper' ? 'G' : pos === 'Defender' ? 'D' : pos === 'Midfielder' ? 'M' : pos === 'Attacker' ? 'F' : null,
+      position:
+        pos === 'Goalkeeper'
+          ? 'G'
+          : pos === 'Defender'
+            ? 'D'
+            : pos === 'Midfielder'
+              ? 'M'
+              : pos === 'Attacker'
+                ? 'F'
+                : null,
       currentTeam: first ? teamRef(first.team) : null,
       shirtNumber: first?.games.number ?? null,
       career: [],
       seasonStats: r.statistics.map((s) => ({
-        season: { id: `${ids.competition(s.league.id)}_${s.league.season}`, label: String(s.league.season), startDate: null, endDate: null },
-        competition: { id: ids.competition(s.league.id), name: s.league.name, type: 'league', gender: 'men', country: { code: s.league.country, name: s.league.country }, logoUrl: null, tier: 10 },
+        season: {
+          id: `${ids.competition(s.league.id)}_${s.league.season}`,
+          label: String(s.league.season),
+          startDate: null,
+          endDate: null,
+        },
+        competition: {
+          id: ids.competition(s.league.id),
+          name: s.league.name,
+          type: 'league',
+          gender: 'men',
+          country: { code: s.league.country, name: s.league.country },
+          logoUrl: null,
+          tier: 10,
+        },
         team: teamRef(s.team),
         appearances: s.games.appearences,
         starts: s.games.lineups,
@@ -353,23 +519,45 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getHeadToHead(teamA: string, teamB: string, limit: number): Promise<Match[]> {
-    const res = await this.request<AfFixture>('/fixtures/headtohead', { h2h: `${this.ext(teamA)}-${this.ext(teamB)}`, last: limit, timezone: 'UTC' });
+    const res = await this.request<AfFixture>('/fixtures/headtohead', {
+      h2h: `${this.ext(teamA)}-${this.ext(teamB)}`,
+      last: limit,
+      timezone: 'UTC',
+    });
     const at = this.now();
     return res.response.map((f) => mapFixture(f, at));
   }
 
   async search(query: string) {
     const [teams, leagues] = await Promise.all([
-      this.request<{ team: { id: number } }>('/teams', { search: query }).catch(() => ({ response: [] as { team: { id: number } }[] })),
-      this.request<AfLeague>('/leagues', { search: query }).catch(() => ({ response: [] as AfLeague[] })),
+      this.request<{ team: { id: number } }>('/teams', { search: query }).catch(() => ({
+        response: [] as { team: { id: number } }[],
+      })),
+      this.request<AfLeague>('/leagues', { search: query }).catch(() => ({
+        response: [] as AfLeague[],
+      })),
     ]);
     const at = this.now();
-    const teamList = (await Promise.all(teams.response.slice(0, 8).map((t) => this.getTeam(ids.team(t.team.id)).catch(() => null)))).filter((t): t is Team => t !== null);
-    return { teams: teamList, competitions: leagues.response.slice(0, 8).map((l) => mapCompetition(l, at).competition as Competition), players: [] as Player[] };
+    const teamList = (
+      await Promise.all(
+        teams.response.slice(0, 8).map((t) => this.getTeam(ids.team(t.team.id)).catch(() => null)),
+      )
+    ).filter((t): t is Team => t !== null);
+    return {
+      teams: teamList,
+      competitions: leagues.response
+        .slice(0, 8)
+        .map((l) => mapCompetition(l, at).competition as Competition),
+      players: [] as Player[],
+    };
   }
 
   health(): ProviderHealth {
     const q = this.limiter.snapshot();
-    return { healthy: this.breaker.healthy, quotaRemainingToday: q.remainingToday, budgetHealth: q.budgetHealth };
+    return {
+      healthy: this.breaker.healthy,
+      quotaRemainingToday: q.remainingToday,
+      budgetHealth: q.budgetHealth,
+    };
   }
 }

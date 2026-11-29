@@ -1,5 +1,10 @@
 /** Implémentation PostgreSQL des dépôts. Requêtes 100 % paramétrées (aucune concaténation SQL). */
-import type { FollowTarget, MatchChange, NotificationCategory, SubscriptionPreferences } from '@pf/domain';
+import type {
+  FollowTarget,
+  MatchChange,
+  NotificationCategory,
+  SubscriptionPreferences,
+} from '@pf/domain';
 import type pg from 'pg';
 import type {
   DeliveryStatus,
@@ -21,7 +26,8 @@ interface MatchRow {
   finalized_at: Date | null;
 }
 
-const MATCH_COLUMNS = 'data, events, statistics, lineups, last_synced_at, detail_synced_at, finalized_at';
+const MATCH_COLUMNS =
+  'data, events, statistics, lineups, last_synced_at, detail_synced_at, finalized_at';
 
 function toStored(r: MatchRow): StoredMatch {
   return {
@@ -39,13 +45,19 @@ export class PgMatchRepository implements MatchRepository {
   constructor(private readonly pool: pg.Pool) {}
 
   async getMatch(id: string) {
-    const r = await this.pool.query<MatchRow>(`SELECT ${MATCH_COLUMNS} FROM matches WHERE id = $1`, [id]);
+    const r = await this.pool.query<MatchRow>(
+      `SELECT ${MATCH_COLUMNS} FROM matches WHERE id = $1`,
+      [id],
+    );
     return r.rows[0] ? toStored(r.rows[0]) : null;
   }
 
   async getMatches(ids: readonly string[]) {
     if (!ids.length) return [];
-    const r = await this.pool.query<MatchRow>(`SELECT ${MATCH_COLUMNS} FROM matches WHERE id = ANY($1::text[])`, [ids]);
+    const r = await this.pool.query<MatchRow>(
+      `SELECT ${MATCH_COLUMNS} FROM matches WHERE id = ANY($1::text[])`,
+      [ids],
+    );
     return r.rows.map(toStored);
   }
 
@@ -79,8 +91,18 @@ export class PgMatchRepository implements MatchRepository {
                status = EXCLUDED.status, source = EXCLUDED.source, data = EXCLUDED.data, events = EXCLUDED.events,
                statistics = EXCLUDED.statistics, lineups = EXCLUDED.lineups, last_synced_at = EXCLUDED.last_synced_at,
                detail_synced_at = EXCLUDED.detail_synced_at, updated_at = now()`,
-            [m.id, m.competition.id, m.kickoff, m.status, m.provenance.source, JSON.stringify(m), JSON.stringify(u.detail.events),
-              JSON.stringify(u.detail.statistics), JSON.stringify(u.detail.lineups), u.syncedAt],
+            [
+              m.id,
+              m.competition.id,
+              m.kickoff,
+              m.status,
+              m.provenance.source,
+              JSON.stringify(m),
+              JSON.stringify(u.detail.events),
+              JSON.stringify(u.detail.statistics),
+              JSON.stringify(u.detail.lineups),
+              u.syncedAt,
+            ],
           );
         } else {
           await client.query(
@@ -89,7 +111,15 @@ export class PgMatchRepository implements MatchRepository {
              ON CONFLICT (id) DO UPDATE SET competition_id = EXCLUDED.competition_id, kickoff = EXCLUDED.kickoff,
                status = EXCLUDED.status, source = EXCLUDED.source, data = EXCLUDED.data,
                last_synced_at = EXCLUDED.last_synced_at, updated_at = now()`,
-            [m.id, m.competition.id, m.kickoff, m.status, m.provenance.source, JSON.stringify(m), u.syncedAt],
+            [
+              m.id,
+              m.competition.id,
+              m.kickoff,
+              m.status,
+              m.provenance.source,
+              JSON.stringify(m),
+              u.syncedAt,
+            ],
           );
         }
       }
@@ -114,7 +144,10 @@ export class PgMatchRepository implements MatchRepository {
 
   async markFinalized(ids: readonly string[], at: string) {
     if (!ids.length) return;
-    await this.pool.query('UPDATE matches SET finalized_at = $2 WHERE id = ANY($1::text[])', [ids, at]);
+    await this.pool.query('UPDATE matches SET finalized_at = $2 WHERE id = ANY($1::text[])', [
+      ids,
+      at,
+    ]);
   }
 
   async claimPendingChanges(limit: number) {
@@ -183,7 +216,8 @@ export class PgInstallationRepository implements InstallationRepository {
       preferences: {
         follows: follows.rows.map((f) => ({ kind: f.kind, id: f.target_id })),
         categories: row.categories,
-        quietHours: row.quiet_start && row.quiet_end ? { start: row.quiet_start, end: row.quiet_end } : null,
+        quietHours:
+          row.quiet_start && row.quiet_end ? { start: row.quiet_start, end: row.quiet_end } : null,
       },
     };
   }
@@ -199,7 +233,9 @@ export class PgInstallationRepository implements InstallationRepository {
   }
 
   async get(id: string) {
-    const r = await this.pool.query<InstallationRow>('SELECT * FROM installations WHERE id = $1', [id]);
+    const r = await this.pool.query<InstallationRow>('SELECT * FROM installations WHERE id = $1', [
+      id,
+    ]);
     return r.rows[0] ? this.load(r.rows[0]) : null;
   }
 
@@ -207,7 +243,13 @@ export class PgInstallationRepository implements InstallationRepository {
     await this.pool.query(
       `UPDATE installations SET locale = COALESCE($2, locale), time_zone = COALESCE($3, time_zone),
          push_token = CASE WHEN $5::boolean THEN $4 ELSE push_token END, last_seen_at = now() WHERE id = $1`,
-      [id, patch.locale ?? null, patch.timeZone ?? null, patch.pushToken ?? null, 'pushToken' in patch],
+      [
+        id,
+        patch.locale ?? null,
+        patch.timeZone ?? null,
+        patch.pushToken ?? null,
+        'pushToken' in patch,
+      ],
     );
   }
 
@@ -215,12 +257,10 @@ export class PgInstallationRepository implements InstallationRepository {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
-      await client.query('UPDATE installations SET categories = $2, quiet_start = $3, quiet_end = $4 WHERE id = $1', [
-        id,
-        prefs.categories,
-        prefs.quietHours?.start ?? null,
-        prefs.quietHours?.end ?? null,
-      ]);
+      await client.query(
+        'UPDATE installations SET categories = $2, quiet_start = $3, quiet_end = $4 WHERE id = $1',
+        [id, prefs.categories, prefs.quietHours?.start ?? null, prefs.quietHours?.end ?? null],
+      );
       await client.query('DELETE FROM follows WHERE installation_id = $1', [id]);
       if (prefs.follows.length) {
         await client.query(
@@ -256,13 +296,18 @@ export class PgInstallationRepository implements InstallationRepository {
     return r.rows.flatMap((row): Recipient[] =>
       row.push_token === null
         ? []
-        : [{
-        installationId: row.id,
-        pushToken: row.push_token,
-        locale: row.locale,
-        timeZone: row.time_zone,
-        quietHours: row.quiet_start && row.quiet_end ? { start: row.quiet_start, end: row.quiet_end } : null,
-      }],
+        : [
+            {
+              installationId: row.id,
+              pushToken: row.push_token,
+              locale: row.locale,
+              timeZone: row.time_zone,
+              quietHours:
+                row.quiet_start && row.quiet_end
+                  ? { start: row.quiet_start, end: row.quiet_end }
+                  : null,
+            },
+          ],
     );
   }
 
@@ -274,7 +319,12 @@ export class PgInstallationRepository implements InstallationRepository {
     return (r.rowCount ?? 0) > 0;
   }
 
-  async updateDelivery(installationId: string, dedupeKey: string, status: DeliveryStatus, detail: { ticketId?: string; error?: string } = {}) {
+  async updateDelivery(
+    installationId: string,
+    dedupeKey: string,
+    status: DeliveryStatus,
+    detail: { ticketId?: string; error?: string } = {},
+  ) {
     await this.pool.query(
       `UPDATE notification_deliveries SET status = $3, ticket_id = COALESCE($4, ticket_id), error = $5, updated_at = now()
        WHERE installation_id = $1 AND dedupe_key = $2`,
@@ -283,7 +333,9 @@ export class PgInstallationRepository implements InstallationRepository {
   }
 
   async invalidatePushToken(token: string) {
-    await this.pool.query('UPDATE installations SET push_token = NULL WHERE push_token = $1', [token]);
+    await this.pool.query('UPDATE installations SET push_token = NULL WHERE push_token = $1', [
+      token,
+    ]);
   }
 
   async purgeInactive(before: Date) {

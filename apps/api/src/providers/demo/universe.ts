@@ -174,16 +174,93 @@ const COUNTRIES: DemoCountry[] = [
 const INTERNATIONAL: Country = { code: 'XX', name: 'International (démo)' };
 
 const FIRST_NAMES = [
-  'Adam', 'Amir', 'Bruno', 'Caio', 'Daniel', 'Elias', 'Emil', 'Enzo', 'Felix', 'Gabriel',
-  'Hugo', 'Ilyes', 'Ivan', 'Jonas', 'Kenji', 'Leon', 'Luca', 'Malik', 'Mateo', 'Milan',
-  'Nico', 'Noah', 'Omar', 'Oscar', 'Rafael', 'Sami', 'Tariq', 'Teo', 'Victor', 'Yanis',
+  'Adam',
+  'Amir',
+  'Bruno',
+  'Caio',
+  'Daniel',
+  'Elias',
+  'Emil',
+  'Enzo',
+  'Felix',
+  'Gabriel',
+  'Hugo',
+  'Ilyes',
+  'Ivan',
+  'Jonas',
+  'Kenji',
+  'Leon',
+  'Luca',
+  'Malik',
+  'Mateo',
+  'Milan',
+  'Nico',
+  'Noah',
+  'Omar',
+  'Oscar',
+  'Rafael',
+  'Sami',
+  'Tariq',
+  'Teo',
+  'Victor',
+  'Yanis',
 ];
 const FIRST_NAMES_W = [
-  'Alba', 'Amira', 'Ana', 'Clara', 'Elin', 'Emma', 'Ines', 'Ida', 'Julia', 'Lea',
-  'Lina', 'Maja', 'Maya', 'Mila', 'Nora', 'Rosa', 'Sara', 'Selma', 'Yara', 'Zoé',
+  'Alba',
+  'Amira',
+  'Ana',
+  'Clara',
+  'Elin',
+  'Emma',
+  'Ines',
+  'Ida',
+  'Julia',
+  'Lea',
+  'Lina',
+  'Maja',
+  'Maya',
+  'Mila',
+  'Nora',
+  'Rosa',
+  'Sara',
+  'Selma',
+  'Yara',
+  'Zoé',
 ];
-const LAST_A = ['Vor', 'Del', 'Kar', 'Mor', 'Bel', 'Sar', 'Tal', 'Ren', 'Dar', 'Lun', 'Ost', 'Var', 'Kel', 'Ami', 'Zan'];
-const LAST_B = ['enko', 'ani', 'ström', 'ez', 'ovic', 'inho', 'mann', 'eau', 'etti', 'ou', 'ski', 'ara', 'son', 'ier', 'adi'];
+const LAST_A = [
+  'Vor',
+  'Del',
+  'Kar',
+  'Mor',
+  'Bel',
+  'Sar',
+  'Tal',
+  'Ren',
+  'Dar',
+  'Lun',
+  'Ost',
+  'Var',
+  'Kel',
+  'Ami',
+  'Zan',
+];
+const LAST_B = [
+  'enko',
+  'ani',
+  'ström',
+  'ez',
+  'ovic',
+  'inho',
+  'mann',
+  'eau',
+  'etti',
+  'ou',
+  'ski',
+  'ara',
+  'son',
+  'ier',
+  'adi',
+];
 
 const FORMATION_COUNTS = { G: 3, D: 7, M: 7, F: 5 } as const;
 
@@ -232,9 +309,20 @@ export function buildUniverse(seed: string): DemoUniverse {
     usedNames.add(name);
     const id = `t_demo_${++teamSeq}`;
     // Code à 3 lettres unique dans l'univers (évite deux « POR » dans le même championnat).
-    const letters = city.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
-    const candidates = [letters.slice(0, 3), letters[0]! + letters.slice(-2), letters[0]! + letters[2]! + letters[4]!, letters[0]! + letters[1]! + letters.at(-1)!, letters[0]! + letters[3]! + letters.at(-1)!];
-    let code = candidates.find((x) => x.length === 3 && !usedCodes.has(x)) ?? `${letters[0]}${teamSeq + 1}`.slice(0, 3);
+    const letters = city
+      .normalize('NFD')
+      .replace(/[^A-Za-z]/g, '')
+      .toUpperCase();
+    const candidates = [
+      letters.slice(0, 3),
+      letters[0]! + letters.slice(-2),
+      letters[0]! + letters[2]! + letters[4]!,
+      letters[0]! + letters[1]! + letters.at(-1)!,
+      letters[0]! + letters[3]! + letters.at(-1)!,
+    ];
+    let code =
+      candidates.find((x) => x.length === 3 && !usedCodes.has(x)) ??
+      `${letters[0]}${teamSeq + 1}`.slice(0, 3);
     if (usedCodes.has(code)) code = `${letters.slice(0, 2)}${String(teamSeq).slice(-1)}`;
     usedCodes.add(code);
     const team: DemoTeam = {
@@ -267,10 +355,12 @@ export function buildUniverse(seed: string): DemoUniverse {
           birthDate: `${rng.int(1991, 2008)}-${String(rng.int(1, 12)).padStart(2, '0')}-${String(rng.int(1, 28)).padStart(2, '0')}`,
           heightCm: pos === 'G' ? rng.int(184, 199) : rng.int(166, 194),
           foot: rng.chance(0.24) ? 'left' : rng.chance(0.05) ? 'both' : 'right',
-          nationality: rng.chance(0.75) ? { code: country.code, name: country.name } : (() => {
-            const c = rng.pick(COUNTRIES);
-            return { code: c.code, name: c.name };
-          })(),
+          nationality: rng.chance(0.75)
+            ? { code: country.code, name: country.name }
+            : (() => {
+                const c = rng.pick(COUNTRIES);
+                return { code: c.code, name: c.name };
+              })(),
           teamId: id,
           previousTeamId: null,
           joinedYear: rng.int(2019, 2026),
@@ -295,19 +385,138 @@ export function buildUniverse(seed: string): DemoUniverse {
     slots: string[];
     cup?: string;
   }[] = [
-    { country: 'XA', name: 'Ligue Avalon', short: 'Avalon L1', tier: 1, size: 18, gender: 'men', dayWeights: [1, 4, 4, 0], slots: ['15:00', '17:00', '19:00', '21:00'], cup: "Coupe d'Avalonia" },
-    { country: 'XB', name: 'Borealis Premier', short: 'BOR Premier', tier: 1, size: 20, gender: 'men', dayWeights: [0, 6, 3, 1], slots: ['12:30', '15:00', '17:30', '20:00'], cup: 'Borealis Cup' },
-    { country: 'XC', name: 'Primera Caldera', short: 'Primera', tier: 2, size: 18, gender: 'men', dayWeights: [1, 3, 4, 1], slots: ['16:00', '18:30', '21:00'] },
-    { country: 'XD', name: 'Dunmore Erste Liga', short: 'Erste Liga', tier: 2, size: 18, gender: 'men', dayWeights: [1, 5, 3, 0], slots: ['15:30', '18:30', '20:30'] },
-    { country: 'XE', name: 'Estoria Serie Uno', short: 'Serie Uno', tier: 2, size: 20, gender: 'men', dayWeights: [1, 3, 5, 1], slots: ['12:30', '15:00', '18:00', '20:45'] },
-    { country: 'XM', name: 'Campeonato Marisol', short: 'Marisol', tier: 3, size: 20, gender: 'men', dayWeights: [0, 4, 5, 1], slots: ['16:00', '18:30', '20:00'] },
-    { country: 'XF', name: 'Fjordheim Ligaen', short: 'Ligaen', tier: 4, size: 16, gender: 'men', dayWeights: [0, 3, 5, 0], slots: ['14:00', '17:00', '19:15'] },
-    { country: 'XH', name: 'Halvaria Pro Ligi', short: 'Pro Ligi', tier: 4, size: 18, gender: 'men', dayWeights: [1, 4, 3, 1], slots: ['14:30', '17:00', '20:00'] },
-    { country: 'XK', name: 'Kestrel Pro League', short: 'KPL', tier: 5, size: 16, gender: 'men', dayWeights: [0, 4, 4, 0], slots: ['13:00', '15:00', '19:00'] },
-    { country: 'XL', name: 'Lumen Super League', short: 'LSL', tier: 5, size: 16, gender: 'men', dayWeights: [1, 3, 4, 0], slots: ['15:30', '19:35'] },
-    { country: 'XA', name: 'Avalon Division 2', short: 'Avalon D2', tier: 6, size: 16, gender: 'men', dayWeights: [3, 4, 0, 1], slots: ['19:00', '20:00'] },
-    { country: 'XB', name: 'Borealis Women’s Super League', short: 'BWSL', tier: 3, size: 12, gender: 'women', dayWeights: [0, 2, 4, 0], slots: ['12:00', '14:30', '18:45'] },
-    { country: 'XE', name: 'Estoria Serie Uno Femminile', short: 'Serie Uno F', tier: 4, size: 10, gender: 'women', dayWeights: [0, 3, 2, 0], slots: ['12:30', '15:00'] },
+    {
+      country: 'XA',
+      name: 'Ligue Avalon',
+      short: 'Avalon L1',
+      tier: 1,
+      size: 18,
+      gender: 'men',
+      dayWeights: [1, 4, 4, 0],
+      slots: ['15:00', '17:00', '19:00', '21:00'],
+      cup: "Coupe d'Avalonia",
+    },
+    {
+      country: 'XB',
+      name: 'Borealis Premier',
+      short: 'BOR Premier',
+      tier: 1,
+      size: 20,
+      gender: 'men',
+      dayWeights: [0, 6, 3, 1],
+      slots: ['12:30', '15:00', '17:30', '20:00'],
+      cup: 'Borealis Cup',
+    },
+    {
+      country: 'XC',
+      name: 'Primera Caldera',
+      short: 'Primera',
+      tier: 2,
+      size: 18,
+      gender: 'men',
+      dayWeights: [1, 3, 4, 1],
+      slots: ['16:00', '18:30', '21:00'],
+    },
+    {
+      country: 'XD',
+      name: 'Dunmore Erste Liga',
+      short: 'Erste Liga',
+      tier: 2,
+      size: 18,
+      gender: 'men',
+      dayWeights: [1, 5, 3, 0],
+      slots: ['15:30', '18:30', '20:30'],
+    },
+    {
+      country: 'XE',
+      name: 'Estoria Serie Uno',
+      short: 'Serie Uno',
+      tier: 2,
+      size: 20,
+      gender: 'men',
+      dayWeights: [1, 3, 5, 1],
+      slots: ['12:30', '15:00', '18:00', '20:45'],
+    },
+    {
+      country: 'XM',
+      name: 'Campeonato Marisol',
+      short: 'Marisol',
+      tier: 3,
+      size: 20,
+      gender: 'men',
+      dayWeights: [0, 4, 5, 1],
+      slots: ['16:00', '18:30', '20:00'],
+    },
+    {
+      country: 'XF',
+      name: 'Fjordheim Ligaen',
+      short: 'Ligaen',
+      tier: 4,
+      size: 16,
+      gender: 'men',
+      dayWeights: [0, 3, 5, 0],
+      slots: ['14:00', '17:00', '19:15'],
+    },
+    {
+      country: 'XH',
+      name: 'Halvaria Pro Ligi',
+      short: 'Pro Ligi',
+      tier: 4,
+      size: 18,
+      gender: 'men',
+      dayWeights: [1, 4, 3, 1],
+      slots: ['14:30', '17:00', '20:00'],
+    },
+    {
+      country: 'XK',
+      name: 'Kestrel Pro League',
+      short: 'KPL',
+      tier: 5,
+      size: 16,
+      gender: 'men',
+      dayWeights: [0, 4, 4, 0],
+      slots: ['13:00', '15:00', '19:00'],
+    },
+    {
+      country: 'XL',
+      name: 'Lumen Super League',
+      short: 'LSL',
+      tier: 5,
+      size: 16,
+      gender: 'men',
+      dayWeights: [1, 3, 4, 0],
+      slots: ['15:30', '19:35'],
+    },
+    {
+      country: 'XA',
+      name: 'Avalon Division 2',
+      short: 'Avalon D2',
+      tier: 6,
+      size: 16,
+      gender: 'men',
+      dayWeights: [3, 4, 0, 1],
+      slots: ['19:00', '20:00'],
+    },
+    {
+      country: 'XB',
+      name: 'Borealis Women’s Super League',
+      short: 'BWSL',
+      tier: 3,
+      size: 12,
+      gender: 'women',
+      dayWeights: [0, 2, 4, 0],
+      slots: ['12:00', '14:30', '18:45'],
+    },
+    {
+      country: 'XE',
+      name: 'Estoria Serie Uno Femminile',
+      short: 'Serie Uno F',
+      tier: 4,
+      size: 10,
+      gender: 'women',
+      dayWeights: [0, 3, 2, 0],
+      slots: ['12:30', '15:00'],
+    },
   ];
 
   const byCountry = new Map(COUNTRIES.map((c) => [c.code, c]));

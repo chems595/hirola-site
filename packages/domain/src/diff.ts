@@ -15,6 +15,12 @@ export interface MatchSnapshot {
   match: Match;
   events: MatchEvent[];
   hasLineups: boolean;
+  /**
+   * `false` si les détails (événements, compositions) n'ont jamais été récupérés pour cet
+   * instantané. Dans ce cas, des événements « nouveaux » dans l'instantané suivant sont en réalité
+   * historiques : ils ne doivent JAMAIS déclencher de notification (défaut : `true`).
+   */
+  detailsKnown?: boolean;
 }
 
 function change(
@@ -67,6 +73,7 @@ export function diffMatch(
   }
 
   const p = prev.match;
+  const detailsKnown = prev.detailsKnown !== false;
 
   // --- Statut ---------------------------------------------------------------------------------
   if (p.status !== m.status && !isStatusRegression(p.status, m.status)) {
@@ -98,8 +105,7 @@ export function diffMatch(
     (e): e is GoalEvent => e.type === 'goal' && !e.cancelled && !prevGoals.has(e.id),
   );
 
-  const delta = (side: Side): number =>
-    (m.score.current[side] ?? 0) - (p.score.current[side] ?? 0);
+  const delta = (side: Side): number => (m.score.current[side] ?? 0) - (p.score.current[side] ?? 0);
 
   for (const side of ['home', 'away'] as const) {
     const d = delta(side);
@@ -107,8 +113,12 @@ export function diffMatch(
     if (d > 0) {
       // Associer au mieux chaque incrément à un événement but (buteur), sinon émettre sans buteur.
       for (let i = 0; i < d; i++) {
-        const ev = sideEvents[i];
         const goalsAfter = (p.score.current[side] ?? 0) + i + 1;
+        // Attribution prudente : correspondance exacte du score si connue ; sinon, seulement si
+        // l'historique des événements est connu. Jamais de buteur deviné.
+        const ev =
+          sideEvents.find((e) => e.scoreAfter?.[side] === goalsAfter) ??
+          (detailsKnown ? sideEvents.filter((e) => e.scoreAfter === null)[i] : undefined);
         // Avec un identifiant d'événement, la clé est stable même si le diff est rejoué depuis un
         // autre instantané ; sinon elle inclut la version du match (un but annulé puis un nouveau
         // but au même score ne doivent pas partager la même clé).
@@ -144,7 +154,7 @@ export function diffMatch(
     const before = prevGoals.get(e.id);
     const scoreStillCounts =
       e.scoreAfter !== null && (m.score.current[e.side] ?? 0) >= e.scoreAfter[e.side];
-    if (before && !before.cancelled && delta(e.side) >= 0 && scoreStillCounts) {
+    if (detailsKnown && before && !before.cancelled && delta(e.side) >= 0 && scoreStillCounts) {
       changes.push(
         change(m, 'goal_cancelled', `goal_cancelled:event:${e.id}`, at, {
           side: e.side,
@@ -157,7 +167,7 @@ export function diffMatch(
 
   // --- Autres événements nouveaux -----------------------------------------------------------
   const prevIds = new Set(prev.events.map((e) => e.id));
-  for (const e of next.events) {
+  for (const e of detailsKnown ? next.events : []) {
     if (prevIds.has(e.id)) continue;
     if (e.type === 'card' && (e.kind === 'red' || e.kind === 'second_yellow')) {
       changes.push(
@@ -175,7 +185,10 @@ export function diffMatch(
   }
 
   // --- Compositions ----------------------------------------------------------------------------
-  if (!prev.hasLineups && next.hasLineups) {
+  // Compositions : toujours pertinentes avant le coup d'envoi ; après, seulement si l'on
+  // connaissait déjà l'état précédent (sinon ce serait une annonce historique).
+  const preMatch = m.status === 'scheduled' || m.status === 'time_tbd';
+  if ((detailsKnown || preMatch) && !prev.hasLineups && next.hasLineups) {
     changes.push(change(m, 'lineups_published', 'lineups', at));
   }
 

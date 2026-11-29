@@ -25,15 +25,28 @@ export function deviceTimeZone(): string {
 }
 
 export function formatKickoff(iso: string, tz: string, locale: string): string {
-  return dtf(locale, { hour: '2-digit', minute: '2-digit', timeZone: tz, hourCycle: locale.startsWith('en-US') ? 'h12' : 'h23' }).format(new Date(iso));
+  return dtf(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: tz,
+    hourCycle: locale.startsWith('en-US') ? 'h12' : 'h23',
+  }).format(new Date(iso));
 }
 
-export function formatDate(iso: string, tz: string, locale: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string {
+export function formatDate(
+  iso: string,
+  tz: string,
+  locale: string,
+  opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+): string {
   return dtf(locale, { ...opts, timeZone: tz }).format(new Date(iso));
 }
 
 /** Libellé court d'un jour : « Aujourd'hui », « Demain », « Hier » ou « sam. 29 ». */
-export function dayParts(dateKey: string, locale: string): { weekday: string; day: string; month: string } {
+export function dayParts(
+  dateKey: string,
+  locale: string,
+): { weekday: string; day: string; month: string } {
   const d = new Date(`${dateKey}T12:00:00Z`);
   return {
     weekday: dtf(locale, { weekday: 'short', timeZone: 'UTC' }).format(d).replace('.', ''),
@@ -42,7 +55,11 @@ export function dayParts(dateKey: string, locale: string): { weekday: string; da
   };
 }
 
-export function relativeDay(dateKey: string, tz: string, now = new Date()): 'today' | 'tomorrow' | 'yesterday' | null {
+export function relativeDay(
+  dateKey: string,
+  tz: string,
+  now = new Date(),
+): 'today' | 'tomorrow' | 'yesterday' | null {
   const today = localDateKey(now, tz);
   if (dateKey === today) return 'today';
   if (dateKey === addDays(today, 1)) return 'tomorrow';
@@ -51,19 +68,29 @@ export function relativeDay(dateKey: string, tz: string, now = new Date()): 'tod
 }
 
 export function formatLongDay(dateKey: string, locale: string): string {
-  return dtf(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${dateKey}T12:00:00Z`));
+  return dtf(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+    new Date(`${dateKey}T12:00:00Z`),
+  );
 }
 
 export function formatMoney(amount: number, currency: string, locale: string): string {
   try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(amount);
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(amount);
   } catch {
     return `${amount} ${currency}`;
   }
 }
 
 export function formatNumber(n: number, locale: string, digits = 0): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+  }).format(n);
 }
 
 export function formatTimeAgo(iso: string, locale: string, now = new Date()): string {
