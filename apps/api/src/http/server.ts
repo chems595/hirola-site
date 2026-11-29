@@ -1,5 +1,6 @@
 /** Serveur HTTP Fastify : sécurité, validation, routes REST v1 et WebSocket. */
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import compress from '@fastify/compress';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -94,6 +95,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     bodyLimit: 64 * 1024,
   });
 
+  // Compression (une journée chargée : ~580 Ko de JSON → quelques dizaines de Ko).
+  await app.register(compress, { global: true, threshold: 2048, encodings: ['br', 'gzip'], brotliOptions: { params: { 1: 4 } } });
   await app.register(helmet, { contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } });
   const origins = env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean);
   await app.register(cors, { origin: origins, methods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 600 });

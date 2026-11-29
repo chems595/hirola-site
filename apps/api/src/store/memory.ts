@@ -1,4 +1,9 @@
-/** Implémentation mémoire des dépôts (développement et tests uniquement). */
+/**
+ * Implémentation mémoire des dépôts (développement et tests uniquement).
+ * Les écritures stockent des copies ; les lectures de matchs renvoient les objets stockés SANS
+ * copie (ils ne sont jamais modifiés en place : chaque écriture remplace l'objet). Les appelants
+ * ne doivent pas muter les résultats.
+ */
 import { randomUUID } from 'node:crypto';
 import type { FollowTarget, MatchChange, NotificationCategory, SubscriptionPreferences } from '@pf/domain';
 import type {
@@ -20,29 +25,27 @@ export class MemoryMatchRepository implements MatchRepository {
   private readonly competitions = new Map<string, Awaited<ReturnType<MatchRepository['listCompetitions']>>[number]>();
 
   async getMatch(id: string) {
-    const m = this.matches.get(id);
-    return m ? clone(m) : null;
+    return this.matches.get(id) ?? null;
   }
 
   async getMatches(ids: readonly string[]) {
     return ids.flatMap((id) => {
       const m = this.matches.get(id);
-      return m ? [clone(m)] : [];
+      return m ? [m] : [];
     });
   }
 
   async listByKickoffRange(start: Date, end: Date) {
     const a = start.toISOString();
     const b = end.toISOString();
-    return [...this.matches.values()].filter((m) => m.match.kickoff >= a && m.match.kickoff < b).map(clone);
+    return [...this.matches.values()].filter((m) => m.match.kickoff >= a && m.match.kickoff < b);
   }
 
   async listUnfinalized(from: Date, to: Date) {
     const a = from.toISOString();
     const b = to.toISOString();
     return [...this.matches.values()]
-      .filter((m) => m.finalizedAt === null && m.match.kickoff >= a && m.match.kickoff <= b)
-      .map(clone);
+      .filter((m) => m.finalizedAt === null && m.match.kickoff >= a && m.match.kickoff <= b);
   }
 
   async commit(updates: readonly MatchUpdate[], changes: readonly MatchChange[]) {
@@ -71,7 +74,7 @@ export class MemoryMatchRepository implements MatchRepository {
   async markFinalized(ids: readonly string[], at: string) {
     for (const id of ids) {
       const m = this.matches.get(id);
-      if (m) m.finalizedAt = at;
+      if (m) this.matches.set(id, { ...m, finalizedAt: at });
     }
   }
 

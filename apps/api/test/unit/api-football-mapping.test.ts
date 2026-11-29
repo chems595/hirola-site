@@ -92,3 +92,11 @@ describe('API-Football mapping', () => {
     expect(mapCoverage(null)).toBeNull();
   });
 });
+
+describe('Absence de paris (gate G14)', () => {
+  it('aucun champ de cote ne traverse le mapping, même si le fournisseur en renvoie', () => {
+    const f = { ...afFixture(), odds: [{ bookmaker: 'X', values: [{ value: 'Home', odd: '1.80' }] }], predictions: { winner: 'Home' } } as unknown as ReturnType<typeof afFixture>;
+    const json = JSON.stringify([mapFixture(f, at), mapEvents(f, at), mapStatistics(f, f.statistics, at), mapLineups(f, f.lineups, at)]);
+    expect(json).not.toMatch(/odd|bookmaker|prediction/i);
+  });
+});

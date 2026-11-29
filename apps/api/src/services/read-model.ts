@@ -53,6 +53,7 @@ export interface Result<T> {
 export class ReadModel {
   private readonly loaded = new TtlCache<boolean>(2_000);
   private readonly cold = new TtlCache<unknown>(5_000);
+  private readonly dayCache = new TtlCache<Result<{ date: string; timeZone: string; matches: Match[] }>>(500);
 
   constructor(
     private readonly provider: FootballDataProvider,
@@ -97,12 +98,14 @@ export class ReadModel {
   }
 
   /** Charge à la demande une journée UTC hors fenêtre de synchronisation (ou base vide). */
-  private async ensureUtcDay(dateKey: string, alreadyHave: boolean): Promise<void> {
+  /** Retourne `true` si un chargement a effectivement eu lieu. */
+  private async ensureUtcDay(dateKey: string, alreadyHave: boolean): Promise<boolean> {
     const today = this.now().toISOString().slice(0, 10);
     const inSyncWindow = dateKey >= addDays(today, -1) && dateKey <= addDays(today, 6);
-    if (inSyncWindow && alreadyHave) return;
+    if (inSyncWindow && alreadyHave) return false;
+    if (this.loaded.get(`day:${dateKey}`) !== undefined) return false;
     const ttl = dateKey < addDays(today, -1) ? 6 * HOUR : inSyncWindow ? MIN : 15 * MIN;
-    await this.loaded.getOrLoad(`day:${dateKey}`, ttl, async () => {
+    return this.loaded.getOrLoad(`day:${dateKey}`, ttl, async () => {
       const matches = await this.provider.getMatchesByUtcDate(dateKey);
       const at = this.now().toISOString();
       if (matches.length) {
@@ -116,16 +119,21 @@ export class ReadModel {
   }
 
   async day(date: string, timeZone: string): Promise<Result<{ date: string; timeZone: string; matches: Match[] }>> {
-    const range = dayRangeUtc(date, timeZone);
-    let stored = await this.repo.listByKickoffRange(range.start, range.end);
-    const keys = new Set([range.start.toISOString().slice(0, 10), new Date(range.end.getTime() - 1).toISOString().slice(0, 10)]);
-    for (const k of keys) {
-      const have = stored.some((s) => s.match.kickoff.slice(0, 10) === k);
-      await this.ensureUtcDay(k, have);
-    }
-    stored = await this.repo.listByKickoffRange(range.start, range.end);
-    const { freshness, lastSyncedAt } = this.freshnessOf(stored);
-    return { data: { date, timeZone, matches: stored.map((s) => s.match) }, meta: await this.meta(lastSyncedAt, freshness) };
+    // Micro-cache (1 s) : sous forte affluence, N requêtes identiques partagent un seul calcul.
+    // Le temps réel passe par WebSocket ; la fraîcheur perdue est d'au plus une seconde.
+    return this.dayCache.getOrLoad(`${date}|${timeZone}`, 1_000, async () => {
+      const range = dayRangeUtc(date, timeZone);
+      let stored = await this.repo.listByKickoffRange(range.start, range.end);
+      const keys = new Set([range.start.toISOString().slice(0, 10), new Date(range.end.getTime() - 1).toISOString().slice(0, 10)]);
+      let loadedSomething = false;
+      for (const k of keys) {
+        const have = stored.some((s) => s.match.kickoff.slice(0, 10) === k);
+        loadedSomething = (await this.ensureUtcDay(k, have)) || loadedSomething;
+      }
+      if (loadedSomething) stored = await this.repo.listByKickoffRange(range.start, range.end);
+      const { freshness, lastSyncedAt } = this.freshnessOf(stored);
+      return { data: { date, timeZone, matches: stored.map((s) => s.match) }, meta: await this.meta(lastSyncedAt, freshness) };
+    });
   }
 
   async live(): Promise<Result<Match[]>> {
