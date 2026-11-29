@@ -135,6 +135,7 @@ export default function CompetitionsScreen() {
               >
                 <Crest
                   name={item.competition.name}
+                  logoUrl={item.competition.logoUrl}
                   code={item.competition.shortName?.slice(0, 3)}
                   size={30}
                   shape="round"

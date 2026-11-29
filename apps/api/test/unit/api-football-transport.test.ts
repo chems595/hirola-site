@@ -96,3 +96,14 @@ describe('ApiFootballProvider transport', () => {
     await expect(p.getMatchDetails(['m_demo_x'])).rejects.toBeInstanceOf(ProviderError);
   });
 });
+
+describe('réserve de quota (offre gratuite)', () => {
+  it('les fiches à la demande cèdent la priorité au suivi des matchs', async () => {
+    const { p, calls } = provider([ok([afFixture()], { 'x-ratelimit-requests-remaining': '10' })], {
+      coldReserve: 15,
+    });
+    await p.getLiveMatches(); // synchro : autorisée
+    await expect(p.getTeam('t_af_10')).rejects.toMatchObject({ kind: 'quota' });
+    expect(calls).toHaveLength(1);
+  });
+});

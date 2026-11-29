@@ -11,6 +11,7 @@ import { Card, InfoRow, SectionTitle } from '@/components/ui/Card';
 import { Crest } from '@/components/ui/Crest';
 import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
+import { goalkeeperKit, kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { Press } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
@@ -49,9 +50,16 @@ function Squad({ squad }: { squad: Player[] }) {
                   borderBottomColor: c.border,
                 }}
               >
-                <Text variant="minute" tone="tertiary" style={{ width: 26, textAlign: 'center' }}>
-                  {p.shirtNumber ?? '—'}
-                </Text>
+                <PlayerFigure
+                  kit={kitFor(
+                    p.currentTeam,
+                    p.position === 'G' ? goalkeeperKit(p.currentTeam) : null,
+                  )}
+                  number={p.shirtNumber}
+                  size={34}
+                  illustration={p.illustration ?? null}
+                  photoUrl={p.photoUrl}
+                />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong" numberOfLines={1}>
                     {p.name}
@@ -120,7 +128,13 @@ export default function TeamScreen() {
               paddingBottom: space.lg,
             }}
           >
-            <Crest name={d.team.name} code={d.team.code} color={d.team.color} size={76} />
+            <Crest
+              name={d.team.name}
+              code={d.team.code}
+              color={d.team.color}
+              logoUrl={d.team.logoUrl}
+              size={76}
+            />
             <Text variant="title" align="center">
               {d.team.name}
             </Text>

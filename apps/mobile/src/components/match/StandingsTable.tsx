@@ -132,7 +132,13 @@ export function StandingsTable({
               {r.rank}
             </Text>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Crest name={r.team.name} code={r.team.code} color={r.team.color} size={18} />
+              <Crest
+                name={r.team.name}
+                code={r.team.code}
+                color={r.team.color}
+                logoUrl={r.team.logoUrl}
+                size={18}
+              />
               <Text
                 variant={hl ? 'bodyStrong' : 'body'}
                 numberOfLines={1}

@@ -77,6 +77,31 @@ export interface TeamRef {
   logoUrl: string | null;
   /** Couleur principale (hex) pour les monogrammes ; purement décorative. */
   color: string | null;
+  /**
+   * Couleurs du maillot (illustrations « figure de joueur »). Fournies par la source quand elle
+   * les expose (ex. compositions API-Football), sinon absentes ⇒ dérivées de `color`.
+   */
+  kit?: Kit | null;
+}
+
+export type KitPattern = 'plain' | 'stripes' | 'hoops' | 'sash' | 'halves';
+
+export interface Kit {
+  /** Couleurs hex (#RRGGBB). */
+  primary: string;
+  secondary: string;
+  number: string;
+  pattern: KitPattern;
+}
+
+/**
+ * Apparence ILLUSTRÉE d'un joueur. Réservée aux joueurs FICTIFS (démo) : pour un joueur réel,
+ * l'application n'invente jamais de visage (droit à l'image) et affiche une silhouette neutre.
+ */
+export interface PlayerIllustration {
+  skinTone: string;
+  hairColor: string;
+  hairStyle: number;
 }
 
 export interface Team extends TeamRef {
@@ -101,6 +126,8 @@ export interface PersonRef {
   id: string;
   name: string;
   photoUrl: string | null;
+  /** Joueurs fictifs uniquement. */
+  illustration?: PlayerIllustration | null;
 }
 
 export interface Score {
@@ -214,6 +241,9 @@ export interface LineupPlayer {
 
 export interface TeamLineup {
   team: TeamRef;
+  /** Maillots du match, si fournis (joueurs de champ / gardien). */
+  kit?: Kit | null;
+  goalkeeperKit?: Kit | null;
   formation: string | null;
   coach: PersonRef | null;
   starters: LineupPlayer[];
@@ -306,6 +336,8 @@ export interface CareerEntry {
 export interface Player {
   id: string;
   name: string;
+  /** Joueurs fictifs uniquement (voir PlayerIllustration). */
+  illustration?: PlayerIllustration | null;
   firstName: string | null;
   lastName: string | null;
   /** Photo uniquement si licenciée ; sinon monogramme. */

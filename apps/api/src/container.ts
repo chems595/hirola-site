@@ -6,6 +6,7 @@ import type { Env } from './config/env';
 import { migrate } from './db/migrate';
 import { NotificationDispatcher } from './notifications/dispatcher';
 import { ExpoPushTransport, LogTransport, type PushTransport } from './notifications/transport';
+import { configureProviderImages } from './providers/api-football/mapping';
 import { ApiFootballProvider } from './providers/api-football/provider';
 import { DemoProvider } from './providers/demo/provider';
 import type { FootballDataProvider } from './providers/types';
@@ -16,6 +17,7 @@ import { MemoryInstallationRepository, MemoryMatchRepository } from './store/mem
 import { PgInstallationRepository, PgMatchRepository } from './store/postgres';
 import type { InstallationRepository, MatchRepository } from './store/types';
 import { SyncEngine, type Logger } from './sync/engine';
+import { DEFAULT_INTERVALS, FREE_PLAN_INTERVALS } from './sync/planner';
 import {
   AlwaysLeader,
   MemoryStatusStore,
@@ -43,6 +45,7 @@ export interface Container {
 }
 
 export function createProvider(env: Env): FootballDataProvider {
+  configureProviderImages(env.SHOW_PROVIDER_IMAGES);
   if (env.DATA_PROVIDER === 'api-football') {
     if (!env.API_FOOTBALL_KEY) throw new Error('API_FOOTBALL_KEY manquant');
     return new ApiFootballProvider({
@@ -50,6 +53,7 @@ export function createProvider(env: Env): FootballDataProvider {
       baseUrl: env.API_FOOTBALL_BASE_URL,
       dailyQuota: env.API_FOOTBALL_DAILY_QUOTA,
       perMinute: env.API_FOOTBALL_PER_MINUTE,
+      coldReserve: env.COLD_REQUEST_RESERVE,
       leagues: env.API_FOOTBALL_LEAGUES.split(',')
         .map((s) => s.trim())
         .filter(Boolean),
@@ -100,7 +104,14 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
       ? new ExpoPushTransport(env.EXPO_ACCESS_TOKEN)
       : new LogTransport((o, m) => log.info(o, m));
 
-  const engine = new SyncEngine(provider, matches, bus, status, log);
+  const engine = new SyncEngine(
+    provider,
+    matches,
+    bus,
+    status,
+    log,
+    env.SYNC_PROFILE === 'free' ? FREE_PLAN_INTERVALS : DEFAULT_INTERVALS,
+  );
   const dispatcher = new NotificationDispatcher(matches, installations, transport, log);
   const readModel = new ReadModel(provider, matches, status);
   const hub = new LiveHub(bus, provider.environment);

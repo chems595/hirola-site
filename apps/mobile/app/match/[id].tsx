@@ -44,7 +44,13 @@ function ScoreTeam({ m, side }: { m: Match; side: 'home' | 'away' }) {
       style={{ flex: 1, alignItems: 'center', gap: space.sm }}
       accessibilityLabel={team.name}
     >
-      <Crest name={team.name} code={team.code} color={team.color} size={58} />
+      <Crest
+        name={team.name}
+        code={team.code}
+        color={team.color}
+        logoUrl={team.logoUrl}
+        size={58}
+      />
       <Text variant="bodyStrong" align="center" numberOfLines={2}>
         {team.name}
       </Text>

@@ -10,6 +10,7 @@ import {
   makeProvenance,
   type CompetitionRef,
   type CoverageFlags,
+  type Kit,
   type LineupPlayer,
   type Match,
   type MatchEvent,
@@ -26,6 +27,7 @@ import {
 import type {
   AfCoverage,
   AfEvent,
+  AfKitColors,
   AfFixture,
   AfLeague,
   AfLineup,
@@ -36,6 +38,25 @@ import type {
 } from './types';
 
 const P = 'api-football' as const;
+
+/**
+ * Images du fournisseur (logos, photos). DÉSACTIVÉES par défaut : elles ne sont pas sous licence
+ * (fournies « à des fins d'identification »). L'option n'existe que pour un usage privé de test
+ * et la configuration de production la refuse sans confirmation écrite des droits (gates G2/G3).
+ */
+let providerImages = false;
+export function configureProviderImages(enabled: boolean): void {
+  providerImages = enabled;
+}
+const MEDIA = 'https://media.api-sports.io/football';
+export const media = {
+  team: (id: number | string): string | null =>
+    providerImages ? `${MEDIA}/teams/${id}.png` : null,
+  player: (id: number | string): string | null =>
+    providerImages ? `${MEDIA}/players/${id}.png` : null,
+  league: (id: number | string): string | null =>
+    providerImages ? `${MEDIA}/leagues/${id}.png` : null,
+};
 
 export const ids = {
   match: (n: number | string) => `m_af_${n}`,
@@ -109,7 +130,7 @@ function teamRef(t: AfTeamRef): TeamRef {
     name: t.name,
     shortName: t.name,
     code: null,
-    logoUrl: null,
+    logoUrl: media.team(t.id),
     color: null,
   };
 }
@@ -125,8 +146,7 @@ export function competitionRef(
     type,
     gender: /women|féminin|feminine|frauen|femenina|wsl/i.test(f.name) ? 'women' : 'men',
     country: { code: f.country, name: f.country },
-    // Logos non utilisés tant que les droits ne sont pas acquis (voir LEGAL_COMPLIANCE_REGISTER).
-    logoUrl: null,
+    logoUrl: media.league(f.id),
     tier: TIERS[f.id] ?? 10,
   };
 }
@@ -244,7 +264,7 @@ const person = (p: { id: number | null; name: string | null }) =>
     ? {
         id: p.id !== null ? ids.player(p.id) : `p_af_unknown_${p.name}`,
         name: p.name ?? '—',
-        photoUrl: null,
+        photoUrl: p.id !== null ? media.player(p.id) : null,
       }
     : null;
 
@@ -416,12 +436,26 @@ function mapLineupPlayer(p: AfLineupPlayer, starter: boolean): LineupPlayer {
   const pos = p.player.pos;
   const g = starter && p.player.grid ? /^(\d+):(\d+)$/.exec(p.player.grid) : null;
   return {
-    player: { id: ids.player(p.player.id), name: p.player.name, photoUrl: null },
+    player: {
+      id: ids.player(p.player.id),
+      name: p.player.name,
+      photoUrl: media.player(p.player.id),
+    },
     number: p.player.number,
     position: pos === 'G' || pos === 'D' || pos === 'M' || pos === 'F' ? pos : null,
     grid: g ? { row: Number(g[1]), col: Number(g[2]) } : null,
     captain: false,
   };
+}
+
+const HEX = /^[0-9a-fA-F]{6}$/;
+
+/** Couleurs de maillot fournies (hex sans « # ») ; incomplètes ou invalides ⇒ null. */
+export function mapKit(c: AfKitColors | null | undefined): Kit | null {
+  if (!c?.primary || !HEX.test(c.primary)) return null;
+  const number = c.number && HEX.test(c.number) ? `#${c.number}` : '#FFFFFF';
+  const border = c.border && HEX.test(c.border) ? `#${c.border}` : number;
+  return { primary: `#${c.primary}`, secondary: border, number, pattern: 'plain' };
 }
 
 export function mapLineups(
@@ -436,6 +470,8 @@ export function mapLineups(
   if (!h || !a) return null;
   const side = (l: AfLineup, t: AfTeamRef) => ({
     team: teamRef(t),
+    kit: mapKit(l.team.colors?.player),
+    goalkeeperKit: mapKit(l.team.colors?.goalkeeper),
     formation: l.formation,
     coach: l.coach.name
       ? { id: `coach_af_${l.coach.id ?? l.coach.name}`, name: l.coach.name, photoUrl: null }

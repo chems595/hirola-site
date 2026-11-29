@@ -90,11 +90,12 @@ export class DemoProvider implements FootballDataProvider {
       code: t.code,
       logoUrl: null,
       color: t.color,
+      kit: t.kit,
     };
   }
 
   private personRef(p: DemoPlayer | undefined): PersonRef | null {
-    return p ? { id: p.id, name: p.name, photoUrl: null } : null;
+    return p ? { id: p.id, name: p.name, photoUrl: null, illustration: p.illustration } : null;
   }
 
   private compRef(c: DemoCompetitionDef): CompetitionRef {
@@ -376,8 +377,18 @@ export class DemoProvider implements FootballDataProvider {
           captain: slot?.captain ?? false,
         };
       };
+      // Gardien : maillot inversé, comme sur un vrai terrain.
+      const gk = {
+        ...team.kit,
+        primary: team.kit.secondary === '#FFFFFF' ? '#2B2F36' : team.kit.secondary,
+        secondary: team.kit.primary,
+        number: '#FFFFFF',
+        pattern: 'plain' as const,
+      };
       return {
         team: this.teamRef(team),
+        kit: team.kit,
+        goalkeeperKit: gk,
         formation: lu.formation,
         coach: { id: `${team.id}_coach`, name: team.coach, photoUrl: null },
         starters: lu.starters.map((s) => toLp(s.playerId, s)),
@@ -636,6 +647,7 @@ export class DemoProvider implements FootballDataProvider {
       firstName: p.firstName,
       lastName: p.lastName,
       photoUrl: null,
+      illustration: p.illustration,
       nationality: p.nationality,
       birthDate: p.birthDate,
       heightCm: p.heightCm,
@@ -768,6 +780,7 @@ export class DemoProvider implements FootballDataProvider {
       firstName: p.firstName,
       lastName: p.lastName,
       photoUrl: null,
+      illustration: p.illustration,
       nationality: p.nationality,
       birthDate: p.birthDate,
       heightCm: p.heightCm,

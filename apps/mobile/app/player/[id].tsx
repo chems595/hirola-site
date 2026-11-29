@@ -1,12 +1,21 @@
-import { ageAt, PROVIDER_LABELS } from '@pf/domain';
+import { ageAt, PROVIDER_LABELS, type Player } from '@pf/domain';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import Svg, {
+  Defs,
+  LinearGradient as SvgGradient,
+  Rect,
+  Stop,
+  Text as SvgText,
+} from 'react-native-svg';
 import { usePlayer } from '@/api/queries';
 import { Card, InfoRow, SectionTitle, SourceNote } from '@/components/ui/Card';
 import { Crest } from '@/components/ui/Crest';
 import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
+import { kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { Press } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -15,7 +24,101 @@ import { Text } from '@/components/ui/Text';
 import { formatDate, formatMoney } from '@/lib/format';
 import { useLocale } from '@/lib/useLocale';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { fonts, radius, space } from '@/theme/tokens';
+
+/** En-tête immersif : figure du joueur sur un dégradé aux couleurs de son club. */
+function PlayerHero({ player: p }: { player: Player }) {
+  const c = useTheme();
+  const { t } = useTranslation();
+  const kit = kitFor(p.currentTeam);
+  const [w, setW] = useState(0);
+  return (
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{
+        borderRadius: radius.xl,
+        overflow: 'hidden',
+        marginBottom: space.lg,
+        backgroundColor: c.surface,
+      }}
+    >
+      {w > 0 ? (
+        <Svg width={w} height={190} style={{ position: 'absolute' }}>
+          <Defs>
+            <SvgGradient id="hero" x1="0" y1="0" x2="1" y2="0.6">
+              <Stop offset="0" stopColor={kit.primary} stopOpacity={0.95} />
+              <Stop offset="0.75" stopColor={kit.primary} stopOpacity={0.12} />
+              <Stop offset="1" stopColor={kit.primary} stopOpacity={0} />
+            </SvgGradient>
+          </Defs>
+          <Rect x={0} y={0} width={w} height={190} fill="url(#hero)" />
+          <SvgText
+            x={w - 14}
+            y={150}
+            textAnchor="end"
+            fontFamily={fonts.displayBold}
+            fontWeight="700"
+            fontSize={130}
+            fill={c.text}
+            opacity={0.06}
+          >
+            {p.shirtNumber ?? ''}
+          </SvgText>
+        </Svg>
+      ) : null}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-end',
+          gap: space.lg,
+          padding: space.lg,
+          paddingBottom: 0,
+          minHeight: 190,
+        }}
+      >
+        <PlayerFigure
+          kit={kit}
+          number={p.shirtNumber}
+          size={118}
+          illustration={p.illustration ?? null}
+          photoUrl={p.photoUrl}
+          accessibilityLabel={p.name}
+        />
+        <View style={{ flex: 1, paddingBottom: space.lg }}>
+          <Text variant="micro" tone="secondary" style={{ textTransform: 'uppercase' }}>
+            {[
+              p.position ? t(`positions.${p.position}`) : null,
+              p.shirtNumber ? `N° ${p.shirtNumber}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          <Text variant="display" style={{ fontSize: 30, lineHeight: 33 }}>
+            {p.name}
+          </Text>
+          {p.currentTeam ? (
+            <Press
+              highlight={false}
+              onPress={() =>
+                router.push({ pathname: '/team/[id]', params: { id: p.currentTeam!.id } })
+              }
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6 }}
+            >
+              <Crest
+                name={p.currentTeam.name}
+                code={p.currentTeam.code}
+                color={p.currentTeam.color}
+                logoUrl={p.currentTeam.logoUrl}
+                size={18}
+              />
+              <Text tone="secondary">{p.currentTeam.name}</Text>
+            </Press>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+}
 
 function Stat({ v, l }: { v: number | string; l: string }) {
   return (
@@ -69,54 +172,7 @@ export default function PlayerScreen() {
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxxl }}
         >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.lg,
-              marginBottom: space.lg,
-            }}
-          >
-            <View
-              style={{
-                width: 76,
-                height: 76,
-                borderRadius: 38,
-                backgroundColor: c.surfaceHigh,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text variant="display" tone="secondary">
-                {p.shirtNumber ?? (p.lastName ?? p.name).slice(0, 1)}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text variant="title">{p.name}</Text>
-              {p.currentTeam ? (
-                <Press
-                  highlight={false}
-                  onPress={() =>
-                    router.push({ pathname: '/team/[id]', params: { id: p.currentTeam!.id } })
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: space.sm,
-                    marginTop: 4,
-                  }}
-                >
-                  <Crest
-                    name={p.currentTeam.name}
-                    code={p.currentTeam.code}
-                    color={p.currentTeam.color}
-                    size={18}
-                  />
-                  <Text tone="secondary">{p.currentTeam.name}</Text>
-                </Press>
-              ) : null}
-            </View>
-          </View>
+          <PlayerHero player={p} />
           <DataBanner meta={q.data?.meta} />
           {totals ? (
             <Card style={{ flexDirection: 'row' }}>
@@ -276,7 +332,13 @@ export default function PlayerScreen() {
                       paddingVertical: space.sm,
                     }}
                   >
-                    <Crest name={e.team.name} code={e.team.code} color={e.team.color} size={24} />
+                    <Crest
+                      name={e.team.name}
+                      code={e.team.code}
+                      color={e.team.color}
+                      logoUrl={e.team.logoUrl}
+                      size={24}
+                    />
                     <Text style={{ flex: 1 }} numberOfLines={1}>
                       {e.team.name}
                       {e.kind === 'loan' ? ` (${t('player.loan')})` : ''}

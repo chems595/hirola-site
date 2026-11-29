@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  configureProviderImages,
+  mapKit,
   ids,
   mapCoverage,
   mapEvents,
@@ -170,5 +172,34 @@ describe('Absence de paris (gate G14)', () => {
       mapLineups(f, f.lineups, at),
     ]);
     expect(json).not.toMatch(/odd|bookmaker|prediction/i);
+  });
+});
+
+describe('maillots et images', () => {
+  it('couleurs de maillot fournies ⇒ kit ; invalides ⇒ null', () => {
+    expect(mapKit({ primary: '1d3a8a', number: 'ffffff', border: 'ffd200' })).toEqual({
+      primary: '#1d3a8a',
+      secondary: '#ffd200',
+      number: '#ffffff',
+      pattern: 'plain',
+    });
+    expect(mapKit({ primary: 'not-hex', number: null, border: null })).toBeNull();
+    expect(mapKit(null)).toBeNull();
+  });
+
+  it('images du fournisseur désactivées par défaut, activables pour un usage privé', () => {
+    expect(mapFixture(afFixture(), at).home.logoUrl).toBeNull();
+    configureProviderImages(true);
+    try {
+      expect(mapFixture(afFixture(), at).home.logoUrl).toBe(
+        'https://media.api-sports.io/football/teams/10.png',
+      );
+      const goal = mapEvents(afFixture(), at).find((e) => e.type === 'goal');
+      expect(goal?.type === 'goal' && goal.player?.photoUrl).toBe(
+        'https://media.api-sports.io/football/players/1.png',
+      );
+    } finally {
+      configureProviderImages(false);
+    }
   });
 });

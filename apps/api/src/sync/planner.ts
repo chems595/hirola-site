@@ -39,6 +39,22 @@ export interface SyncIntervals {
   reconcileEveryMs: number;
 }
 
+/**
+ * Profil « offre gratuite » (~100 requêtes/jour) : budget ≈ 70 requêtes de synchronisation par
+ * jour chargé, le reste pour les fiches à la demande. Le direct est donc différé (~15 min) et
+ * l'application l'affiche (bandeau de fraîcheur).
+ */
+export const FREE_PLAN_INTERVALS: SyncIntervals = {
+  liveMs: 15 * 60_000,
+  liveDetailMs: 20 * 60_000,
+  lineupsMs: 45 * 60_000,
+  todayMs: 90 * 60_000,
+  adjacentDaysMs: 12 * 3_600_000,
+  weekAheadMs: 24 * 3_600_000,
+  reconcileWindowMs: 60 * 60_000,
+  reconcileEveryMs: 30 * 60_000,
+};
+
 export const DEFAULT_INTERVALS: SyncIntervals = {
   liveMs: 15_000,
   liveDetailMs: 30_000,

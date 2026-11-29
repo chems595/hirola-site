@@ -71,8 +71,20 @@ export interface AfLineupPlayer {
   };
 }
 
+export interface AfKitColors {
+  primary: string | null;
+  number: string | null;
+  border: string | null;
+}
+
 export interface AfLineup {
-  team: { id: number; name: string; logo?: string | null };
+  team: {
+    id: number;
+    name: string;
+    logo?: string | null;
+    /** Couleurs de maillot du match (hex sans « # »), si fournies. */
+    colors?: { player?: AfKitColors | null; goalkeeper?: AfKitColors | null } | null;
+  };
   coach: { id: number | null; name: string | null; photo?: string | null };
   formation: string | null;
   startXI: AfLineupPlayer[];

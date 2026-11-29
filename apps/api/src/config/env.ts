@@ -22,6 +22,21 @@ const schema = z.object({
   API_FOOTBALL_PER_MINUTE: z.coerce.number().int().positive().default(300),
   /** Compétitions synchronisées (identifiants fournisseur, séparés par des virgules). Vide = toutes. */
   API_FOOTBALL_LEAGUES: z.string().default(''),
+  /**
+   * Profil de synchronisation : `standard` (offre payante, direct ~15 s) ou `free`
+   * (offre gratuite ~100 requêtes/jour : direct actualisé toutes les ~15 min, signalé à l'écran).
+   */
+  SYNC_PROFILE: z.enum(['standard', 'free']).default('standard'),
+  /** Requêtes réservées à la synchronisation : les fiches à la demande s'arrêtent sous ce seuil. */
+  COLD_REQUEST_RESERVE: z.coerce.number().int().min(0).default(15),
+  /**
+   * Afficher logos et photos fournis par le fournisseur. Ils ne sont PAS sous licence :
+   * usage privé de test uniquement ; refusé en production sans IMAGE_RIGHTS_CONFIRMED=true.
+   */
+  SHOW_PROVIDER_IMAGES: bool.default(false),
+  IMAGE_RIGHTS_CONFIRMED: bool.default(false),
+  /** Flux RSS d'actualités (titres + liens uniquement), séparés par des virgules. */
+  NEWS_FEEDS: z.string().default('https://feeds.bbci.co.uk/sport/football/rss.xml'),
 
   DATABASE_URL: z.string().optional(),
   REDIS_URL: z.string().optional(),
@@ -69,6 +84,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     if (!env.REDIS_URL) throw new ConfigError('REDIS_URL est obligatoire en production.');
     if (env.PUSH_TRANSPORT !== 'expo') {
       throw new ConfigError('PUSH_TRANSPORT=expo est obligatoire en production.');
+    }
+    if (env.SHOW_PROVIDER_IMAGES && !env.IMAGE_RIGHTS_CONFIRMED) {
+      throw new ConfigError(
+        'SHOW_PROVIDER_IMAGES est interdit en production sans IMAGE_RIGHTS_CONFIRMED=true (licence logos/photos — gates G2/G3).',
+      );
     }
     if (env.CORS_ORIGINS.split(',').some((o) => o.includes('localhost') || o.trim() === '*')) {
       throw new ConfigError('CORS_ORIGINS ne doit contenir ni localhost ni * en production.');

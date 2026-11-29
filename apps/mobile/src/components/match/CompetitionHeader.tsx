@@ -54,6 +54,7 @@ export const CompetitionHeader = memo(function CompetitionHeader({
       >
         <Crest
           name={comp.name}
+          logoUrl={comp.logoUrl}
           code={comp.shortName?.slice(0, 3) ?? null}
           size={24}
           shape="round"

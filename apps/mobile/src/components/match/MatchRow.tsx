@@ -37,6 +37,7 @@ function TeamLine({
   name,
   code,
   color,
+  logoUrl,
   winner,
   red,
   dim,
@@ -45,6 +46,7 @@ function TeamLine({
   name: string;
   code: string | null;
   color: string | null;
+  logoUrl: string | null;
   winner: boolean;
   red: number;
   dim: boolean;
@@ -53,7 +55,7 @@ function TeamLine({
   const c = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-      <Crest name={name} code={code} color={color} size={compact ? 18 : 20} />
+      <Crest name={name} code={code} color={color} logoUrl={logoUrl} size={compact ? 18 : 20} />
       <Text
         variant={winner ? 'bodyStrong' : 'body'}
         numberOfLines={1}
@@ -192,6 +194,7 @@ export const MatchRow = memo(function MatchRow({
             name={m.home.name}
             code={m.home.code}
             color={m.home.color}
+            logoUrl={m.home.logoUrl}
             winner={homeWin}
             red={m.redCards.home}
             dim={finished && awayWin}
@@ -201,6 +204,7 @@ export const MatchRow = memo(function MatchRow({
             name={m.away.name}
             code={m.away.code}
             color={m.away.color}
+            logoUrl={m.away.logoUrl}
             winner={awayWin}
             red={m.redCards.away}
             dim={finished && homeWin}

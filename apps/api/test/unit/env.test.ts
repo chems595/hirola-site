@@ -40,4 +40,23 @@ describe('loadEnv — garde-fous de production', () => {
   it('rejette les valeurs invalides', () => {
     expect(() => loadEnv({ PORT: 'abc' })).toThrow(ConfigError);
   });
+  it('refuse les images non licenciées en production', () => {
+    const prod = {
+      APP_ENV: 'production',
+      DATA_PROVIDER: 'api-football',
+      API_FOOTBALL_KEY: 'k',
+      DATABASE_URL: 'x',
+      REDIS_URL: 'y',
+      PUSH_TRANSPORT: 'expo',
+      CORS_ORIGINS: 'https://app.example',
+    };
+    expect(() => loadEnv({ ...prod, SHOW_PROVIDER_IMAGES: 'true' })).toThrow(
+      /IMAGE_RIGHTS_CONFIRMED/,
+    );
+    expect(
+      loadEnv({ ...prod, SHOW_PROVIDER_IMAGES: 'true', IMAGE_RIGHTS_CONFIRMED: 'true' })
+        .SHOW_PROVIDER_IMAGES,
+    ).toBe(true);
+    expect(loadEnv({ SHOW_PROVIDER_IMAGES: 'true' }).SHOW_PROVIDER_IMAGES).toBe(true); // dev privé
+  });
 });

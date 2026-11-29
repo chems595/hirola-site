@@ -6,7 +6,14 @@
  * ISO 3166 « XA–XZ » réservée aux usages privés. Toutes les réponses portent
  * `environment: "demo"` et la provenance `demo`.
  */
-import type { CompetitionType, Country, Gender } from '@pf/domain';
+import type {
+  CompetitionType,
+  Country,
+  Gender,
+  Kit,
+  KitPattern,
+  PlayerIllustration,
+} from '@pf/domain';
 import { Rng } from '../../lib/prng';
 
 export interface DemoCountry extends Country {
@@ -21,6 +28,7 @@ export interface DemoTeam {
   shortName: string;
   code: string;
   color: string;
+  kit: Kit;
   country: DemoCountry;
   gender: Gender;
   strength: number;
@@ -41,6 +49,8 @@ export interface DemoPlayer {
   heightCm: number;
   foot: 'left' | 'right' | 'both';
   nationality: Country;
+  /** Apparence illustrée (joueur fictif). */
+  illustration: PlayerIllustration;
   teamId: string;
   /** Club précédent (fictif) pour l'historique de carrière. */
   previousTeamId: string | null;
@@ -281,6 +291,25 @@ function hsl(h: number, s: number, l: number): string {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
+const SECONDARIES = ['#FFFFFF', '#111418', '#F2C230', '#1E3A8A', '#0B6B3A', '#C8102E'];
+const PATTERNS: KitPattern[] = ['plain', 'plain', 'plain', 'stripes', 'hoops', 'sash', 'halves'];
+const SKIN_TONES = ['#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#FFDBAC', '#A0522D', '#6B3E26'];
+const HAIR_COLORS = ['#1B1209', '#2A1B12', '#4A2C17', '#6B3E1F', '#A0703B', '#D2B48C', '#0E0E0E'];
+
+function makeKit(rng: Rng, primary: string): Kit {
+  const secondary = rng.pick(SECONDARIES.filter((c) => c.toLowerCase() !== primary.toLowerCase()));
+  const pattern = rng.pick(PATTERNS);
+  return { primary, secondary, number: pattern === 'plain' ? secondary : '#FFFFFF', pattern };
+}
+
+function makeIllustration(rng: Rng): PlayerIllustration {
+  return {
+    skinTone: rng.pick(SKIN_TONES),
+    hairColor: rng.pick(HAIR_COLORS),
+    hairStyle: rng.int(0, 5),
+  };
+}
+
 export interface DemoUniverse {
   countries: DemoCountry[];
   teams: Map<string, DemoTeam>;
@@ -325,12 +354,14 @@ export function buildUniverse(seed: string): DemoUniverse {
       `${letters[0]}${teamSeq + 1}`.slice(0, 3);
     if (usedCodes.has(code)) code = `${letters.slice(0, 2)}${String(teamSeq).slice(-1)}`;
     usedCodes.add(code);
+    const primaryColor = hsl(rng.int(0, 359), 0.62, 0.48);
     const team: DemoTeam = {
       id,
       name,
       shortName: city,
       code,
-      color: hsl(rng.int(0, 359), 0.62, 0.48),
+      color: primaryColor,
+      kit: makeKit(rng, primaryColor),
       country,
       gender,
       strength: 0.65 + rng.next() * 0.75,
@@ -361,6 +392,7 @@ export function buildUniverse(seed: string): DemoUniverse {
                 const c = rng.pick(COUNTRIES);
                 return { code: c.code, name: c.name };
               })(),
+          illustration: makeIllustration(rng),
           teamId: id,
           previousTeamId: null,
           joinedYear: rng.int(2019, 2026),

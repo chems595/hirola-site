@@ -9,6 +9,7 @@ import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
+import { kitFor, PlayerFigure } from '../ui/PlayerFigure';
 import { Press } from '../ui/Pressable';
 import { Text } from '../ui/Text';
 
@@ -32,7 +33,7 @@ function positions(
     const { row, col } = p.grid!;
     const count = perRow.get(row) ?? 1;
     const depth = rows <= 1 ? 0.5 : (row - 1) / (rows - 1); // 0 = gardien, 1 = attaque
-    const yHalf = 0.06 + depth * 0.38;
+    const yHalf = 0.085 + depth * 0.36;
     const y = half === 'bottom' ? 1 - yHalf : yHalf;
     let x = col / (count + 1);
     if (half === 'top') x = 1 - x; // vue miroir pour l'équipe du haut
@@ -135,8 +136,9 @@ export function Pitch({
             />
           </Svg>
           {items.map(({ p, x, y, side }) => {
-            const size = Math.max(26, Math.min(34, w / 11));
+            const size = Math.max(26, Math.min(36, w / 11));
             const hl = highlightIds.includes(p.player.id);
+            const isKeeper = p.position === 'G' || p.grid?.row === 1;
             return (
               <Press
                 key={`${side}${p.player.id}`}
@@ -148,26 +150,30 @@ export function Pitch({
                 style={{
                   position: 'absolute',
                   left: x * w - 40,
-                  top: y * h - size / 2,
+                  top: y * h - (size * 1.45) / 2,
                   width: 80,
                   alignItems: 'center',
                 }}
               >
                 <View
                   style={{
-                    width: size,
-                    height: size,
-                    borderRadius: size / 2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: side === 'home' ? c.accentFill : '#F2F4F8',
+                    borderRadius: 6,
                     borderWidth: hl ? 2 : 0,
                     borderColor: c.yellowCard,
                   }}
                 >
-                  <Text variant="minute" style={{ color: '#0A0D06', fontSize: 13 }}>
-                    {p.number ?? ''}
-                  </Text>
+                  <PlayerFigure
+                    kit={kitFor(
+                      lineups[side].team,
+                      isKeeper
+                        ? (lineups[side].goalkeeperKit ?? null)
+                        : (lineups[side].kit ?? null),
+                    )}
+                    number={p.number}
+                    size={size}
+                    illustration={p.player.illustration ?? null}
+                    photoUrl={p.player.photoUrl}
+                  />
                 </View>
                 <Text
                   variant="micro"

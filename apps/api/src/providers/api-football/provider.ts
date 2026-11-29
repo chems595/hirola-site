@@ -29,7 +29,14 @@ import type {
   MatchDetailPayload,
   ProviderHealth,
 } from '../types';
-import { ids, mapCompetition, mapEventsAndDetails, mapFixture, mapStandings } from './mapping';
+import {
+  ids,
+  mapCompetition,
+  mapEventsAndDetails,
+  mapFixture,
+  mapStandings,
+  media,
+} from './mapping';
 import type { AfEnvelope, AfFixture, AfLeague, AfStanding } from './types';
 
 export interface ApiFootballOptions {
@@ -43,6 +50,8 @@ export interface ApiFootballOptions {
   timeoutMs?: number;
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
+  /** Requêtes du jour réservées à la synchronisation (fiches à la demande refusées en dessous). */
+  coldReserve?: number;
 }
 
 const P = 'api-football' as const;
@@ -141,6 +150,19 @@ export class ApiFootballProvider implements FootballDataProvider {
     );
   }
 
+  /** Requête « froide » (fiche consultée) : ne doit pas consommer le quota réservé au direct. */
+  private coldRequest<T>(
+    path: string,
+    params: Record<string, string | number>,
+  ): Promise<AfEnvelope<T>> {
+    if (this.limiter.snapshot().remainingToday <= (this.opts.coldReserve ?? 0)) {
+      return Promise.reject(
+        new ProviderError('Quota du jour réservé au suivi des matchs', 'quota'),
+      );
+    }
+    return this.request<T>(path, params);
+  }
+
   private keep(f: AfFixture): boolean {
     return this.leagueFilter === null || this.leagueFilter.has(String(f.league.id));
   }
@@ -201,7 +223,7 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getStandings(competitionId: string): Promise<Standings | null> {
-    const res = await this.request<AfStanding>('/standings', {
+    const res = await this.coldRequest<AfStanding>('/standings', {
       league: this.ext(competitionId),
       season: this.season(competitionId),
     });
@@ -219,7 +241,7 @@ export class ApiFootballProvider implements FootballDataProvider {
         games: { appearences: number | null };
       }[];
     }
-    const res = await this.request<Row>('/players/topscorers', {
+    const res = await this.coldRequest<Row>('/players/topscorers', {
       league: this.ext(competitionId),
       season: this.season(competitionId),
     });
@@ -227,13 +249,17 @@ export class ApiFootballProvider implements FootballDataProvider {
       const s = r.statistics[0];
       return {
         rank: i + 1,
-        player: { id: ids.player(r.player.id), name: r.player.name, photoUrl: null },
+        player: {
+          id: ids.player(r.player.id),
+          name: r.player.name,
+          photoUrl: media.player(r.player.id),
+        },
         team: {
           id: ids.team(s?.team.id ?? 0),
           name: s?.team.name ?? '—',
           shortName: s?.team.name ?? '—',
           code: null,
-          logoUrl: null,
+          logoUrl: media.team(s?.team.id ?? 0),
           color: null,
         },
         goals: s?.goals.total ?? 0,
@@ -248,7 +274,7 @@ export class ApiFootballProvider implements FootballDataProvider {
     competitionId: string,
     range: { from: string; to: string },
   ): Promise<Match[]> {
-    const res = await this.request<AfFixture>('/fixtures', {
+    const res = await this.coldRequest<AfFixture>('/fixtures', {
       league: this.ext(competitionId),
       season: this.season(competitionId),
       from: range.from.slice(0, 10),
@@ -278,7 +304,7 @@ export class ApiFootballProvider implements FootballDataProvider {
         capacity: number | null;
       };
     }
-    const res = await this.request<Row>('/teams', { id: this.ext(teamId) });
+    const res = await this.coldRequest<Row>('/teams', { id: this.ext(teamId) });
     const r = res.response[0];
     if (!r) return null;
     return {
@@ -286,7 +312,7 @@ export class ApiFootballProvider implements FootballDataProvider {
       name: r.team.name,
       shortName: r.team.name,
       code: r.team.code,
-      logoUrl: null,
+      logoUrl: media.team(r.team.id),
       color: null,
       country: { code: r.team.country, name: r.team.country },
       founded: r.team.founded,
@@ -311,7 +337,7 @@ export class ApiFootballProvider implements FootballDataProvider {
       team: { id: number; name: string };
       players: { id: number; name: string; number: number | null; position: string | null }[];
     }
-    const res = await this.request<Row>('/players/squads', { team: this.ext(teamId) });
+    const res = await this.coldRequest<Row>('/players/squads', { team: this.ext(teamId) });
     const r = res.response[0];
     if (!r) return null;
     const pos = (p: string | null) =>
@@ -330,7 +356,7 @@ export class ApiFootballProvider implements FootballDataProvider {
       name: p.name,
       firstName: null,
       lastName: null,
-      photoUrl: null,
+      photoUrl: media.player(p.id),
       nationality: null,
       birthDate: null,
       heightCm: null,
@@ -341,7 +367,7 @@ export class ApiFootballProvider implements FootballDataProvider {
         name: r.team.name,
         shortName: r.team.name,
         code: null,
-        logoUrl: null,
+        logoUrl: media.team(r.team.id),
         color: null,
       },
       shirtNumber: p.number,
@@ -355,7 +381,7 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getTeamMatches(teamId: string, range: { from: string; to: string }): Promise<Match[]> {
-    const res = await this.request<AfFixture>('/fixtures', {
+    const res = await this.coldRequest<AfFixture>('/fixtures', {
       team: this.ext(teamId),
       season:
         this.now().getUTCMonth() >= 6
@@ -380,14 +406,14 @@ export class ApiFootballProvider implements FootballDataProvider {
         teams: { in: { id: number; name: string }; out: { id: number; name: string } };
       }[];
     }
-    const res = await this.request<Row>('/transfers', { team: this.ext(teamId) });
+    const res = await this.coldRequest<Row>('/transfers', { team: this.ext(teamId) });
     const at = this.now();
     const ref = (t: { id: number; name: string }) => ({
       id: ids.team(t.id),
       name: t.name,
       shortName: t.name,
       code: null,
-      logoUrl: null,
+      logoUrl: media.team(t.id),
       color: null,
     });
     return res.response.flatMap((r) =>
@@ -403,7 +429,11 @@ export class ApiFootballProvider implements FootballDataProvider {
                 : 'unknown';
         return {
           id: `tr_af_${r.player.id}_${t.date}_${i}`,
-          player: { id: ids.player(r.player.id), name: r.player.name, photoUrl: null },
+          player: {
+            id: ids.player(r.player.id),
+            name: r.player.name,
+            photoUrl: media.player(r.player.id),
+          },
           from: ref(t.teams.out),
           to: ref(t.teams.in),
           date: t.date,
@@ -445,7 +475,7 @@ export class ApiFootballProvider implements FootballDataProvider {
     }
     const season =
       this.now().getUTCMonth() >= 6 ? this.now().getUTCFullYear() : this.now().getUTCFullYear() - 1;
-    const res = await this.request<Row>('/players', { id: this.ext(playerId), season });
+    const res = await this.coldRequest<Row>('/players', { id: this.ext(playerId), season });
     const r = res.response[0];
     if (!r) return null;
     const at = this.now();
@@ -457,7 +487,7 @@ export class ApiFootballProvider implements FootballDataProvider {
       name: t.name,
       shortName: t.name,
       code: null,
-      logoUrl: null,
+      logoUrl: media.team(t.id),
       color: null,
     });
     return {
@@ -465,7 +495,7 @@ export class ApiFootballProvider implements FootballDataProvider {
       name: r.player.name,
       firstName: r.player.firstname,
       lastName: r.player.lastname,
-      photoUrl: null,
+      photoUrl: media.player(r.player.id),
       nationality: r.player.nationality
         ? { code: r.player.nationality, name: r.player.nationality }
         : null,
@@ -498,7 +528,7 @@ export class ApiFootballProvider implements FootballDataProvider {
           type: 'league',
           gender: 'men',
           country: { code: s.league.country, name: s.league.country },
-          logoUrl: null,
+          logoUrl: media.league(s.league.id),
           tier: 10,
         },
         team: teamRef(s.team),
@@ -519,7 +549,7 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getHeadToHead(teamA: string, teamB: string, limit: number): Promise<Match[]> {
-    const res = await this.request<AfFixture>('/fixtures/headtohead', {
+    const res = await this.coldRequest<AfFixture>('/fixtures/headtohead', {
       h2h: `${this.ext(teamA)}-${this.ext(teamB)}`,
       last: limit,
       timezone: 'UTC',
@@ -530,10 +560,10 @@ export class ApiFootballProvider implements FootballDataProvider {
 
   async search(query: string) {
     const [teams, leagues] = await Promise.all([
-      this.request<{ team: { id: number } }>('/teams', { search: query }).catch(() => ({
+      this.coldRequest<{ team: { id: number } }>('/teams', { search: query }).catch(() => ({
         response: [] as { team: { id: number } }[],
       })),
-      this.request<AfLeague>('/leagues', { search: query }).catch(() => ({
+      this.coldRequest<AfLeague>('/leagues', { search: query }).catch(() => ({
         response: [] as AfLeague[],
       })),
     ]);

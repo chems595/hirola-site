@@ -10,6 +10,7 @@ import { Card, SectionTitle } from '@/components/ui/Card';
 import { Crest } from '@/components/ui/Crest';
 import { DataBanner } from '@/components/ui/DataBanner';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
+import { kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { Press } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
@@ -70,6 +71,7 @@ export default function CompetitionScreen() {
           >
             <Crest
               name={d.competition.name}
+              logoUrl={d.competition.logoUrl}
               code={d.competition.shortName?.slice(0, 3)}
               size={56}
               shape="round"
@@ -174,7 +176,13 @@ export default function CompetitionScreen() {
                       <Text variant="label" tone="tertiary" tabular style={{ width: 20 }}>
                         {r.rank}
                       </Text>
-                      <Crest name={r.team.name} code={r.team.code} color={r.team.color} size={22} />
+                      <PlayerFigure
+                        kit={kitFor(r.team)}
+                        size={30}
+                        hideNumber
+                        illustration={r.player.illustration ?? null}
+                        photoUrl={r.player.photoUrl}
+                      />
                       <View style={{ flex: 1 }}>
                         <Text variant="bodyStrong" numberOfLines={1}>
                           {r.player.name}
