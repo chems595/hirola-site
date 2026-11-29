@@ -1,0 +1,71 @@
+import type { Messages } from './fr';
+
+const it: Messages = {
+  app: { name: 'Projet Football' },
+  tabs: { matches: 'Partite', competitions: 'Competizioni', favorites: 'Preferiti', search: 'Cerca', settings: 'Impostazioni' },
+  common: { retry: 'Riprova', notAvailable: 'Non disponibile', seeAll: 'Vedi tutto', source: 'Fonte: {{source}}', updatedAgo: 'Aggiornato {{time}}', close: 'Chiudi', share: 'Condividi', follow: 'Segui', following: 'Seguito', back: 'Indietro', vs: 'vs', today: 'Oggi', tomorrow: 'Domani', yesterday: 'Ieri' },
+  home: {
+    filterAll: 'Tutte', filterLive: 'In diretta', filterUpcoming: 'In arrivo', filterFinished: 'Terminate', favoritesOnly: 'I miei preferiti',
+    noMatchesTitle: 'Nessuna partita in questo giorno', noMatchesBody: 'Prova un’altra data o rimuovi i filtri.',
+    noFilterResultTitle: 'Nessuna partita corrispondente', noFilterResultBody: 'Modifica i filtri per vedere più partite.',
+    liveCount_one: '{{count}} in diretta', liveCount_other: '{{count}} in diretta', matchCount_one: '{{count}} partita', matchCount_other: '{{count}} partite',
+    pickDate: 'Scegli una data', filterPlaceholder: 'Filtra squadra o competizione', collapse: 'Comprimi', expand: 'Espandi',
+  },
+  status: { tbd: 'Orario da definire', halftime: 'Int.', etBreak: 'Pausa', penalties: 'Rigori', suspended: 'Sospesa', ft: 'Finale', aet: 'D.t.s.', pen: 'D.c.r.', postponed: 'Rinviata', cancelled: 'Annullata', abandoned: 'Sospesa def.', awarded: 'A tavolino', walkover: 'Forfait', unknown: 'Stato sconosciuto', live: 'In corso' },
+  banner: { demo: 'Dati dimostrativi — risultati fittizi', offline: 'Offline — dati salvati', delayed: 'Aggiornamenti in ritardo', stale: 'Dati forse non aggiornati', providerDown: 'Fonte dati non disponibile — punteggi forse in ritardo', reconnecting: 'Riconnessione alla diretta…' },
+  errors: {
+    offlineTitle: 'Nessuna connessione', offlineBody: 'Controlla la connessione. I dati già consultati restano disponibili.',
+    backendTitle: 'Server irraggiungibile', backendBody: 'I nostri server non rispondono. Riprova tra poco.',
+    providerTitle: 'Fonte dati non disponibile', providerBody: 'Il nostro fornitore di dati non risponde. Le informazioni potrebbero essere in ritardo.',
+    notFoundTitle: 'Non trovato', notFoundBody: 'Questo contenuto non esiste o non è più disponibile.',
+    serverTitle: 'Errore imprevisto', serverBody: 'Qualcosa è andato storto da parte nostra. È stato registrato.',
+    rateLimitedTitle: 'Troppe richieste', rateLimitedBody: 'Attendi qualche secondo prima di riprovare.',
+  },
+  match: {
+    tabSummary: 'Riepilogo', tabStats: 'Statistiche', tabLineups: 'Formazioni', tabStandings: 'Classifica', tabH2H: 'Precedenti',
+    kickoff: 'Calcio d’inizio', venue: 'Stadio', referee: 'Arbitro', round: 'Giornata', halftimeScore: 'Int. {{home}}–{{away}}', penaltiesScore: 'Rig. {{home}}–{{away}}',
+    noEventsYet: 'Ancora nessun evento.', noEventsCoverage: 'Gli eventi non sono forniti per questa competizione.',
+    ownGoal: 'aut.', penaltyGoal: 'rig.', missedPenalty: 'Rigore sbagliato', yellowCard: 'Cartellino giallo', redCard: 'Cartellino rosso', secondYellow: 'Doppio giallo',
+    substitution: 'Sostituzione', var: 'VAR', varGoalCancelled: 'Gol annullato dopo VAR', varPenaltyAwarded: 'Rigore assegnato dopo VAR', varPenaltyCancelled: 'Rigore revocato dopo VAR', varOther: 'Decisione VAR',
+    assist: 'Assist: {{name}}', goalCancelled: 'Annullato', shootout: 'Calci di rigore', kickScored: 'Segnato', kickMissed: 'Sbagliato', halfTime: 'Intervallo', fullTime: 'Fine partita',
+    noStats: 'Statistiche non fornite per questa partita.', noStatsYet: 'Le statistiche appariranno dopo il calcio d’inizio.',
+    lineupsNotYet: 'Formazioni ufficiali non ancora pubblicate.', lineupsNotCovered: 'Le formazioni non sono fornite per questa competizione.',
+    formation: 'Modulo', coach: 'Allenatore', starters: 'Titolari', substitutes: 'Panchina', noGrid: 'Posizioni in campo non fornite dalla fonte.', captain: 'Capitano',
+    noStandings: 'Nessuna classifica per questa competizione.', h2hEmpty: 'Nessun precedente noto.', h2hSummary: '{{home}} vittorie · {{draws}} pareggi · {{away}} vittorie',
+    shareText: '{{home}} {{score}} {{away}} — {{competition}}', events: 'Eventi', information: 'Informazioni', in: 'Entra', out: 'Esce',
+  },
+  stats: {
+    possession: 'Possesso palla', expected_goals: 'Gol attesi (xG)', total_shots: 'Tiri', shots_on_target: 'Tiri in porta', shots_off_target: 'Tiri fuori', blocked_shots: 'Tiri respinti',
+    shots_inside_box: 'Tiri in area', shots_outside_box: 'Tiri da fuori', big_chances: 'Grandi occasioni', corners: 'Calci d’angolo', fouls: 'Falli', offsides: 'Fuorigioco', yellow_cards: 'Cartellini gialli',
+    red_cards: 'Cartellini rossi', goalkeeper_saves: 'Parate', total_passes: 'Passaggi', accurate_passes: 'Passaggi riusciti', pass_accuracy: 'Precisione passaggi', duels_won: 'Duelli vinti', tackles: 'Contrasti', interceptions: 'Intercetti', goals_prevented: 'Gol evitati',
+  },
+  competition: {
+    tabStandings: 'Classifica', tabMatches: 'Partite', tabScorers: 'Marcatori', colTeam: 'Squadra', colPlayed: 'G', colWon: 'V', colDrawn: 'N', colLost: 'P', colDiff: 'DR', colPoints: 'Pt', colForm: 'Forma',
+    goals: 'Gol', assists: 'Assist', recent: 'Risultati recenti', upcoming: 'Prossime', noScorers: 'Classifica marcatori non disponibile.', season: 'Stagione {{season}}', group: 'Girone {{name}}', allCompetitions: 'Tutte le competizioni', women: 'Femminile',
+  },
+  team: {
+    tabMatches: 'Partite', tabSquad: 'Rosa', tabTransfers: 'Trasferimenti', tabInfo: 'Info', founded: 'Fondazione', stadium: 'Stadio', capacity: 'Capienza', coach: 'Allenatore', country: 'Paese', competitions: 'Competizioni',
+    noTransfers: 'Nessun trasferimento confermato.', feeUndisclosed: 'Cifra non comunicata', transferIn: 'Arrivo', transferOut: 'Partenza', transferConfirmedOnly: 'Solo trasferimenti ufficiali. Le voci di mercato non sono mai mostrate qui.',
+    transferKind: { permanent: 'Trasferimento', loan: 'Prestito', loan_return: 'Rientro dal prestito', free: 'Svincolato', end_of_contract: 'Fine contratto', unknown: 'Tipo non specificato' },
+  },
+  positions: { G: 'Portiere', D: 'Difensore', M: 'Centrocampista', F: 'Attaccante', groupG: 'Portieri', groupD: 'Difensori', groupM: 'Centrocampisti', groupF: 'Attaccanti' },
+  player: {
+    age: '{{age}} anni', birthDate: 'Nascita', height: 'Altezza', heightValue: '{{cm}} cm', foot: 'Piede preferito', footLeft: 'Sinistro', footRight: 'Destro', footBoth: 'Entrambi', nationality: 'Nazionalità', position: 'Ruolo', number: 'Numero', club: 'Club',
+    seasonStats: 'Statistiche stagionali', apps: 'Presenze', starts: 'Tit.', minutes: 'Minuti', goals: 'Gol', assists: 'Assist', cards: 'Cartellini', career: 'Carriera', present: 'oggi', loan: 'Prestito',
+    marketValue: 'Valore di mercato', marketValueUnavailable: 'Non disponibile: nessuna fonte con licenza è ancora integrata.', marketValueEstimate: 'Stima al {{date}} · {{source}} — non è un costo di trasferimento né uno stipendio.',
+  },
+  favorites: { emptyTitle: 'Segui ciò che conta per te', emptyBody: 'Tocca la stella su una squadra, competizione o partita per ritrovarla qui.', teams: 'Squadre', competitions: 'Competizioni', matches: 'Partite seguite', players: 'Giocatori', todayForYou: 'Oggi per te', nothingToday: 'Nessuno dei tuoi preferiti gioca oggi.', added: 'Aggiunto ai preferiti', removed: 'Rimosso dai preferiti' },
+  search: { placeholder: 'Squadre, competizioni, giocatori', hint: 'Digita almeno 2 caratteri.', noResults: 'Nessun risultato per «{{q}}»', teams: 'Squadre', competitions: 'Competizioni', players: 'Giocatori' },
+  settings: {
+    appearance: 'Aspetto', theme: 'Tema', themeSystem: 'Sistema', themeDark: 'Scuro', themeLight: 'Chiaro', language: 'Lingua', languageSystem: 'Lingua del dispositivo', timezone: 'Fuso orario', timezoneDevice: 'Fuso del dispositivo ({{tz}})',
+    compact: 'Vista compatta', dataSaver: 'Risparmio dati', dataSaverHint: 'Disattiva la diretta permanente e aggiorna meno spesso.',
+    notifications: 'Notifiche', notificationsEnable: 'Attiva le notifiche', notificationsHint: 'Solo per squadre, competizioni e partite che segui.', notificationsDenied: 'Le notifiche sono bloccate nelle impostazioni di sistema.', notificationsUnsupported: 'Notifiche non disponibili su questa piattaforma.',
+    quietHours: 'Ore silenziose (23:00–07:00)', privacy: 'Privacy', privacyHint: 'Preferiti e impostazioni restano sul tuo dispositivo. Nessun account, nessuna pubblicità, nessun tracker.',
+    deleteServerData: 'Elimina i miei dati dal server', deleteServerDataHint: 'Cancella l’ID notifiche e le iscrizioni dai nostri server.', deleteDone: 'Dati del server eliminati.', deleteNothing: 'Nessun dato sul server.', clearLocal: 'Cancella dati locali',
+    about: 'Informazioni', version: 'Versione', environment: 'Ambiente dati', envDemo: 'Demo (fittizio)', envLive: 'Reale', dataSources: 'Fonti dei dati', dataSourcesBody: 'I dati sportivi provengono da fornitori identificati; ogni informazione conserva fonte e orario.', legal: 'Note legali',
+  },
+  notifCategories: { kickoff: 'Calcio d’inizio', goal: 'Gol', goal_cancelled: 'Gol annullati', penalty: 'Rigori', red_card: 'Cartellini rossi', halftime: 'Intervallo', full_time: 'Fine partita', lineups: 'Formazioni', transfer: 'Trasferimenti confermati' },
+  form: { W: 'V', D: 'N', L: 'P' },
+  a11y: { favoriteAdd: 'Aggiungi ai preferiti', favoriteRemove: 'Rimuovi dai preferiti', previousDay: 'Giorno precedente', nextDay: 'Giorno successivo', matchRow: '{{home}} contro {{away}}, {{status}}', score: '{{home}} a {{away}}' },
+};
+export default it;

@@ -216,6 +216,7 @@ export function buildUniverse(seed: string): DemoUniverse {
   const teams = new Map<string, DemoTeam>();
   const players = new Map<string, DemoPlayer>();
   const usedNames = new Set<string>();
+  const usedCodes = new Set<string>();
   const competitions: DemoCompetitionDef[] = [];
   let teamSeq = 0;
 
@@ -230,11 +231,12 @@ export function buildUniverse(seed: string): DemoUniverse {
     }
     usedNames.add(name);
     const id = `t_demo_${++teamSeq}`;
-    const code = city
-      .normalize('NFD')
-      .replace(/[^A-Za-z]/g, '')
-      .slice(0, 3)
-      .toUpperCase();
+    // Code à 3 lettres unique dans l'univers (évite deux « POR » dans le même championnat).
+    const letters = city.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
+    const candidates = [letters.slice(0, 3), letters[0]! + letters.slice(-2), letters[0]! + letters[2]! + letters[4]!, letters[0]! + letters[1]! + letters.at(-1)!, letters[0]! + letters[3]! + letters.at(-1)!];
+    let code = candidates.find((x) => x.length === 3 && !usedCodes.has(x)) ?? `${letters[0]}${teamSeq + 1}`.slice(0, 3);
+    if (usedCodes.has(code)) code = `${letters.slice(0, 2)}${String(teamSeq).slice(-1)}`;
+    usedCodes.add(code);
     const team: DemoTeam = {
       id,
       name,
