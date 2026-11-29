@@ -24,24 +24,29 @@ const HYP = {
     /** Taux de remplissage moyen. */
     fill: 0.8,
     /** Impressions par session et par format (placements limités volontairement). */
-    perSession: { banner: 1.2, native: 0.8, interstitial: 0.06 },
+    perSession: { banner: 1.2, native: 0.8, interstitial: 0.03 }, // interstitiel : seulement en sortie d'un match terminé, plafonné
     /** Rewarded : vues par utilisateur gratuit et par mois (opt-in : ex. débloquer 24 h de stats avancées). */
     rewardedPerUserMonth: 0.3,
-    /** eCPM centraux (€) France/UE, mix iOS/Android, annonces en partie non personnalisées. */
-    ecpm: { banner: 0.35, native: 1.2, interstitial: 4.5, rewarded: 8.0 },
+    /**
+     * eCPM centraux (€) France, mix 40 % iOS / 60 % Android, puis ×0,6 car nous servons des
+     * annonces NON personnalisées (hypothèse, non sourcée). Base sourcée : Appodeal juin 2023 via
+     * Statista — interstitiel iOS 5,55 $ / Android 3,14 $ ; rewarded 9,82 $ / 4,69 $ ; bannières
+     * « tier 2 » 0,80–2,00 $ (Playwire). Natif : hypothèse entre bannière et interstitiel.
+     */
+    ecpm: { banner: 0.3, native: 0.7, interstitial: 2.3, rewarded: 3.7 },
   },
   premium: {
-    priceMonthlyTTC: 2.99,
-    priceYearlyTTC: 19.99,
-    yearlyMix: 0.6,
+    priceMonthlyTTC: 2.49, // repères : FotMob 1,99 €/mois · Flashscore+ 3,99 €/mois
+    priceYearlyTTC: 19.99, // repères : FotMob 17,99 €/an · Flashscore+ 33,99 €/an
+    yearlyMix: 0.65,
     vat: 0.2, // TVA FR incluse dans le prix TTC, reversée par les stores
-    storeCommission: 0.15, // programmes Small Business (< 1 M$/an)
+    storeCommission: 0.15, // Apple Small Business Program (15 %) ; Google ≈ 15 % (10 % + 5 % Play Billing, EEE depuis 30/06/2026)
     monthlyChurnOfMonthly: 0.12,
   },
   oneTime: {
     /** Achats ponctuels (packs de thèmes, pack « saison archivée ») : part des MAU acheteurs / mois. */
     buyersShare: 0.002,
-    avgPriceTTC: 2.49,
+    avgPriceTTC: 4.0, // mix : retrait de pub à vie 9,99 €, packs de thèmes 1,99 €, pourboires
   },
   affiliate: {
     /** Clics sortants vers boutiques officielles / billetteries officielles par MAU et par mois. */
@@ -53,7 +58,7 @@ const HYP = {
   sponsoring: {
     /** Sponsoring direct réaliste seulement à partir d'une audience suffisante. */
     minMAU: 50_000,
-    perMonthAt100k: 1_500,
+    perMonthAt100k: 1_500, // HYPOTHÈSE non sourcée (aucun CPM de sponsoring public trouvé pour la France)
   },
   costs: {
     /** Coûts fixes mensuels (€) par palier de MAU : hébergement UE, BDD, Redis, CDN, monitoring. */
@@ -135,6 +140,18 @@ for (const [name, c] of Object.entries(HYP.cases)) {
     out.push(`| ${mau.toLocaleString('fr-FR')} | ${eur(r.ads)} | ${eur(r.premiumNet)} | ${eur(r.oneTimeNet)} | ${eur(r.affiliate)} | ${eur(r.sponsoring)} | **${eur(r.revenue)}** | ${eur(r.totalCosts)} | ${eur(r.costs.data)} | **${eur(r.result)}** | ${Math.round(r.premiumUsers)} |`);
   }
 }
+// Sensibilité : licence de données « entreprise » à 1 000 €/mois (devis inconnu)
+out.push('\n## Sensibilité — licence de données à 1 000 €/mois (cas central)\n');
+out.push('| MAU | CA net | Coûts | Résultat |');
+out.push('|---:|---:|---:|---:|');
+const saved = HYP.costs.data;
+HYP.costs.data = [[1e9, 1000]];
+for (const mau of HYP.scenarios) {
+  const r = simulate(mau, HYP.cases.central);
+  out.push(`| ${mau.toLocaleString('fr-FR')} | ${eur(r.revenue)} | ${eur(r.totalCosts)} | **${eur(r.result)}** |`);
+}
+HYP.costs.data = saved;
+
 // Seuil de rentabilité (cas central)
 let be = null;
 for (let mau = 100; mau <= 500_000; mau += 100) if (simulate(mau, HYP.cases.central).result >= 0) { be = mau; break; }
