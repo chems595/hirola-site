@@ -7,10 +7,13 @@ import { fonts } from '@/theme/tokens';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+function TabIcon({ on, off, color, focused, fallback }: { on: IconName; off: IconName; color: ColorValue; focused: boolean; fallback: string }) {
+  return <Ionicons name={focused ? on : off} size={22} color={typeof color === 'string' ? color : fallback} />;
+}
+
 export default function TabsLayout() {
   const c = useTheme();
   const { t } = useTranslation();
-  const icon = (on: IconName, off: IconName) => ({ color, focused }: { color: ColorValue; focused: boolean }) => <Ionicons name={focused ? on : off} size={22} color={typeof color === "string" ? color : c.textTertiary} />;
   return (
     <Tabs
       screenOptions={{
@@ -28,11 +31,11 @@ export default function TabsLayout() {
         animation: 'shift',
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tabs.matches'), tabBarIcon: icon('football', 'football-outline') }} />
-      <Tabs.Screen name="competitions" options={{ title: t('tabs.competitions'), tabBarIcon: icon('trophy', 'trophy-outline') }} />
-      <Tabs.Screen name="favorites" options={{ title: t('tabs.favorites'), tabBarIcon: icon('star', 'star-outline') }} />
-      <Tabs.Screen name="search" options={{ title: t('tabs.search'), tabBarIcon: icon('search', 'search-outline') }} />
-      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('settings', 'settings-outline') }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.matches'), tabBarIcon: ({ color, focused }) => <TabIcon on="football" off="football-outline" color={color} focused={focused} fallback={c.textTertiary} /> }} />
+      <Tabs.Screen name="competitions" options={{ title: t('tabs.competitions'), tabBarIcon: ({ color, focused }) => <TabIcon on="trophy" off="trophy-outline" color={color} focused={focused} fallback={c.textTertiary} /> }} />
+      <Tabs.Screen name="favorites" options={{ title: t('tabs.favorites'), tabBarIcon: ({ color, focused }) => <TabIcon on="star" off="star-outline" color={color} focused={focused} fallback={c.textTertiary} /> }} />
+      <Tabs.Screen name="search" options={{ title: t('tabs.search'), tabBarIcon: ({ color, focused }) => <TabIcon on="search" off="search-outline" color={color} focused={focused} fallback={c.textTertiary} /> }} />
+      <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: ({ color, focused }) => <TabIcon on="settings" off="settings-outline" color={color} focused={focused} fallback={c.textTertiary} /> }} />
     </Tabs>
   );
 }

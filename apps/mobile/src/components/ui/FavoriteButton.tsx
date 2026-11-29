@@ -23,7 +23,7 @@ export function FavoriteButton({ item, size = 22 }: { item: Omit<FavoriteItem, '
       accessibilityState={{ selected: active }}
       onPress={() => {
         const on = toggle(item);
-        if (on && !reduced) scale.value = withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1));
+        if (on && !reduced) scale.set(withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1)));
       }}
       style={{ padding: 4 }}
     >

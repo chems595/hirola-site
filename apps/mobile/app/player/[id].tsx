@@ -17,6 +17,15 @@ import { useLocale } from '@/lib/useLocale';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
+function Stat({ v, l }: { v: number | string; l: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+      <Text variant="display" tabular style={{ fontSize: 28, lineHeight: 32 }}>{v}</Text>
+      <Text variant="caption" tone="tertiary">{l}</Text>
+    </View>
+  );
+}
+
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useTheme();
@@ -26,12 +35,6 @@ export default function PlayerScreen() {
   const p = q.data?.data;
   const na = t('common.notAvailable');
   const totals = p?.seasonStats.reduce((a, s) => ({ apps: a.apps + (s.appearances ?? 0), goals: a.goals + (s.goals ?? 0), assists: a.assists + (s.assists ?? 0), minutes: a.minutes + (s.minutes ?? 0) }), { apps: 0, goals: 0, assists: 0, minutes: 0 });
-  const Stat = ({ v, l }: { v: number | string; l: string }) => (
-    <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
-      <Text variant="display" tabular style={{ fontSize: 28, lineHeight: 32 }}>{v}</Text>
-      <Text variant="caption" tone="tertiary">{l}</Text>
-    </View>
-  );
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScreenHeader right={p ? <FavoriteButton item={{ kind: 'player', id: p.id, label: p.name, subtitle: p.currentTeam?.name }} /> : null} />

@@ -3,7 +3,7 @@
  * `locales/` typé `Messages` (le compilateur refuse toute clé manquante) et l'enregistrer ici.
  */
 import * as Localization from 'expo-localization';
-import i18n from 'i18next';
+import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18nManager, Platform } from 'react-native';
 import ar from './locales/ar';
@@ -39,6 +39,7 @@ export function intlLocale(lang: Language): string {
   return device?.languageCode === lang && device.languageTag ? device.languageTag : lang;
 }
 
+const i18n = createInstance();
 void i18n.use(initReactI18next).init({
   resources: { fr: { translation: fr }, en: { translation: en }, es: { translation: es }, de: { translation: de }, it: { translation: it }, pt: { translation: pt }, ar: { translation: ar } },
   lng: deviceLanguage(),

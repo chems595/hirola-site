@@ -1,0 +1,13 @@
+{
+  "name": "@pf/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tests de bout en bout (Playwright) sur la version Web, contre l'API réelle en mode démonstration.",
+  "scripts": {
+    "test": "playwright test --trace off",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

@@ -63,7 +63,7 @@ export function DateStrip({ value, today, tz, locale, onChange }: { value: strin
       <Press onPress={() => setCalendar(true)} haptic accessibilityLabel={t('home.pickDate')} style={{ padding: space.sm, marginRight: space.sm, borderRadius: radius.md, backgroundColor: c.surface }}>
         <Ionicons name="calendar-outline" size={20} color={c.text} />
       </Press>
-      <CalendarSheet visible={calendar} value={value} today={today} locale={locale} onClose={() => setCalendar(false)} onPick={(d) => { setCalendar(false); onChange(d); }} />
+      <CalendarSheet key={calendar ? `open-${value}` : 'closed'} visible={calendar} value={value} today={today} locale={locale} onClose={() => setCalendar(false)} onPick={(d) => { setCalendar(false); onChange(d); }} />
     </View>
   );
 }
@@ -72,7 +72,6 @@ function CalendarSheet({ visible, value, today, locale, onClose, onPick }: { vis
   const c = useTheme();
   const { t } = useTranslation();
   const [month, setMonth] = useState(value.slice(0, 7));
-  useEffect(() => setMonth(value.slice(0, 7)), [value, visible]);
   const [y, m] = month.split('-').map(Number) as [number, number];
   const first = new Date(Date.UTC(y, m - 1, 1));
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();

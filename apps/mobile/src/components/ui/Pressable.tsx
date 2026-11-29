@@ -29,13 +29,13 @@ export function Press({ children, style, haptic = false, scale = 0.98, highlight
       {...rest}
       accessibilityRole={rest.accessibilityRole ?? 'button'}
       onPressIn={(e) => {
-        s.value = withSpring(scale, { damping: 20, stiffness: 400 });
-        bg.value = withTiming(1, { duration: 60 });
+        s.set(withSpring(scale, { damping: 20, stiffness: 400 }));
+        bg.set(withTiming(1, { duration: 60 }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.value = withSpring(1, { damping: 16, stiffness: 300 });
-        bg.value = withTiming(0, { duration: 160 });
+        s.set(withSpring(1, { damping: 16, stiffness: 300 }));
+        bg.set(withTiming(0, { duration: 160 }));
         onPressOut?.(e);
       }}
       onPress={(e) => {

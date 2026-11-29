@@ -28,7 +28,13 @@ export default function CompetitionsScreen() {
   const favs = useFavorites((s) => s.items);
 
   const sections = useMemo(() => {
-    const list = (q.data?.data ?? []).filter((x) => !filter || normalizeText(`${x.competition.name} ${x.competition.country.name}`).includes(normalizeText(filter)));
+    const list = (q.data?.data ?? []).filter(
+      (x) =>
+        !filter ||
+        normalizeText(`${x.competition.name} ${x.competition.country.name}`).includes(
+          normalizeText(filter),
+        ),
+    );
     const favIds = new Set(favs.filter((f) => f.kind === 'competition').map((f) => f.id));
     const byCountry = new Map<string, CompetitionSummary[]>();
     const pinned = list.filter((x) => favIds.has(x.competition.id));
@@ -36,39 +42,125 @@ export default function CompetitionsScreen() {
       const k = x.competition.country.name;
       byCountry.set(k, [...(byCountry.get(k) ?? []), x]);
     }
-    const countries = [...byCountry.entries()].sort((a, b) => Math.min(...a[1].map((x) => x.competition.tier)) - Math.min(...b[1].map((x) => x.competition.tier)) || a[0].localeCompare(b[0]));
-    return [...(pinned.length ? [{ title: t('tabs.favorites'), data: pinned }] : []), ...countries.map(([title, data]) => ({ title, data }))];
+    const countries = [...byCountry.entries()].sort(
+      (a, b) =>
+        Math.min(...a[1].map((x) => x.competition.tier)) -
+          Math.min(...b[1].map((x) => x.competition.tier)) || a[0].localeCompare(b[0]),
+    );
+    return [
+      ...(pinned.length ? [{ title: t('tabs.favorites'), data: pinned }] : []),
+      ...countries.map(([title, data]) => ({ title, data })),
+    ];
   }, [q.data, filter, favs, t]);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, gap: space.md }}>
         <Text variant="title">{t('tabs.competitions')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: c.surface, borderRadius: radius.md, paddingHorizontal: space.md, borderWidth: 1, borderColor: c.border }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            backgroundColor: c.surface,
+            borderRadius: radius.md,
+            paddingHorizontal: space.md,
+            borderWidth: 1,
+            borderColor: c.border,
+          }}
+        >
           <Ionicons name="search" size={16} color={c.textTertiary} />
-          <TextInput value={filter} onChangeText={setFilter} placeholder={t('home.filterPlaceholder')} placeholderTextColor={c.textTertiary} style={{ flex: 1, color: c.text, paddingVertical: 10, fontSize: 15 }} accessibilityLabel={t('home.filterPlaceholder')} />
+          <TextInput
+            value={filter}
+            onChangeText={setFilter}
+            placeholder={t('home.filterPlaceholder')}
+            placeholderTextColor={c.textTertiary}
+            style={{ flex: 1, color: c.text, paddingVertical: 10, fontSize: 15 }}
+            accessibilityLabel={t('home.filterPlaceholder')}
+          />
         </View>
       </View>
       <DataBanner meta={q.data?.meta} showDemo={false} />
-      {q.isPending ? <MatchListSkeleton groups={3} /> : q.isError && !q.data ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : (
+      {q.isPending ? (
+        <MatchListSkeleton groups={3} />
+      ) : q.isError && !q.data ? (
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      ) : (
         <SectionList
           sections={sections}
           keyExtractor={(x, i) => `${x.competition.id}${i}`}
           contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxxl }}
           stickySectionHeadersEnabled={false}
-          renderSectionHeader={({ section }) => <Text variant="micro" tone="tertiary" style={{ textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.sm }}>{section.title}</Text>}
-          renderItem={({ item, index, section }) => (
-            <Press
-              onPress={() => router.push({ pathname: '/competition/[id]', params: { id: item.competition.id } })}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, paddingHorizontal: space.md, paddingVertical: space.md, borderTopLeftRadius: index === 0 ? radius.lg : 0, borderTopRightRadius: index === 0 ? radius.lg : 0, borderBottomLeftRadius: index === section.data.length - 1 ? radius.lg : 0, borderBottomRightRadius: index === section.data.length - 1 ? radius.lg : 0, borderBottomWidth: index === section.data.length - 1 ? 0 : 1, borderBottomColor: c.border }}
+          renderSectionHeader={({ section }) => (
+            <Text
+              variant="micro"
+              tone="tertiary"
+              style={{ textTransform: 'uppercase', marginTop: space.lg, marginBottom: space.sm }}
             >
-              <Crest name={item.competition.name} code={item.competition.shortName?.slice(0, 3)} size={30} shape="round" />
-              <View style={{ flex: 1 }}>
-                <Text variant="bodyStrong" numberOfLines={1}>{item.competition.name}</Text>
-                <Text variant="caption" tone="tertiary">{item.competition.currentSeason ? t('competition.season', { season: item.competition.currentSeason.label }) : item.competition.country.name}{item.competition.gender === 'women' ? ` · ${t('competition.women')}` : ''}</Text>
-              </View>
-              <FavoriteButton item={{ kind: 'competition', id: item.competition.id, label: item.competition.name, subtitle: item.competition.country.name }} size={20} />
-            </Press>
+              {section.title}
+            </Text>
+          )}
+          renderItem={({ item, index, section }) => (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: c.surface,
+                paddingRight: space.md,
+                borderTopLeftRadius: index === 0 ? radius.lg : 0,
+                borderTopRightRadius: index === 0 ? radius.lg : 0,
+                borderBottomLeftRadius: index === section.data.length - 1 ? radius.lg : 0,
+                borderBottomRightRadius: index === section.data.length - 1 ? radius.lg : 0,
+                borderBottomWidth: index === section.data.length - 1 ? 0 : 1,
+                borderBottomColor: c.border,
+                overflow: 'hidden',
+              }}
+            >
+              <Press
+                onPress={() =>
+                  router.push({
+                    pathname: '/competition/[id]',
+                    params: { id: item.competition.id },
+                  })
+                }
+                accessibilityLabel={item.competition.name}
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space.md,
+                  paddingHorizontal: space.md,
+                  paddingVertical: space.md,
+                }}
+              >
+                <Crest
+                  name={item.competition.name}
+                  code={item.competition.shortName?.slice(0, 3)}
+                  size={30}
+                  shape="round"
+                />
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {item.competition.name}
+                  </Text>
+                  <Text variant="caption" tone="tertiary">
+                    {item.competition.currentSeason
+                      ? t('competition.season', { season: item.competition.currentSeason.label })
+                      : item.competition.country.name}
+                    {item.competition.gender === 'women' ? ` · ${t('competition.women')}` : ''}
+                  </Text>
+                </View>
+              </Press>
+              <FavoriteButton
+                item={{
+                  kind: 'competition',
+                  id: item.competition.id,
+                  label: item.competition.name,
+                  subtitle: item.competition.country.name,
+                }}
+                size={20}
+              />
+            </View>
           )}
         />
       )}

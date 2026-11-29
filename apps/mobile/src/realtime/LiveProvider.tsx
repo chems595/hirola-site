@@ -1,6 +1,6 @@
 import type { ApiEnvelope, DayMatches, LiveTopic, Match, MatchChange, MatchDetail, ServerMessage } from '@pf/domain';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { WS_URL } from '@/lib/config';
@@ -46,23 +46,22 @@ const LiveContext = createContext<LiveClient | null>(null);
 export function LiveProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const dataSaver = useSettings((s) => s.dataSaver);
-  const clientRef = useRef<LiveClient | null>(null);
-  if (!clientRef.current) {
-    clientRef.current = new LiveClient({
-      url: WS_URL,
-      onState: (s) => useLiveStatus.getState().setConnection(s),
-      onMessage: (m: ServerMessage) => {
-        const st = useLiveStatus.getState();
-        if (m.type === 'match') applyMatchUpdate(qc, m.match, m.lastSyncedAt);
-        else if (m.type === 'change') {
-          st.pushChange(m.change);
-          // Nouveaux événements : rafraîchit le centre de match s'il est en cache.
-          void qc.invalidateQueries({ queryKey: ['match', m.change.matchId] });
-        } else if (m.type === 'provider_status') st.setProvider(m.healthy);
-      },
-    });
-  }
-  const client = clientRef.current;
+  const [client] = useState(
+    () =>
+      new LiveClient({
+        url: WS_URL,
+        onState: (s) => useLiveStatus.getState().setConnection(s),
+        onMessage: (m: ServerMessage) => {
+          const st = useLiveStatus.getState();
+          if (m.type === 'match') applyMatchUpdate(qc, m.match, m.lastSyncedAt);
+          else if (m.type === 'change') {
+            st.pushChange(m.change);
+            // Nouveaux événements : rafraîchit le centre de match s'il est en cache.
+            void qc.invalidateQueries({ queryKey: ['match', m.change.matchId] });
+          } else if (m.type === 'provider_status') st.setProvider(m.healthy);
+        },
+      }),
+  );
 
   useEffect(() => {
     if (dataSaver) {

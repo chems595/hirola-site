@@ -5,6 +5,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
@@ -26,7 +27,7 @@ export async function requestPushPermission(): Promise<PermissionResult> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('match-events', {
       name: 'Événements de match',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 120, 80, 120],
     });
   }

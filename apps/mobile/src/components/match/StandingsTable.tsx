@@ -19,13 +19,15 @@ export function FormBadge({ r }: { r: 'W' | 'D' | 'L' }) {
   );
 }
 
+function Num({ v, w = 28, strong }: { v: string | number; w?: number; strong?: boolean }) {
+  const c = useTheme();
+  return <Text variant={strong ? 'bodyStrong' : 'label'} tabular align="center" style={{ width: w, color: strong ? c.text : c.textSecondary }}>{v}</Text>;
+}
+
 export function StandingsTable({ group, highlight = [], showForm = true }: { group: StandingGroup; highlight?: string[]; showForm?: boolean }) {
   const c = useTheme();
   const { t } = useTranslation();
   const zoneColor = (k?: string) => (k === 'continental' || k === 'promotion' ? c.info : k === 'relegation' ? c.loss : k === 'playoff' ? c.warning : 'transparent');
-  const Num = ({ v, w = 28, strong }: { v: string | number; w?: number; strong?: boolean }) => (
-    <Text variant={strong ? 'bodyStrong' : 'label'} tabular align="center" style={{ width: w, color: strong ? c.text : c.textSecondary }}>{v}</Text>
-  );
   const zones = [...new Map(group.rows.filter((r) => r.zone).map((r) => [r.zone!.label, r.zone!])).values()];
   return (
     <View>

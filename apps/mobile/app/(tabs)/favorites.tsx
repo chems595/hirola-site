@@ -18,6 +18,78 @@ import { favoriteSets, useFavorites, type FavoriteItem } from '@/state/favorites
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
+function target(i: FavoriteItem) {
+  if (i.kind === 'team') return { pathname: '/team/[id]' as const, params: { id: i.id } };
+  if (i.kind === 'competition')
+    return { pathname: '/competition/[id]' as const, params: { id: i.id } };
+  if (i.kind === 'player') return { pathname: '/player/[id]' as const, params: { id: i.id } };
+  return { pathname: '/match/[id]' as const, params: { id: i.id } };
+}
+
+function FavoriteSection({
+  items,
+  kind,
+  title,
+}: {
+  items: FavoriteItem[];
+  kind: FavoriteItem['kind'];
+  title: string;
+}) {
+  const c = useTheme();
+  const list = items.filter((i) => i.kind === kind);
+  if (!list.length) return null;
+  return (
+    <>
+      <SectionTitle>{title}</SectionTitle>
+      <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
+        {list.map((i, idx) => (
+          <View
+            key={`${i.kind}${i.id}`}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingRight: space.md,
+              borderBottomWidth: idx === list.length - 1 ? 0 : 1,
+              borderBottomColor: c.border,
+            }}
+          >
+            <Press
+              onPress={() => router.push(target(i))}
+              accessibilityLabel={i.label}
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.md,
+                padding: space.md,
+              }}
+            >
+              <Crest
+                name={i.label}
+                code={i.code}
+                color={i.color}
+                size={28}
+                shape={i.kind === 'competition' ? 'round' : 'shield'}
+              />
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyStrong" numberOfLines={1}>
+                  {i.label}
+                </Text>
+                {i.subtitle ? (
+                  <Text variant="caption" tone="tertiary" numberOfLines={1}>
+                    {i.subtitle}
+                  </Text>
+                ) : null}
+              </View>
+            </Press>
+            <FavoriteButton item={i} size={20} />
+          </View>
+        ))}
+      </View>
+    </>
+  );
+}
+
 /** Espace personnel : tableau de bord des favoris et de leurs matchs du jour. */
 export default function FavoritesScreen() {
   const c = useTheme();
@@ -29,47 +101,44 @@ export default function FavoritesScreen() {
   const fav = useMemo(() => favoriteSets(items), [items]);
   const q = useDayMatches(localDateKey(now, tz), tz);
   useLiveTopic('live');
-  const today = useMemo(() => (q.data?.data.matches ?? []).filter((m) => involvesFavorite(m, fav)).sort((a, b) => a.kickoff.localeCompare(b.kickoff)), [q.data, fav]);
-
-  const group = (kind: FavoriteItem['kind']) => items.filter((i) => i.kind === kind);
-  const target = (i: FavoriteItem) =>
-    i.kind === 'team' ? { pathname: '/team/[id]' as const, params: { id: i.id } } : i.kind === 'competition' ? { pathname: '/competition/[id]' as const, params: { id: i.id } } : i.kind === 'player' ? { pathname: '/player/[id]' as const, params: { id: i.id } } : { pathname: '/match/[id]' as const, params: { id: i.id } };
-
-  const Section = ({ kind, title }: { kind: FavoriteItem['kind']; title: string }) => {
-    const list = group(kind);
-    if (!list.length) return null;
-    return (
-      <>
-        <SectionTitle>{title}</SectionTitle>
-        <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
-          {list.map((i, idx) => (
-            <Press key={`${i.kind}${i.id}`} onPress={() => router.push(target(i))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderBottomWidth: idx === list.length - 1 ? 0 : 1, borderBottomColor: c.border }}>
-              <Crest name={i.label} code={i.code} color={i.color} size={28} shape={i.kind === 'competition' ? 'round' : 'shield'} />
-              <View style={{ flex: 1 }}>
-                <Text variant="bodyStrong" numberOfLines={1}>{i.label}</Text>
-                {i.subtitle ? <Text variant="caption" tone="tertiary" numberOfLines={1}>{i.subtitle}</Text> : null}
-              </View>
-              <FavoriteButton item={i} size={20} />
-            </Press>
-          ))}
-        </View>
-      </>
-    );
-  };
+  const today = useMemo(
+    () =>
+      (q.data?.data.matches ?? [])
+        .filter((m) => involvesFavorite(m, fav))
+        .sort((a, b) => a.kickoff.localeCompare(b.kickoff)),
+    [q.data, fav],
+  );
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: space.lg, paddingBottom: space.xxxl }}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.bg }}
+      contentContainerStyle={{
+        paddingTop: insets.top + space.md,
+        paddingHorizontal: space.lg,
+        paddingBottom: space.xxxl,
+      }}
+    >
       <Text variant="title">{t('tabs.favorites')}</Text>
       {!items.length ? (
-        <EmptyState icon="star-outline" title={t('favorites.emptyTitle')} body={t('favorites.emptyBody')} />
+        <EmptyState
+          icon="star-outline"
+          title={t('favorites.emptyTitle')}
+          body={t('favorites.emptyBody')}
+        />
       ) : (
         <>
           <SectionTitle>{t('favorites.todayForYou')}</SectionTitle>
-          {today.length ? <MatchList matches={today} showCompetition showDate={false} /> : <Text tone="secondary" style={{ paddingHorizontal: space.xs }}>{t('favorites.nothingToday')}</Text>}
-          <Section kind="team" title={t('favorites.teams')} />
-          <Section kind="competition" title={t('favorites.competitions')} />
-          <Section kind="player" title={t('favorites.players')} />
-          <Section kind="match" title={t('favorites.matches')} />
+          {today.length ? (
+            <MatchList matches={today} showCompetition showDate={false} />
+          ) : (
+            <Text tone="secondary" style={{ paddingHorizontal: space.xs }}>
+              {t('favorites.nothingToday')}
+            </Text>
+          )}
+          <FavoriteSection items={items} kind="team" title={t('favorites.teams')} />
+          <FavoriteSection items={items} kind="competition" title={t('favorites.competitions')} />
+          <FavoriteSection items={items} kind="player" title={t('favorites.players')} />
+          <FavoriteSection items={items} kind="match" title={t('favorites.matches')} />
         </>
       )}
     </ScrollView>

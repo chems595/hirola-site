@@ -29,10 +29,22 @@ import { hasScore, statusDisplay } from '@/lib/match';
 import { useLocale, useNow } from '@/lib/useLocale';
 import { useLiveTopic } from '@/realtime/LiveProvider';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import { PROVIDER_LABELS } from '@pf/domain';
 
 type Tab = 'summary' | 'stats' | 'lineups' | 'standings' | 'h2h';
+
+function ScoreTeam({ m, side }: { m: Match; side: 'home' | 'away' }) {
+  const c = useTheme();
+  const team = m[side];
+  return (
+    <Press highlight={false} onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })} style={{ flex: 1, alignItems: 'center', gap: space.sm }} accessibilityLabel={team.name}>
+      <Crest name={team.name} code={team.code} color={team.color} size={58} />
+      <Text variant="bodyStrong" align="center" numberOfLines={2}>{team.name}</Text>
+      {m.redCards[side] > 0 ? <View style={{ width: 10, height: 13, borderRadius: 2, backgroundColor: c.redCard }} /> : null}
+    </Press>
+  );
+}
 
 function ScoreHeader({ m }: { m: Match }) {
   const c = useTheme();
@@ -41,20 +53,10 @@ function ScoreHeader({ m }: { m: Match }) {
   const now = useNow(10_000);
   const st = statusDisplay(m, t, now, formatKickoff(m.kickoff, tz, locale));
   const live = st.tone === 'live';
-  const Team = ({ side }: { side: 'home' | 'away' }) => {
-    const team = m[side];
-    return (
-      <Press highlight={false} onPress={() => router.push({ pathname: '/team/[id]', params: { id: team.id } })} style={{ flex: 1, alignItems: 'center', gap: space.sm }} accessibilityLabel={team.name}>
-        <Crest name={team.name} code={team.code} color={team.color} size={58} />
-        <Text variant="bodyStrong" align="center" numberOfLines={2}>{team.name}</Text>
-        {m.redCards[side] > 0 ? <View style={{ width: 10, height: 13, borderRadius: 2, backgroundColor: c.redCard }} /> : null}
-      </Press>
-    );
-  };
   return (
     <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
-        <Team side="home" />
+        <ScoreTeam m={m} side="home" />
         <View style={{ minWidth: 120, alignItems: 'center', paddingTop: space.xs }}>
           {hasScore(m) ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -73,7 +75,7 @@ function ScoreHeader({ m }: { m: Match }) {
           {m.score.halftime && m.status !== 'halftime' && m.score.halftime.home !== null ? <Text variant="caption" tone="tertiary">{t('match.halftimeScore', { home: m.score.halftime.home, away: m.score.halftime.away })}</Text> : null}
           {m.status === 'scheduled' || m.status === 'time_tbd' ? <Text variant="caption" tone="tertiary" style={{ marginTop: 2 }}>{formatDate(m.kickoff, tz, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</Text> : null}
         </View>
-        <Team side="away" />
+        <ScoreTeam m={m} side="away" />
       </View>
     </View>
   );
@@ -102,13 +104,10 @@ function SummaryTab({ d }: { d: MatchDetail }) {
   );
 }
 
-function LineupsTab({ d }: { d: MatchDetail }) {
+function LineupColumns({ lineups: l, title, side }: { lineups: NonNullable<MatchDetail['lineups']>; title: string; side: 'starters' | 'substitutes' }) {
   const { t } = useTranslation();
   const c = useTheme();
-  if (!d.lineups) return <EmptyState icon="people-outline" title={d.coverage.lineups ? t('match.lineupsNotYet') : t('match.lineupsNotCovered')} />;
-  const l = d.lineups;
-  const grid = hasFullGrid(l.home) && hasFullGrid(l.away);
-  const List = ({ title, side }: { title: string; side: 'starters' | 'substitutes' }) => (
+  return (
     <>
       <SectionTitle>{title}</SectionTitle>
       <Card style={{ paddingVertical: space.sm }}>
@@ -134,7 +133,15 @@ function LineupsTab({ d }: { d: MatchDetail }) {
         })}
       </Card>
     </>
+  
   );
+}
+
+function LineupsTab({ d }: { d: MatchDetail }) {
+  const { t } = useTranslation();
+  if (!d.lineups) return <EmptyState icon="people-outline" title={d.coverage.lineups ? t('match.lineupsNotYet') : t('match.lineupsNotCovered')} />;
+  const l = d.lineups;
+  const grid = hasFullGrid(l.home) && hasFullGrid(l.away);
   return (
     <View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.md }}>
@@ -143,8 +150,8 @@ function LineupsTab({ d }: { d: MatchDetail }) {
         <Text variant="bodyStrong">{l.away.formation ?? '—'}</Text>
       </View>
       {grid ? <Pitch lineups={l} /> : <Text tone="tertiary" align="center">{t('match.noGrid')}</Text>}
-      <List title={t('match.starters')} side="starters" />
-      <List title={t('match.substitutes')} side="substitutes" />
+      <LineupColumns lineups={l} title={t('match.starters')} side="starters" />
+      <LineupColumns lineups={l} title={t('match.substitutes')} side="substitutes" />
       <SectionTitle>{t('match.coach')}</SectionTitle>
       <Card style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text>{l.home.coach?.name ?? t('common.notAvailable')}</Text>
