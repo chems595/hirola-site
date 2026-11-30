@@ -49,3 +49,30 @@ services:
         value: 'true'
       - key: LOG_LEVEL
         value: warn
+
+  # Mijoté (nom de travail) : recettes à partir de vos ingrédients. Site statique gratuit,
+  # sans serveur ni clé ; la version Web est construite d'avance (pnpm --filter @pf/cuisine export:host).
+  - type: web
+    name: mijote
+    runtime: static
+    branch: claude/football-app-project-j8qldk
+    autoDeploy: true
+    buildCommand: echo "Version Web deja construite dans apps/cuisine/web"
+    staticPublishPath: apps/cuisine/web
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
