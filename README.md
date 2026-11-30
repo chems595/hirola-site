@@ -4,6 +4,17 @@ Application de suivi du football en direct : **iOS, Android et Web** (Expo / Rea
 
 > ⚠️ **État : pré-production.** Le dépôt tourne de bout en bout sur des **données de démonstration fictives** (clubs, joueurs et compétitions inventés, signalés en permanence dans l'interface). Les vraies données s'activent avec une clé API-Football côté serveur (voir « Brancher les vraies données ») ; une diffusion publique exige en plus l'accord écrit du fournisseur. Voir [`FINAL_REPORT.md`](FINAL_REPORT.md).
 
+## Sans ordinateur : version en ligne personnelle (Render, gratuit)
+
+Un seul service Render sert le serveur **et** l'application (`render.yaml`). Tout se fait depuis un téléphone :
+
+1. Clé API-Football : https://dashboard.api-football.com → menu → _Account_ → _My Access_ (copier la clé).
+2. Créer un compte Render avec « GitHub » : https://dashboard.render.com/register
+3. Nouveau _Blueprint_ : https://dashboard.render.com/select-repo?type=blueprint → dépôt `hirola-site` → branche `claude/football-app-project-j8qldk` → coller la clé dans `API_FOOTBALL_KEY` → _Deploy_.
+4. Ouvrir l'adresse `https://….onrender.com` du service dans Safari ou Chrome → _Partager_ → « Sur l'écran d'accueil ».
+
+Limites de l'offre gratuite : le service s'endort après ~15 min sans visite (≈ 1 min pour se réveiller), pas de notifications. Après une modification de l'application, régénérer la version Web avec `pnpm build:web-host` et pousser : Render redéploie seul.
+
 ## Avoir l'application sur mon téléphone (usage personnel, non publié)
 
 Il faut un ordinateur (Windows ou Mac) et un téléphone sur le **même Wi-Fi**.

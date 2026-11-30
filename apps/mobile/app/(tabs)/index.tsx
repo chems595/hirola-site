@@ -191,6 +191,7 @@ export default function HomeScreen() {
           <Press
             onPress={() => setFilter(filter === 'live' ? 'all' : 'live')}
             highlight={false}
+            accessibilityLabel={t('home.liveCount', { count: counts.live })}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -202,8 +203,9 @@ export default function HomeScreen() {
             }}
           >
             <LiveDot size={6} />
+            {/* Compact (point + nombre) pour laisser la place au titre sur petit écran. */}
             <Text variant="label" tone="live">
-              {t('home.liveCount', { count: counts.live })}
+              {counts.live}
             </Text>
           </Press>
         ) : null}
