@@ -350,6 +350,15 @@ export default function SettingsScreen() {
             {t('settings.dataSourcesBody')}
           </Text>
         </View>
+        <Press
+          onPress={() => router.push('/legal')}
+          style={{ paddingVertical: space.md, flexDirection: 'row', alignItems: 'center' }}
+        >
+          <Text variant="bodyStrong" style={{ flex: 1 }}>
+            {t('settings.legal')}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color={c.textTertiary} />
+        </Press>
       </Card>
     </ScrollView>
   );

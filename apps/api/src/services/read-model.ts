@@ -19,6 +19,7 @@ import {
   type SearchResults,
   type TeamPage,
   type Player,
+  type Transfer,
   type Standings,
   type HeadToHead,
   type CompetitionSummary,
@@ -306,6 +307,24 @@ export class ReadModel {
       },
       meta: await this.meta(now.toISOString(), 'fresh'),
     };
+  }
+
+  /** Transferts confirmés de plusieurs équipes (mercato de mes équipes), du plus récent au plus ancien. */
+  async transfersFor(teamIds: string[]): Promise<Result<Transfer[]>> {
+    const lists = await Promise.all(
+      teamIds.map((id) =>
+        this.cached(`transfers:${id}`, 6 * HOUR, () => this.provider.getTeamTransfers(id)).catch(
+          () => null,
+        ),
+      ),
+    );
+    const seen = new Set<string>();
+    const all = lists
+      .flatMap((l) => l ?? [])
+      .filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)))
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 100);
+    return { data: all, meta: await this.meta(this.now().toISOString(), 'fresh') };
   }
 
   async player(id: string): Promise<Result<Player>> {

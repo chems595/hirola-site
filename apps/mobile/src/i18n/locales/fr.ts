@@ -310,6 +310,46 @@ const fr = {
     error: 'L’achat n’a pas abouti. Aucun montant n’a été débité.',
     terms: 'Conditions de vente',
   },
+  onboarding: {
+    welcome: 'Bienvenue !',
+    intro:
+      'Choisissez ce que vous suivez : l’accueil, les notifications et le résumé du matin s’adaptent.',
+    stepCompetitions: 'Vos compétitions',
+    stepTeams: 'Vos équipes',
+    next: 'Suivant',
+    done: 'C’est parti',
+    skip: 'Passer',
+    teamsHint: 'Équipes des compétitions choisies',
+    noTeams: 'Choisissez d’abord une compétition avec classement.',
+    selected_one: '{{count}} sélectionné',
+    selected_other: '{{count}} sélectionnés',
+  },
+  legal: {
+    title: 'Informations légales',
+    draft: 'Textes provisoires : ils doivent être validés par un juriste avant toute publication.',
+    privacyTitle: 'Confidentialité',
+    privacyBody:
+      'Vos favoris et réglages restent sur votre appareil. Si vous activez les notifications, nous conservons un identifiant d’installation aléatoire, le jeton de notification et vos abonnements, supprimables à tout moment depuis les réglages. Les annonces éventuelles sont non personnalisées ; les achats sont traités par Apple, Google et RevenueCat.',
+    sourcesTitle: 'Sources et attributions',
+    sourcesBody:
+      'Données sportives : fournisseur sous licence indiqué sur chaque écran. Actualités externes : titres et liens des éditeurs (ex. BBC Sport), l’article complet restant chez l’éditeur. Écussons et figures de joueurs : illustrations originales, sans logo ni photo de tiers sauf licence.',
+    termsTitle: 'Conditions d’utilisation',
+    termsBody:
+      'Les données sont fournies en l’état par des tiers et peuvent comporter des retards ou des erreurs. Aucune incitation aux paris. Les marques citées appartiennent à leurs propriétaires.',
+    licensesTitle: 'Licences open source',
+    licensesBody: 'Cette application utilise des logiciels libres, notamment :',
+  },
+  transfers: {
+    title: 'Mercato de mes équipes',
+    hint: 'Transferts officiels uniquement, pour vos équipes favorites.',
+    empty: 'Ajoutez des équipes en favori pour suivre leur mercato.',
+    none: 'Aucun transfert confirmé pour vos équipes.',
+    entry: 'Mercato',
+  },
+  share: {
+    card: 'Partager l’image',
+    madeWith: 'Partagé avec Projet Football',
+  },
   favorites: {
     emptyTitle: 'Suivez ce qui compte pour vous',
     emptyBody:
@@ -352,7 +392,7 @@ const fr = {
     quietHours: 'Heures calmes (23:00–07:00)',
     privacy: 'Confidentialité',
     privacyHint:
-      'Favoris et réglages restent sur votre appareil. Aucun compte, aucune publicité, aucun traceur.',
+      'Favoris et réglages restent sur votre appareil. Aucun compte. Les publicités éventuelles sont non personnalisées : aucun profilage publicitaire.',
     deleteServerData: 'Supprimer mes données serveur',
     deleteServerDataHint:
       'Efface l’identifiant de notifications et vos abonnements sur nos serveurs.',
@@ -370,6 +410,7 @@ const fr = {
     legal: 'Mentions légales',
   },
   notifCategories: {
+    daily_digest: 'Résumé du matin',
     kickoff: 'Coup d’envoi',
     goal: 'Buts',
     goal_cancelled: 'Buts annulés',

@@ -308,6 +308,46 @@ const de: Messages = {
     error: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts berechnet.',
     terms: 'Verkaufsbedingungen',
   },
+  onboarding: {
+    welcome: 'Willkommen!',
+    intro:
+      'Wähle, was du verfolgst: Startseite, Benachrichtigungen und Morgenübersicht passen sich an.',
+    stepCompetitions: 'Deine Wettbewerbe',
+    stepTeams: 'Deine Teams',
+    next: 'Weiter',
+    done: 'Los geht’s',
+    skip: 'Überspringen',
+    teamsHint: 'Teams der gewählten Wettbewerbe',
+    noTeams: 'Wähle zuerst einen Wettbewerb mit Tabelle.',
+    selected_one: '{{count}} ausgewählt',
+    selected_other: '{{count}} ausgewählt',
+  },
+  legal: {
+    title: 'Rechtliche Hinweise',
+    draft: 'Vorläufige Texte: Sie müssen vor einer Veröffentlichung juristisch geprüft werden.',
+    privacyTitle: 'Datenschutz',
+    privacyBody:
+      'Deine Favoriten und Einstellungen bleiben auf deinem Gerät. Wenn du Benachrichtigungen aktivierst, speichern wir eine zufällige Installations-ID, das Benachrichtigungs-Token und deine Abos, die du jederzeit in den Einstellungen löschen kannst. Eventuelle Anzeigen sind nicht personalisiert; Käufe werden von Apple, Google und RevenueCat abgewickelt.',
+    sourcesTitle: 'Quellen und Nachweise',
+    sourcesBody:
+      'Sportdaten: lizenzierter Anbieter, auf jedem Bildschirm angegeben. Externe News: Schlagzeilen und Links der Verlage (z. B. BBC Sport); der vollständige Artikel bleibt beim Verlag. Wappen und Spielerfiguren: eigene Illustrationen, ohne fremde Logos oder Fotos, außer bei Lizenz.',
+    termsTitle: 'Nutzungsbedingungen',
+    termsBody:
+      'Die Daten werden von Dritten ohne Gewähr geliefert und können Verzögerungen oder Fehler enthalten. Keine Aufforderung zu Wetten. Marken gehören ihren Inhabern.',
+    licensesTitle: 'Open-Source-Lizenzen',
+    licensesBody: 'Diese App nutzt freie Software, unter anderem:',
+  },
+  transfers: {
+    title: 'Transfers meiner Teams',
+    hint: 'Nur offizielle Transfers deiner Lieblingsteams.',
+    empty: 'Füge Teams zu deinen Favoriten hinzu, um ihre Transfers zu verfolgen.',
+    none: 'Keine bestätigten Transfers für deine Teams.',
+    entry: 'Transfers',
+  },
+  share: {
+    card: 'Bild teilen',
+    madeWith: 'Geteilt mit Projet Football',
+  },
   favorites: {
     emptyTitle: 'Folge dem, was dir wichtig ist',
     emptyBody: 'Tippe auf den Stern bei einem Team, Wettbewerb oder Spiel, um es hier zu finden.',
@@ -349,7 +389,7 @@ const de: Messages = {
     quietHours: 'Ruhezeiten (23:00–07:00)',
     privacy: 'Datenschutz',
     privacyHint:
-      'Favoriten und Einstellungen bleiben auf deinem Gerät. Kein Konto, keine Werbung, keine Tracker.',
+      'Favoriten und Einstellungen bleiben auf deinem Gerät. Kein Konto. Eventuelle Werbung ist nicht personalisiert: kein Werbeprofiling.',
     deleteServerData: 'Meine Serverdaten löschen',
     deleteServerDataHint: 'Löscht deine Benachrichtigungs-ID und Abos von unseren Servern.',
     deleteDone: 'Serverdaten gelöscht.',
@@ -366,6 +406,7 @@ const de: Messages = {
     legal: 'Rechtliches',
   },
   notifCategories: {
+    daily_digest: 'Morgenübersicht',
     kickoff: 'Anpfiff',
     goal: 'Tore',
     goal_cancelled: 'Aberkannte Tore',

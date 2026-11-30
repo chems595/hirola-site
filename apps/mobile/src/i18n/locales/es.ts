@@ -305,6 +305,46 @@ const es: Messages = {
     error: 'La compra no se completó. No se ha cobrado nada.',
     terms: 'Condiciones de venta',
   },
+  onboarding: {
+    welcome: '¡Bienvenido!',
+    intro: 'Elige lo que sigues: la portada, las notificaciones y el resumen matinal se adaptan.',
+    stepCompetitions: 'Tus competiciones',
+    stepTeams: 'Tus equipos',
+    next: 'Siguiente',
+    done: '¡Vamos!',
+    skip: 'Omitir',
+    teamsHint: 'Equipos de las competiciones elegidas',
+    noTeams: 'Elige primero una competición con clasificación.',
+    selected_one: '{{count}} seleccionado',
+    selected_other: '{{count}} seleccionados',
+  },
+  legal: {
+    title: 'Información legal',
+    draft:
+      'Textos provisionales: deben ser revisados por un abogado antes de cualquier publicación.',
+    privacyTitle: 'Privacidad',
+    privacyBody:
+      'Tus favoritos y ajustes se quedan en tu dispositivo. Si activas las notificaciones, guardamos un identificador de instalación aleatorio, el token de notificación y tus suscripciones, que puedes borrar en cualquier momento desde los ajustes. Los anuncios, si los hay, no son personalizados; las compras las gestionan Apple, Google y RevenueCat.',
+    sourcesTitle: 'Fuentes y atribuciones',
+    sourcesBody:
+      'Datos deportivos: proveedor con licencia indicado en cada pantalla. Noticias externas: titulares y enlaces de los editores (p. ej. BBC Sport); el artículo completo sigue en el editor. Escudos y figuras de jugadores: ilustraciones originales, sin logos ni fotos de terceros salvo licencia.',
+    termsTitle: 'Condiciones de uso',
+    termsBody:
+      'Los datos los proporcionan terceros tal cual y pueden contener retrasos o errores. Ningún incentivo a las apuestas. Las marcas pertenecen a sus propietarios.',
+    licensesTitle: 'Licencias de código abierto',
+    licensesBody: 'Esta app usa software libre, entre otros:',
+  },
+  transfers: {
+    title: 'Fichajes de mis equipos',
+    hint: 'Solo fichajes oficiales, de tus equipos favoritos.',
+    empty: 'Añade equipos a favoritos para seguir sus fichajes.',
+    none: 'No hay fichajes confirmados para tus equipos.',
+    entry: 'Fichajes',
+  },
+  share: {
+    card: 'Compartir imagen',
+    madeWith: 'Compartido con Projet Football',
+  },
   favorites: {
     emptyTitle: 'Sigue lo que te importa',
     emptyBody: 'Toca la estrella de un equipo, competición o partido para encontrarlo aquí.',
@@ -346,7 +386,7 @@ const es: Messages = {
     quietHours: 'Horas de silencio (23:00–07:00)',
     privacy: 'Privacidad',
     privacyHint:
-      'Favoritos y ajustes se quedan en tu dispositivo. Sin cuenta, sin publicidad, sin rastreadores.',
+      'Favoritos y ajustes se quedan en tu dispositivo. Sin cuenta. Los posibles anuncios no son personalizados: sin perfiles publicitarios.',
     deleteServerData: 'Borrar mis datos del servidor',
     deleteServerDataHint:
       'Elimina tu identificador de notificaciones y tus suscripciones de nuestros servidores.',
@@ -364,6 +404,7 @@ const es: Messages = {
     legal: 'Aviso legal',
   },
   notifCategories: {
+    daily_digest: 'Resumen matinal',
     kickoff: 'Inicio',
     goal: 'Goles',
     goal_cancelled: 'Goles anulados',

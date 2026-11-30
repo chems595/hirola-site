@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { NotificationCategory } from '@pf/domain';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -20,6 +21,12 @@ export interface SettingsState {
   quietHours: { start: string; end: string } | null;
   /** Thème aux couleurs d'un club favori (Premium). */
   clubTheme: { teamId: string; color: string } | null;
+  /** Accueil de premier lancement terminé (ou passé). */
+  onboarded: boolean;
+  setOnboarded: (v: boolean) => void;
+  /** Dernière proposition Premium affichée (au plus une tous les 14 jours). */
+  premiumNudgeAt: string | null;
+  setPremiumNudgeAt: (v: string) => void;
   setClubTheme: (c: { teamId: string; color: string } | null) => void;
   setTheme: (t: ThemePref) => void;
   setLanguage: (l: LanguagePref) => void;
@@ -38,6 +45,7 @@ export const DEFAULT_CATEGORIES: NotificationCategory[] = [
   'red_card',
   'full_time',
   'lineups',
+  'daily_digest',
 ];
 
 export const useSettings = create<SettingsState>()(
@@ -52,6 +60,10 @@ export const useSettings = create<SettingsState>()(
       categories: DEFAULT_CATEGORIES,
       quietHours: null,
       clubTheme: null,
+      onboarded: false,
+      setOnboarded: (onboarded) => set({ onboarded }),
+      premiumNudgeAt: null,
+      setPremiumNudgeAt: (premiumNudgeAt) => set({ premiumNudgeAt }),
       setClubTheme: (clubTheme) => set({ clubTheme }),
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
@@ -70,3 +82,12 @@ export const useSettings = create<SettingsState>()(
     { name: 'pf.settings.v1', storage: persistStorage, version: 1 },
   ),
 );
+
+/** `true` une fois les réglages relus depuis le stockage (évite une redirection prématurée). */
+export function useSettingsHydrated(): boolean {
+  return useSyncExternalStore(
+    (onChange) => useSettings.persist.onFinishHydration(() => onChange()),
+    () => useSettings.persist.hasHydrated(),
+    () => false,
+  );
+}

@@ -152,6 +152,19 @@ export class MemoryInstallationRepository implements InstallationRepository {
     return this.installations.delete(id);
   }
 
+  async listDigestSubscribers(afterId: string | null, limit: number) {
+    return [...this.installations.values()]
+      .filter(
+        (i) =>
+          i.pushToken &&
+          i.preferences.categories.includes('daily_digest') &&
+          (afterId === null || i.id > afterId),
+      )
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .slice(0, limit)
+      .map(clone);
+  }
+
   async findRecipients(targets: readonly FollowTarget[], category: NotificationCategory) {
     const keys = new Set(targets.map((t) => `${t.kind}:${t.id}`));
     const out: Recipient[] = [];

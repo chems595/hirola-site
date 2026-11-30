@@ -304,6 +304,45 @@ const en: Messages = {
     error: 'The purchase did not go through. You have not been charged.',
     terms: 'Terms of sale',
   },
+  onboarding: {
+    welcome: 'Welcome!',
+    intro: 'Pick what you follow: the home screen, notifications and morning summary adapt.',
+    stepCompetitions: 'Your competitions',
+    stepTeams: 'Your teams',
+    next: 'Next',
+    done: 'Let’s go',
+    skip: 'Skip',
+    teamsHint: 'Teams from the chosen competitions',
+    noTeams: 'Pick a competition with a table first.',
+    selected_one: '{{count}} selected',
+    selected_other: '{{count}} selected',
+  },
+  legal: {
+    title: 'Legal information',
+    draft: 'Provisional texts: they must be reviewed by a lawyer before any release.',
+    privacyTitle: 'Privacy',
+    privacyBody:
+      'Your favourites and settings stay on your device. If you enable notifications, we keep a random installation ID, the notification token and your subscriptions, which you can delete anytime from settings. Any ads are non-personalised; purchases are handled by Apple, Google and RevenueCat.',
+    sourcesTitle: 'Sources and attributions',
+    sourcesBody:
+      'Sports data: licensed provider shown on each screen. External news: publishers’ headlines and links (e.g. BBC Sport); the full article stays with the publisher. Crests and player figures: original illustrations, no third-party logos or photos unless licensed.',
+    termsTitle: 'Terms of use',
+    termsBody:
+      'Data is provided as is by third parties and may contain delays or errors. No encouragement to bet. Trademarks belong to their owners.',
+    licensesTitle: 'Open-source licences',
+    licensesBody: 'This app uses open-source software, including:',
+  },
+  transfers: {
+    title: 'My teams’ transfers',
+    hint: 'Official transfers only, for your favourite teams.',
+    empty: 'Add teams to your favourites to follow their transfers.',
+    none: 'No confirmed transfers for your teams.',
+    entry: 'Transfers',
+  },
+  share: {
+    card: 'Share image',
+    madeWith: 'Shared with Projet Football',
+  },
   favorites: {
     emptyTitle: 'Follow what matters to you',
     emptyBody: 'Tap the star on a team, competition or match to find it here.',
@@ -344,7 +383,8 @@ const en: Messages = {
     notificationsUnsupported: 'Notifications are not available on this platform.',
     quietHours: 'Quiet hours (23:00–07:00)',
     privacy: 'Privacy',
-    privacyHint: 'Favourites and settings stay on your device. No account, no ads, no trackers.',
+    privacyHint:
+      'Favourites and settings stay on your device. No account. Any ads shown are non-personalised: no ad profiling.',
     deleteServerData: 'Delete my server data',
     deleteServerDataHint: 'Erases your notification ID and subscriptions from our servers.',
     deleteDone: 'Server data deleted.',
@@ -361,6 +401,7 @@ const en: Messages = {
     legal: 'Legal',
   },
   notifCategories: {
+    daily_digest: 'Morning summary',
     kickoff: 'Kick-off',
     goal: 'Goals',
     goal_cancelled: 'Disallowed goals',

@@ -38,6 +38,7 @@ export interface Container {
   lock: LeaderLock;
   engine: SyncEngine;
   dispatcher: NotificationDispatcher;
+  transport: PushTransport;
   readModel: ReadModel;
   news: NewsService;
   hub: LiveHub;
@@ -134,6 +135,7 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
     lock,
     engine,
     dispatcher,
+    transport,
     readModel,
     news,
     hub,

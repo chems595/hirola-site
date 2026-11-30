@@ -2,13 +2,16 @@
 import type { Match, MatchDetail } from '@pf/domain';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, Share, View } from 'react-native';
+import { Platform, RefreshControl, ScrollView, Share, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useCompetition, useHeadToHead, useMatch } from '@/api/queries';
 import { AnimatedScore } from '@/components/match/AnimatedScore';
 import { MatchList } from '@/components/match/MatchList';
+import { ShareCard, type ShareCardHandle } from '@/components/match/ShareCard';
+import { shareViewAsImage } from '@/lib/shareImage';
+import { useIsPremium } from '@/monetization/config';
 import { hasFullGrid, Pitch } from '@/components/match/Pitch';
 import { StandingsTable } from '@/components/match/StandingsTable';
 import { StatBars } from '@/components/match/StatBars';
@@ -345,6 +348,8 @@ export default function MatchScreen() {
   const q = useMatch(id);
   useLiveTopic(id ? `match:${id}` : null);
   const [tab, setTab] = useState<Tab>('summary');
+  const cardRef = useRef<ShareCardHandle>(null);
+  const premium = useIsPremium();
   const d = q.data?.data;
 
   const tabs = useMemo(() => {
@@ -359,8 +364,10 @@ export default function MatchScreen() {
     return list;
   }, [d, t]);
 
-  const share = () => {
+  const share = async () => {
     if (!d) return;
+    // Image (natif) ; sinon partage texte.
+    if (await shareViewAsImage(cardRef.current)) return;
     const m = d.match;
     const score = hasScore(m) ? `${m.score.current.home}–${m.score.current.away}` : t('common.vs');
     void Share.share({
@@ -370,6 +377,11 @@ export default function MatchScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {d && Platform.OS !== 'web' ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: -10_000, top: 0 }}>
+          <ShareCard ref={cardRef} match={d.match} events={d.events} branded={!premium} />
+        </View>
+      ) : null}
       <ScreenHeader
         title={d?.match.competition.name}
         subtitle={d?.match.round ?? undefined}
@@ -377,7 +389,7 @@ export default function MatchScreen() {
           d ? (
             <>
               <Press
-                onPress={share}
+                onPress={() => void share()}
                 accessibilityLabel={t('common.share')}
                 style={{ padding: space.sm }}
               >

@@ -68,3 +68,22 @@ export function canShowInterstitial(
     return false;
   return true;
 }
+
+/**
+ * Proposition Premium discrète : jamais avant 7 jours d’usage ni sans 3 favoris,
+ * au plus une fois tous les 14 jours.
+ */
+const DAY = 86_400_000;
+
+export function shouldNudge(p: {
+  enabled: boolean;
+  premium: boolean;
+  favorites: number;
+  installedAt: string;
+  lastNudgeAt: string | null;
+  now: Date;
+}): boolean {
+  if (!p.enabled || p.premium || p.favorites < 3) return false;
+  if (p.now.getTime() - new Date(p.installedAt).getTime() < 7 * DAY) return false;
+  return !p.lastNudgeAt || p.now.getTime() - new Date(p.lastNudgeAt).getTime() >= 14 * DAY;
+}

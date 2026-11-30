@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, type ColorValue } from 'react-native';
+import { useSettings, useSettingsHydrated } from '@/state/settings';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
@@ -32,6 +33,9 @@ function TabIcon({
 export default function TabsLayout() {
   const c = useTheme();
   const { t } = useTranslation();
+  const hydrated = useSettingsHydrated();
+  const onboarded = useSettings((s) => s.onboarded);
+  if (hydrated && !onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs
       screenOptions={{

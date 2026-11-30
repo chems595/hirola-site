@@ -11,6 +11,7 @@ import { SectionTitle } from '@/components/ui/Card';
 import { Crest } from '@/components/ui/Crest';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { Press } from '@/components/ui/Pressable';
+import { PremiumNudge } from '@/monetization/PremiumNudge';
 import { EmptyState } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useLocale, useNow } from '@/lib/useLocale';
@@ -137,6 +138,25 @@ export default function FavoritesScreen() {
         />
       ) : (
         <>
+          <PremiumNudge />
+          <Press
+            onPress={() => router.push('/transfers')}
+            style={{
+              marginTop: space.lg,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+              padding: space.md,
+              borderRadius: radius.lg,
+              backgroundColor: c.surface,
+            }}
+          >
+            <Ionicons name="swap-horizontal" size={20} color={c.accent} />
+            <Text variant="bodyStrong" style={{ flex: 1 }}>
+              {t('transfers.entry')}
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color={c.textTertiary} />
+          </Press>
           <SectionTitle>{t('favorites.todayForYou')}</SectionTitle>
           {today.length ? (
             <MatchList matches={today} showCompetition showDate={false} />

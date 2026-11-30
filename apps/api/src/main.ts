@@ -2,6 +2,7 @@
 import { loadEnv } from './config/env';
 import { createContainer } from './container';
 import { buildServer } from './http/server';
+import { DigestJob } from './notifications/digest';
 import { startDispatchLoop } from './notifications/dispatcher';
 import { startSyncLoop } from './sync/engine';
 
@@ -35,6 +36,9 @@ async function main(): Promise<void> {
   if (env.RUN_SYNC_IN_PROCESS) {
     stops.push(startSyncLoop(c.engine, c.lock, log));
     stops.push(startDispatchLoop(c.dispatcher, log));
+    const digest = new DigestJob(c.matches, c.installations, c.transport, log);
+    const digestTimer = setInterval(() => void digest.run().catch(() => undefined), 10 * 60_000);
+    stops.push(() => clearInterval(digestTimer));
   }
   if (c.provider.environment === 'demo') {
     app.log.warn('DONNÉES DE DÉMONSTRATION : fournisseur fictif actif (interdit en production).');

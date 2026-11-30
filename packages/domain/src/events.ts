@@ -142,6 +142,8 @@ export const NOTIFICATION_CATEGORIES = [
   'full_time',
   'lineups',
   'transfer',
+  /** Résumé du matin : une notification par jour avec les matchs de mes équipes. */
+  'daily_digest',
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 

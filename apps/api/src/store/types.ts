@@ -97,6 +97,8 @@ export interface InstallationRepository {
   setPreferences(id: string, prefs: SubscriptionPreferences): Promise<void>;
   /** Suppression complète (droit à l'effacement) : installation, abonnements, historique d'envoi. */
   delete(id: string): Promise<boolean>;
+  /** Installations abonnées au résumé du matin (pagination par identifiant). */
+  listDigestSubscribers(afterId: string | null, limit: number): Promise<Installation[]>;
   findRecipients(
     targets: readonly FollowTarget[],
     category: NotificationCategory,

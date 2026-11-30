@@ -3,6 +3,7 @@ import {
   canShowInterstitial,
   homeFeedAdSlots,
   isPlacementAllowed,
+  shouldNudge,
   type AdContext,
 } from '../monetization/policy';
 import { effectivePremium } from '../monetization/entitlements';
@@ -89,5 +90,26 @@ describe('droits Premium', () => {
     expect(effectivePremium({ premium: true, source: 'demo_preview' }, 'live')).toBe(false);
     expect(effectivePremium({ premium: true, source: 'store' }, 'live')).toBe(true);
     expect(effectivePremium({ premium: false, source: 'store' }, 'live')).toBe(false);
+  });
+});
+
+describe('proposition Premium', () => {
+  const now = new Date('2026-12-20T12:00:00Z');
+  const base = {
+    enabled: true,
+    premium: false,
+    favorites: 3,
+    installedAt: '2026-12-01T00:00:00Z',
+    lastNudgeAt: null,
+    now,
+  };
+  it('jamais avant 7 jours, sans 3 favoris, pour un abonné, ou plus d’une fois tous les 14 jours', () => {
+    expect(shouldNudge(base)).toBe(true);
+    expect(shouldNudge({ ...base, installedAt: '2026-12-18T00:00:00Z' })).toBe(false);
+    expect(shouldNudge({ ...base, favorites: 2 })).toBe(false);
+    expect(shouldNudge({ ...base, premium: true })).toBe(false);
+    expect(shouldNudge({ ...base, enabled: false })).toBe(false);
+    expect(shouldNudge({ ...base, lastNudgeAt: '2026-12-10T00:00:00Z' })).toBe(false);
+    expect(shouldNudge({ ...base, lastNudgeAt: '2026-12-01T00:00:00Z' })).toBe(true);
   });
 });

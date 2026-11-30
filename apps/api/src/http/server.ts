@@ -244,6 +244,20 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     cache(reply, 300);
     return readModel.player(id);
   });
+  app.get('/v1/transfers', async (req, reply) => {
+    const { teamIds } = parse(
+      z.object({
+        teamIds: z
+          .string()
+          .max(1400)
+          .transform((v) => v.split(',').filter(Boolean))
+          .pipe(z.array(idParam.shape.id).min(1).max(10)),
+      }),
+      req.query,
+    );
+    cache(reply, 600);
+    return readModel.transfersFor(teamIds);
+  });
   app.get('/v1/search', async (req, reply) => {
     const { q } = parse(z.object({ q: z.string().trim().min(2).max(64) }), req.query);
     cache(reply, 300);

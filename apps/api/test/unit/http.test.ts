@@ -70,6 +70,22 @@ describe('REST', () => {
     expect((await app.inject('/nope')).statusCode).toBe(404);
   });
 
+  it('mercato de plusieurs équipes, actualités, configuration de monétisation', async () => {
+    const r = await app.inject('/v1/transfers?teamIds=t_demo_1,t_demo_2,t_demo_3');
+    expect(r.statusCode).toBe(200);
+    expect(Array.isArray(r.json().data)).toBe(true);
+    expect((await app.inject('/v1/transfers?teamIds=')).statusCode).toBe(400);
+    expect(
+      (
+        await app.inject(
+          `/v1/transfers?teamIds=${Array.from({ length: 11 }, (_, i) => `t${i}`).join(',')}`,
+        )
+      ).statusCode,
+    ).toBe(400);
+    const cfg = (await app.inject('/v1/config/monetization')).json();
+    expect(cfg.ads.personalized).toBe(false);
+  });
+
   it('centre de match, compétition, équipe, joueur, recherche, face-à-face', async () => {
     const day = (await app.inject('/v1/matches?date=2026-11-29&tz=UTC')).json().data.matches;
     const finished = day.find((m: { status: string }) => m.status === 'finished');

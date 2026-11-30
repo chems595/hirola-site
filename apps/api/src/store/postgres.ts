@@ -284,6 +284,16 @@ export class PgInstallationRepository implements InstallationRepository {
     return (r.rowCount ?? 0) > 0;
   }
 
+  async listDigestSubscribers(afterId: string | null, limit: number) {
+    const r = await this.pool.query<InstallationRow>(
+      `SELECT * FROM installations
+       WHERE push_token IS NOT NULL AND 'daily_digest' = ANY(categories) AND ($1::uuid IS NULL OR id > $1::uuid)
+       ORDER BY id LIMIT $2`,
+      [afterId, limit],
+    );
+    return Promise.all(r.rows.map((row) => this.load(row)));
+  }
+
   async findRecipients(targets: readonly FollowTarget[], category: NotificationCategory) {
     if (!targets.length) return [];
     const r = await this.pool.query<InstallationRow>(

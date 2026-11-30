@@ -4,6 +4,7 @@
  */
 import { loadEnv } from './config/env';
 import { createContainer } from './container';
+import { DigestJob } from './notifications/digest';
 import { startDispatchLoop } from './notifications/dispatcher';
 import { startSyncLoop } from './sync/engine';
 
@@ -30,12 +31,15 @@ async function main(): Promise<void> {
       .catch(() => 0);
     if (n) log.info({ purged: n }, 'retention purge');
   }, 6 * 3_600_000);
+  const digest = new DigestJob(c.matches, c.installations, c.transport, log);
+  const digestTimer = setInterval(() => void digest.run().catch(() => undefined), 10 * 60_000);
   log.info({ provider: c.provider.id, environment: c.provider.environment }, 'worker started');
 
   const shutdown = async (): Promise<void> => {
     stopSync();
     stopDispatch();
     clearInterval(retention);
+    clearInterval(digestTimer);
     await c.close();
     process.exit(0);
   };
