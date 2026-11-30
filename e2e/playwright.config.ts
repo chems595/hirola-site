@@ -45,6 +45,8 @@ export default defineConfig({
         LOG_LEVEL: 'warn',
         CORS_ORIGINS: 'http://localhost:8090',
         RATE_LIMIT_PER_MINUTE: '10000',
+        // Aucune dépendance réseau externe pendant les tests : actualités issues des données seules.
+        NEWS_FEEDS: '',
       },
       reuseExistingServer: false,
       timeout: 60_000,

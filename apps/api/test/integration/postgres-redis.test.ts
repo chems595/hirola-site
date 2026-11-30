@@ -138,6 +138,36 @@ describe.skipIf(!enabled)('PostgreSQL + Redis', () => {
     expect(del.rows[0].n).toBe(0);
   });
 
+  it('résumé du matin : pagination des abonnés ayant activé la catégorie', async () => {
+    const inst = new PgInstallationRepository(pool);
+    const ids = [
+      '7d1b2a3c-0000-4000-8000-0000000000a1',
+      '7d1b2a3c-0000-4000-8000-0000000000a2',
+      '7d1b2a3c-0000-4000-8000-0000000000a3',
+    ];
+    for (const [i, id] of ids.entries()) {
+      await inst.create({
+        id,
+        secretHash: 'h',
+        platform: 'ios',
+        locale: 'fr-FR',
+        timeZone: 'Europe/Paris',
+        pushToken: `ExponentPushToken[d${i}]`,
+      });
+      await inst.setPreferences(id, {
+        follows: [{ kind: 'team', id: 't_af_10' }],
+        categories: i === 2 ? ['goal'] : ['goal', 'daily_digest'],
+        quietHours: null,
+      });
+    }
+    const first = await inst.listDigestSubscribers(null, 1);
+    expect(first.map((x) => x.id)).toEqual([ids[0]]);
+    const next = await inst.listDigestSubscribers(first[0]!.id, 10);
+    expect(next.map((x) => x.id)).toEqual([ids[1]]);
+    expect(next[0]!.preferences.follows).toEqual([{ kind: 'team', id: 't_af_10' }]);
+    for (const id of ids) await inst.delete(id);
+  });
+
   it('purge de rétention', async () => {
     const inst = new PgInstallationRepository(pool);
     await inst.create({

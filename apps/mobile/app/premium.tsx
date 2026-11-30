@@ -5,7 +5,7 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, ScrollView, Switch, View } from 'react-native';
 import { Card, SectionTitle } from '@/components/ui/Card';
@@ -42,7 +42,9 @@ export default function PremiumScreen() {
   const env = useDataEnvironment();
   const premium = useIsPremium();
   const ent = useEntitlements();
-  const favorites = useFavorites((s) => s.items.filter((i) => i.kind === 'team' && i.color));
+  // Sélection stable (le filtrage dans le sélecteur créerait un nouveau tableau à chaque rendu).
+  const favItems = useFavorites((s) => s.items);
+  const favorites = useMemo(() => favItems.filter((i) => i.kind === 'team' && i.color), [favItems]);
   const clubTheme = useSettings((s) => s.clubTheme);
   const setClubTheme = useSettings((s) => s.setClubTheme);
   const [offers, setOffers] = useState<PlanOffer[] | null | undefined>(undefined);

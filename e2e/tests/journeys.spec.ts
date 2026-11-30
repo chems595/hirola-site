@@ -9,7 +9,20 @@ async function collectErrors(page: Page): Promise<string[]> {
   return errors;
 }
 
+/** Les parcours existants partent d'une installation déjà accueillie (onboarding passé). */
+async function skipOnboarding(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('pf.settings.v1'))
+      localStorage.setItem(
+        'pf.settings.v1',
+        JSON.stringify({ state: { onboarded: true }, version: 1 }),
+      );
+  });
+}
+
 test.describe('Parcours essentiels', () => {
+  test.beforeEach(async ({ page }) => skipOnboarding(page));
+
   test('accueil : matchs du jour groupés, bandeau démo, filtres', async ({ page }) => {
     const errors = await collectErrors(page);
     await page.goto('/');
@@ -38,6 +51,8 @@ test.describe('Parcours essentiels', () => {
   test('centre de match : onglets résumé, stats, compos, face-à-face', async ({ page }) => {
     const errors = await collectErrors(page);
     await page.goto('/');
+    // Hier : des matchs terminés existent quelle que soit l'heure d'exécution.
+    await page.getByRole('button', { name: 'Hier' }).click();
     await page.getByRole('button', { name: /Terminés/ }).click();
     await page
       .getByRole('button', { name: /contre .*Terminé/ })
@@ -123,5 +138,107 @@ test.describe('Parcours essentiels', () => {
     );
     await page.goto('/');
     await expect(page.getByText('Source de données indisponible')).toBeVisible({ timeout: 20_000 });
+  });
+});
+
+test.describe('Fidélisation, actualités et Premium', () => {
+  test('premier lancement : accueil, choix d’une compétition puis d’une équipe', async ({
+    page,
+  }) => {
+    const errors = await collectErrors(page);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/onboarding/);
+    await expect(page.getByText('Bienvenue !')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Borealis Premier' }).click();
+    await expect(page.getByText('1 sélectionné')).toBeVisible();
+    await page.getByRole('button', { name: 'Suivant' }).click();
+    await expect(page.getByText('Vos équipes')).toBeVisible();
+    await page.getByRole('checkbox').first().click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await expect(page).not.toHaveURL(/\/onboarding/);
+    await expect(page.getByText("Aujourd'hui").first()).toBeVisible();
+    await page.goto('/favorites');
+    await expect(page.getByText('Borealis Premier').first()).toBeVisible();
+    // Le choix est mémorisé : pas de second accueil.
+    await page.goto('/');
+    await expect(page).not.toHaveURL(/\/onboarding/);
+    expect(errors).toEqual([]);
+  });
+
+  test('premier lancement : « Passer » mène directement aux matchs', async ({ page }) => {
+    await page.goto('/onboarding');
+    await page.getByRole('button', { name: 'Passer' }).click();
+    await expect(page.getByText("Aujourd'hui").first()).toBeVisible();
+  });
+
+  test('actualités : résumés générés depuis les données, filtrables', async ({ page }) => {
+    await skipOnboarding(page);
+    const errors = await collectErrors(page);
+    await page.goto('/news');
+    await expect(
+      page.getByText('Résumé automatique à partir des données du match').first(),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Presse' }).click();
+    await page.getByRole('button', { name: 'Résultats' }).click();
+    await expect(
+      page.getByText('Résumé automatique à partir des données du match').first(),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Premium : uniquement des avantages réels, aucune activation sans achat', async ({
+    page,
+  }) => {
+    await skipOnboarding(page);
+    const errors = await collectErrors(page);
+    await page.goto('/settings');
+    await page.getByText('Premium').first().click();
+    await expect(page).toHaveURL(/\/premium/);
+    await expect(page.getByText('Aucune publicité')).toBeVisible();
+    await expect(page.getByText('Premium actif — merci !')).toHaveCount(0);
+    // Sur le Web, aucun achat n'est possible : jamais de faux bouton de paiement.
+    await expect(page.getByRole('button', { name: 'Continuer' })).toHaveCount(0);
+    expect(errors.filter((e) => !e.includes('expo-notifications'))).toEqual([]);
+  });
+
+  test('mercato : accessible depuis les favoris d’équipes, jamais de transfert inventé', async ({
+    page,
+  }) => {
+    await skipOnboarding(page);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('pf.favorites.v1'))
+        localStorage.setItem(
+          'pf.favorites.v1',
+          JSON.stringify({
+            state: {
+              items: [
+                {
+                  kind: 'team',
+                  id: 't_demo_1',
+                  label: 'Équipe suivie',
+                  addedAt: '2026-11-01T00:00:00Z',
+                },
+              ],
+            },
+            version: 1,
+          }),
+        );
+    });
+    const errors = await collectErrors(page);
+    await page.goto('/favorites');
+    await page.getByText('Mercato').first().click();
+    await expect(page).toHaveURL(/\/transfers/);
+    await expect(page.getByText('Mercato de mes équipes').first()).toBeVisible();
+    await expect(
+      page.getByText(/Aucun transfert confirmé pour vos équipes|Arrivée|Départ/).first(),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('mentions légales et licences accessibles depuis les réglages', async ({ page }) => {
+    await skipOnboarding(page);
+    await page.goto('/settings');
+    await page.getByText('Mentions légales').first().click();
+    await expect(page).toHaveURL(/\/legal/);
   });
 });
