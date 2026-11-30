@@ -16,9 +16,20 @@ function sameHostApi(): string | null {
 
 const configured: unknown = Constants.expoConfig?.extra?.apiUrl;
 
+/**
+ * `EXPO_PUBLIC_API_URL=same-origin` : version Web servie par l'API elle-même (hébergement personnel) ;
+ * l'application appelle alors le serveur à sa propre adresse.
+ */
+const fromEnv =
+  process.env.EXPO_PUBLIC_API_URL === 'same-origin'
+    ? typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : null
+    : (process.env.EXPO_PUBLIC_API_URL ?? null);
+
 /** URL publique de l'API (aucun secret embarqué dans l'application). */
 export const API_URL: string = (
-  process.env.EXPO_PUBLIC_API_URL ??
+  fromEnv ??
   (typeof configured === 'string' && configured ? configured : null) ??
   sameHostApi() ??
   'http://localhost:4000'

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "app": "node scripts/app.mjs",
+    "build:web-host": "node scripts/build-web-host.mjs",
     "build": "pnpm -r --filter ./packages/** --filter ./apps/api run build",
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm -r run lint",

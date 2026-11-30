@@ -24,6 +24,7 @@ import type { InstallationRepository } from '../store/types';
 import type { StatusStore } from '../sync/status';
 import { CircuitOpenError } from '../lib/circuit-breaker';
 import { ProviderError } from '../lib/retry';
+import { createWebHandler } from './web';
 
 export interface ServerDeps {
   env: Env;
@@ -172,11 +173,13 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       .status(500)
       .send({ error: { code: 'internal', message: 'Erreur interne', requestId } });
   });
-  app.setNotFoundHandler((req, reply) =>
-    reply
+  const serveWeb = env.WEB_DIST_DIR ? createWebHandler(env.WEB_DIST_DIR) : null;
+  app.setNotFoundHandler(async (req, reply) => {
+    if (serveWeb && (await serveWeb(req, reply))) return reply;
+    return reply
       .status(404)
-      .send({ error: { code: 'not_found', message: 'Route inconnue', requestId: String(req.id) } }),
-  );
+      .send({ error: { code: 'not_found', message: 'Route inconnue', requestId: String(req.id) } });
+  });
 
   // --- Santé ------------------------------------------------------------------------------------
   app.get('/health/live', async () => ({ ok: true }));

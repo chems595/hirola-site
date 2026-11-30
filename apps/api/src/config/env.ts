@@ -48,6 +48,11 @@ const schema = z.object({
   REDIS_URL: z.string().optional(),
 
   CORS_ORIGINS: z.string().default('http://localhost:8081,http://localhost:19006'),
+  /**
+   * Dossier de la version Web à servir depuis l'API (hébergement personnel : `apps/api/web`,
+   * produit par `pnpm build:web-host`). Absent = API seule.
+   */
+  WEB_DIST_DIR: z.string().min(1).optional(),
   TRUST_PROXY: bool.default(false),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(300),
 

@@ -87,7 +87,9 @@ const config: ExpoConfig = {
   extra: {
     appEnv: APP_ENV,
     // Absent en développement : l'app réutilise l'adresse de l'ordinateur qui sert Expo (voir src/lib/config.ts).
-    ...(process.env.EXPO_PUBLIC_API_URL ? { apiUrl: process.env.EXPO_PUBLIC_API_URL } : {}),
+    ...(process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_API_URL !== 'same-origin'
+      ? { apiUrl: process.env.EXPO_PUBLIC_API_URL }
+      : {}),
     // Renseigné par `eas init` (identifiant de projet EAS, non secret).
     eas: { projectId: process.env.EAS_PROJECT_ID },
   },

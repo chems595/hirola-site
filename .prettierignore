@@ -5,3 +5,4 @@ coverage
 apps/mobile/dist
 pnpm-lock.yaml
 docs
+apps/api/web

@@ -1,0 +1,39 @@
+# Hébergement personnel sur Render (offre gratuite) : un seul service sert l'API ET l'application Web.
+# Créé depuis Render : New → Blueprint → ce dépôt, branche claude/football-app-project-j8qldk.
+# La clé API-Football est demandée par Render à la création (champ API_FOOTBALL_KEY) : jamais dans le dépôt.
+services:
+  - type: web
+    name: projet-football
+    runtime: node
+    plan: free
+    branch: claude/football-app-project-j8qldk
+    autoDeploy: true
+    buildCommand: npx --yes pnpm@10.28.0 install --frozen-lockfile --filter @pf/api... && npx --yes pnpm@10.28.0 --filter @pf/api build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: API_FOOTBALL_KEY
+        sync: false
+      - key: DATA_PROVIDER
+        value: api-football
+      # Offre gratuite API-Football : 100 requêtes par jour, synchronisation économe.
+      - key: SYNC_PROFILE
+        value: free
+      - key: API_FOOTBALL_DAILY_QUOTA
+        value: '100'
+      - key: API_FOOTBALL_PER_MINUTE
+        value: '10'
+      # Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions
+      - key: API_FOOTBALL_LEAGUES
+        value: 61,39,140,135,78,2
+      # Logos et photos du fournisseur : usage privé uniquement.
+      - key: SHOW_PROVIDER_IMAGES
+        value: 'true'
+      - key: WEB_DIST_DIR
+        value: apps/api/web
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: LOG_LEVEL
+        value: warn
