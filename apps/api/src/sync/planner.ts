@@ -34,6 +34,8 @@ export interface SyncIntervals {
   todayMs: number;
   adjacentDaysMs: number;
   weekAheadMs: number;
+  /** Jours synchronisés à l'avance au-delà de demain (défaut 6). */
+  weekAheadDays?: number;
   /** Réconciliation post-match : détails re-téléchargés pendant cette fenêtre. */
   reconcileWindowMs: number;
   reconcileEveryMs: number;
@@ -51,6 +53,8 @@ export const FREE_PLAN_INTERVALS: SyncIntervals = {
   todayMs: 90 * 60_000,
   adjacentDaysMs: 12 * 3_600_000,
   weekAheadMs: 24 * 3_600_000,
+  // L'offre gratuite n'ouvre que la veille, le jour même et le lendemain.
+  weekAheadDays: 1,
   reconcileWindowMs: 60 * 60_000,
   reconcileEveryMs: 30 * 60_000,
 };
@@ -104,7 +108,8 @@ export function planSync(
   due(today, intervals.todayMs);
   due(addDays(today, -1), intervals.adjacentDaysMs);
   due(addDays(today, 1), intervals.adjacentDaysMs);
-  for (let d = 2; d <= 6; d++) due(addDays(today, d), intervals.weekAheadMs);
+  for (let d = 2; d <= (intervals.weekAheadDays ?? 6); d++)
+    due(addDays(today, d), intervals.weekAheadMs);
 
   // --- Direct ------------------------------------------------------------------------------------
   const nowMs = now.getTime();

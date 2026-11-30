@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { planSync, slowdownFor, type PlannerMatch } from '../../src/sync/planner';
+import {
+  FREE_PLAN_INTERVALS,
+  planSync,
+  slowdownFor,
+  type PlannerMatch,
+} from '../../src/sync/planner';
 
 const now = new Date('2026-11-29T20:30:00Z');
 const m = (o: Partial<PlannerMatch>): PlannerMatch => ({
@@ -27,6 +32,16 @@ const fresh = {
 };
 
 describe('planSync', () => {
+  it('offre gratuite : uniquement la veille, le jour même et le lendemain', () => {
+    const empty = { lastLiveFetchAt: null, lastDayFetchAt: {} };
+    expect(planSync(now, [], empty, 1, FREE_PLAN_INTERVALS).fetchDays.sort()).toEqual([
+      '2026-11-28',
+      '2026-11-29',
+      '2026-11-30',
+    ]);
+    expect(planSync(now, [], empty, 1).fetchDays).toHaveLength(8); // veille → J+6
+  });
+
   it('aucun match en direct ni imminent ⇒ pas d’appel live', () => {
     expect(planSync(now, [m({})], fresh, 1).fetchLive).toBe(false);
   });

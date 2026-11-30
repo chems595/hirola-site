@@ -109,6 +109,36 @@ describe('ApiFootballProvider transport', () => {
     expect(await p.getLiveMatches()).toHaveLength(1); // les demandes autorisées passent toujours
   });
 
+  it('offre gratuite : dates hors fenêtre refusées sans requête, fenêtre apprise du message', async () => {
+    const now = () => new Date('2026-11-30T12:00:00Z');
+    const { p, calls } = provider(
+      [
+        ok([afFixture()]),
+        () =>
+          new Response(
+            JSON.stringify({
+              errors: {
+                plan: 'Free plans do not have access to this date, try from 2026-11-30 to 2026-11-30.',
+              },
+              response: [],
+            }),
+            { status: 200 },
+          ),
+        ok([afFixture()]),
+      ],
+      { freePlan: true, now },
+    );
+    expect(await p.getMatchesByUtcDate('2026-11-30')).toHaveLength(1);
+    await expect(p.getMatchesByUtcDate('2026-12-03')).rejects.toMatchObject({ kind: 'plan' });
+    expect(calls).toHaveLength(1); // aucune requête gaspillée
+    // Le fournisseur annonce une fenêtre plus étroite : elle est retenue.
+    await expect(p.getMatchesByUtcDate('2026-12-01')).rejects.toMatchObject({ kind: 'plan' });
+    expect(calls).toHaveLength(2);
+    await expect(p.getMatchesByUtcDate('2026-12-01')).rejects.toMatchObject({ kind: 'plan' });
+    expect(calls).toHaveLength(2);
+    expect(await p.getMatchesByUtcDate('2026-11-30')).toHaveLength(1);
+  });
+
   it('refuse un identifiant d’un autre fournisseur', async () => {
     const { p } = provider([ok([])]);
     await expect(p.getMatchDetails(['m_demo_x'])).rejects.toBeInstanceOf(ProviderError);

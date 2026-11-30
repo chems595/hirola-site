@@ -58,7 +58,16 @@ export interface ApiFootballOptions {
   now?: () => Date;
   /** Requêtes du jour réservées à la synchronisation (fiches à la demande refusées en dessous). */
   coldReserve?: number;
+  /**
+   * Offre gratuite : seules quelques dates autour d'aujourd'hui sont ouvertes (veille → lendemain).
+   * Les autres dates sont refusées localement, sans consommer de requête.
+   */
+  freePlan?: boolean;
 }
+
+const DAY_MS = 86_400_000;
+const dayOffset = (from: string, to: string): number =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 const P = 'api-football' as const;
 
@@ -72,12 +81,15 @@ export class ApiFootballProvider implements FootballDataProvider {
   private readonly now: () => Date;
   private readonly leagueFilter: Set<string> | null;
   private readonly seasonByLeague = new Map<string, number>();
+  /** Fenêtre de dates ouverte par l'offre, en jours relatifs à aujourd'hui (UTC). */
+  private dateWindow: { from: number; to: number } | null;
 
   constructor(private readonly opts: ApiFootballOptions) {
     this.limiter = new ProviderRateLimiter(opts.perMinute, opts.dailyQuota);
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.sleep = opts.sleep ?? defaultSleep;
     this.now = opts.now ?? (() => new Date());
+    this.dateWindow = opts.freePlan ? { from: -1, to: 1 } : null;
     this.leagueFilter = opts.leagues.length ? new Set(opts.leagues) : null;
   }
 
@@ -136,6 +148,12 @@ export class ApiFootballProvider implements FootballDataProvider {
           const errs = Array.isArray(body.errors) ? body.errors : Object.values(body.errors ?? {});
           if (errs.length) {
             const msg = errs.map(String).join('; ');
+            // « …try from 2026-11-29 to 2026-12-01. » : on retient la fenêtre réellement ouverte.
+            const win = /try from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/i.exec(msg);
+            if (win?.[1] && win[2]) {
+              const today = this.now().toISOString().slice(0, 10);
+              this.dateWindow = { from: dayOffset(today, win[1]), to: dayOffset(today, win[2]) };
+            }
             // Ex. { plan: "Free plans do not have access to this season, try from … to …" }
             const kind =
               errKeys.includes('plan') || /free plan|plans? do(es)? not have access/i.test(msg)
@@ -207,6 +225,15 @@ export class ApiFootballProvider implements FootballDataProvider {
   }
 
   async getMatchesByUtcDate(date: string): Promise<Match[]> {
+    if (this.dateWindow) {
+      const offset = dayOffset(this.now().toISOString().slice(0, 10), date);
+      if (offset < this.dateWindow.from || offset > this.dateWindow.to)
+        throw new ProviderError(
+          'Date hors de la fenêtre ouverte par l’offre du fournisseur',
+          'plan',
+          null,
+        );
+    }
     const res = await this.request<AfFixture>('/fixtures', { date, timezone: 'UTC' });
     const at = this.now();
     return res.response.filter((f) => this.keep(f)).map((f) => mapFixture(f, at));

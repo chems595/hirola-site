@@ -57,6 +57,7 @@ export function createProvider(env: Env): FootballDataProvider {
       dailyQuota: env.API_FOOTBALL_DAILY_QUOTA,
       perMinute: env.API_FOOTBALL_PER_MINUTE,
       coldReserve: env.COLD_REQUEST_RESERVE,
+      freePlan: env.SYNC_PROFILE === 'free',
       leagues: env.API_FOOTBALL_LEAGUES.split(',')
         .map((s) => s.trim())
         .filter(Boolean),
