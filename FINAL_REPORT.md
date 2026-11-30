@@ -77,33 +77,41 @@ Vérifiées par exécution (tests automatisés et/ou utilisation réelle dans un
 - États d'erreur explicites (serveur injoignable, fournisseur en panne, introuvable, hors-ligne).
 - Mode quasi-production vérifié : bundle de production + PostgreSQL + Redis + worker séparé + migrations.
 - Garde-fous : refus de démarrer en production avec des données de démonstration, sans base/Redis, avec un CORS permissif.
+- **Ajouts du 30/11/2026** (vérifiés par tests et captures) :
+  - **Joueurs visibles partout** : figures illustrées (maillot du club avec motif, numéro, coiffure, carnation) sur le terrain, les fiches joueur, les effectifs, le classement et le mercato ; visages neutres pour les vrais joueurs (aucune ressemblance générée) ; photos du fournisseur en option privée ; **jamais deux équipes de la même couleur** sur le terrain (tenue alternative des visiteurs).
+  - **Actualités** : onglet dédié mêlant **vrais articles de presse** (flux RSS BBC Sport vérifié en réel : titre, chapô, lien) et résumés automatiques construits uniquement depuis les données de match ; filtres et localisation en 7 langues.
+  - **Fidélisation** : parcours d'accueil (compétitions puis équipes), résumé du matin en notification (9 h locale, une fois par jour, heures calmes), mercato des équipes favorites, carte de score partageable en image, proposition Premium discrète (après 7 jours et 3 favoris, au plus tous les 14 jours).
+  - **Monétisation encadrée** (désactivée par défaut, bloquée en production sans confirmation de conformité) : emplacements publicitaires non personnalisés et plafonnés, aucun interstitiel, aucune annonce en plein match en direct ; écran Premium conforme (prix, renouvellement, restauration, gestion) ; thème aux couleurs du club pour les abonnés.
+  - **Pages légales et licences** dans l'app (textes provisoires signalés comme tels).
 
 ## 8. Fonctionnalités incomplètes ou non validées
 
-| Élément                                                                                                             | État                                                                                    | Raison                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Données réelles**                                                                                                 | Adaptateur API-Football implémenté et testé sur charges synthétiques conformes à la doc | Aucune clé ni contrat ; points à confirmer en réel listés (`DATA_PROVIDER_COMPARISON.md` §4) |
-| Second fournisseur, résolution de conflits branchée                                                                 | Fonction `resolveField` + table prêtes                                                  | Pas de second fournisseur sous contrat                                                       |
-| Notifications push sur appareil                                                                                     | Code client (permission opt-in, jeton, liens profonds) + serveur prêts                  | Nécessite un build EAS, un projet Expo et des appareils réels                                |
-| Builds iOS / Android                                                                                                | Configuration prête (`app.config.ts`, `eas.json`, icônes, splash, Privacy Manifest)     | Comptes Apple/Google/Expo requis — **aucune publication effectuée**                          |
-| Mesures sur appareil (démarrage, FPS, batterie)                                                                     | Non mesurées                                                                            | Pas d'appareil ni de simulateur dans cet environnement                                       |
-| Image Docker                                                                                                        | Dockerfile écrit ; étapes équivalentes vérifiées hors Docker                            | Pas de démon Docker dans l'environnement                                                     |
-| Espace mercato global, rumeurs, Live Activities, widgets, cartes partageables en image, comptes, Premium, publicité | Planifiés (`ROADMAP.md`)                                                                | Hors MVP / gates juridiques                                                                  |
-| Écran « Licences » dans l'app, pages légales accessibles in-app                                                     | À faire                                                                                 | Textes à valider par un juriste                                                              |
+| Élément                                                             | État                                                                                                         | Raison                                                                                                                                                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Données réelles**                                                 | Adaptateur API-Football prêt, avec un profil « offre gratuite » (100 requêtes/jour, réserve pour les fiches) | **Clé non fournie à cette session** : aucun appel réel n'a pu être fait ; l'offre gratuite peut limiter les saisons accessibles (à vérifier dès l'ajout de la clé). Diffusion publique : accord écrit requis |
+| Second fournisseur, résolution de conflits branchée                 | Fonction `resolveField` + table prêtes                                                                       | Pas de second fournisseur sous contrat                                                                                                                                                                       |
+| Notifications push sur appareil                                     | Code client (permission opt-in, jeton, liens profonds) + serveur prêts                                       | Nécessite un build EAS, un projet Expo et des appareils réels                                                                                                                                                |
+| Builds iOS / Android                                                | Configuration prête (`app.config.ts`, `eas.json`, icônes, splash, Privacy Manifest)                          | Comptes Apple/Google/Expo requis — **aucune publication effectuée**                                                                                                                                          |
+| Mesures sur appareil (démarrage, FPS, batterie)                     | Non mesurées                                                                                                 | Pas d'appareil ni de simulateur dans cet environnement                                                                                                                                                       |
+| Image Docker                                                        | Dockerfile écrit ; étapes équivalentes vérifiées hors Docker                                                 | Pas de démon Docker dans l'environnement                                                                                                                                                                     |
+| Rumeurs, Live Activities, widgets, comptes                          | Planifiés (`ROADMAP.md`)                                                                                     | Hors périmètre actuel / gates juridiques                                                                                                                                                                     |
+| Publicité (AdMob) et Premium (RevenueCat) **en conditions réelles** | Code complet, testé par règles et sur le Web (pas de faux paiement)                                          | Nécessite un _development build_, des comptes AdMob/RevenueCat/stores et la levée des gates G15/G17                                                                                                          |
+| Partage de la carte de score en image                               | Code prêt (capture + feuille de partage native)                                                              | Non testable sur le Web ni sans appareil ; repli automatique sur le partage texte                                                                                                                            |
+| Textes légaux in-app                                                | Écran « Informations légales » et licences en place                                                          | Textes provisoires à valider par un juriste                                                                                                                                                                  |
 
-## 9. Résultats des tests exécutés (29/11/2026, tous réellement exécutés)
+## 9. Résultats des tests exécutés (mis à jour le 30/11/2026, tous réellement exécutés)
 
-| Suite                                                                                                                                                                | Commande                                           | Résultat    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------- |
-| Domaine (diff, fuseaux, regroupement, fraîcheur, conflits)                                                                                                           | `pnpm test`                                        | **42 / 42** |
-| API unitaires (mapping fournisseur, transport, planificateur, résilience, pipeline, HTTP, WebSocket, config, démo)                                                   | `pnpm test`                                        | **62 / 62** |
-| Mobile (parité i18n ×7, client WebSocket, règles d'affichage, cache temps réel)                                                                                      | `pnpm test`                                        | **21 / 21** |
-| Intégration **PostgreSQL 16 + Redis réels** (migrations, transactions, rollback, outbox concurrente, cascade RGPD, rétention, bus inter-processus, verrou de leader) | `pnpm test:integration`                            | **7 / 7**   |
-| E2E Playwright (10 parcours × mobile sombre + bureau clair, dont pannes serveur/fournisseur)                                                                         | `pnpm --filter @pf/e2e test`                       | **20 / 20** |
-| Typecheck strict (3 paquets), ESLint (3 paquets), Prettier                                                                                                           | `pnpm typecheck && pnpm lint && pnpm format:check` | **OK**      |
-| Build API, export Web                                                                                                                                                | `pnpm --filter @pf/api build`, `export:web`        | **OK**      |
+| Suite                                                                                                                                                                                            | Commande                                           | Résultat    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | ----------- |
+| Domaine (diff, fuseaux, regroupement, fraîcheur, conflits, couleurs de maillot)                                                                                                                  | `pnpm test`                                        | **48 / 48** |
+| API unitaires (mapping fournisseur, transport et quota, planificateur, résilience, pipeline, HTTP, WebSocket, config, démo, actualités, monétisation, résumé du matin)                           | `pnpm test`                                        | **79 / 79** |
+| Mobile (parité i18n ×7, client WebSocket, règles d'affichage, cache temps réel, règles publicitaires, droits Premium)                                                                            | `pnpm test`                                        | **27 / 27** |
+| Intégration **PostgreSQL 16 + Redis réels** (migrations, transactions, rollback, outbox concurrente, cascade RGPD, rétention, bus inter-processus, verrou de leader, abonnés du résumé du matin) | `pnpm test:integration`                            | **8 / 8**   |
+| E2E Playwright (16 parcours × mobile sombre + bureau clair : pannes, accueil, actualités, Premium, mercato, mentions légales)                                                                    | `pnpm --filter @pf/e2e test`                       | **32 / 32** |
+| Typecheck strict (3 paquets), ESLint (3 paquets), Prettier                                                                                                                                       | `pnpm typecheck && pnpm lint && pnpm format:check` | **OK**      |
+| Build API, export Web                                                                                                                                                                            | `pnpm --filter @pf/api build`, `export:web`        | **OK**      |
 
-**Total : 152 tests automatisés verts.**
+**Total : 194 tests automatisés verts.**
 
 Performances mesurées (machine de développement, **API + synchronisation dans le même processus sur un cœur**, journée « stress » de 480 matchs, `apps/api/scripts/bench.ts`) :
 
@@ -119,7 +127,7 @@ En production, le CDN (cache 5 s) et la séparation API/worker absorbent l'essen
 
 ## 10. Bugs connus
 
-Bugs **trouvés et corrigés** pendant la session (preuve par test) : notifications d'événements historiques au premier chargement des détails et risque d'attribution d'un but au mauvais buteur (**critique pour la fiabilité**) ; migrations introuvables dans le bundle de production ; collision d'identifiants de dégradé SVG (mauvaise couleur d'écusson sur le Web) ; bouton favori imbriqué dans la ligne (accessibilité/clic) ; amplification CPU de la liste du jour ; absence de limite de messages WebSocket.
+Bugs **trouvés et corrigés** pendant la session (preuve par test) : notifications d'événements historiques au premier chargement des détails et risque d'attribution d'un but au mauvais buteur (**critique pour la fiabilité**) ; migrations introuvables dans le bundle de production ; collision d'identifiants de dégradé SVG (mauvaise couleur d'écusson sur le Web) ; bouton favori imbriqué dans la ligne (accessibilité/clic) ; amplification CPU de la liste du jour ; absence de limite de messages WebSocket. Le 30/11/2026 : boucle de rendu qui faisait planter l'écran Premium (trouvée par les tests E2E) ; deux équipes affichées dans la même couleur sur le terrain.
 
 Connus et **ouverts** :
 
@@ -176,7 +184,7 @@ EXPO_PUBLIC_API_URL=http://localhost:4000 pnpm dev:mobile  # « w » Web, « i �
 2. Brancher les données réelles (Phase 1 de `ROADMAP.md`) et **retirer toute donnée de démonstration** (la config de production le refuse déjà).
 3. Héberger l'API (UE), domaine, TLS, URL de politique de confidentialité et de support.
 4. Compléter `docs/legal/APP_STORE_COMPLIANCE.md` : App Privacy (Apple) et Data safety (Google) **conformes au fonctionnement réel** (jeton push + préférences uniquement, pas de suivi), classification d'âge, captures d'écran (iPhone 6,9″/6,5″, iPad, téléphones Android), description multilingue, coordonnées.
-5. Ajouter l'écran « Licences » et l'accès in-app aux mentions légales ; vérifier la suppression des données (exigence stores) — déjà implémentée côté app.
+5. ~~Ajouter l'écran « Licences » et l'accès in-app aux mentions légales~~ (fait le 30/11/2026, textes à valider) ; suppression des données (exigence stores) déjà implémentée côté app.
 6. Tests sur appareils réels (démarrage, FPS, batterie, réseau lent, notifications), bêta TestFlight + piste interne Play.
 7. `eas submit` vers App Store Connect et Google Play (piste interne puis production), revue des stores. **Aucune soumission n'a été faite.**
 
@@ -194,7 +202,9 @@ EXPO_PUBLIC_API_URL=http://localhost:4000 pnpm dev:mobile  # « w » Web, « i �
 
 ### Éléments nécessitant votre intervention
 
-- Choisir et contractualiser le(s) fournisseur(s) de données (aucun engagement pris).
+- **Ajouter la clé API-Football** (compte gratuit) : dans une session cloud, via les _Network secrets_ de l'environnement (hôte `v3.football.api-sports.io`, en-tête `x-apisports-key`) ; en local, `API_FOOTBALL_KEY` côté serveur avec `DATA_PROVIDER=api-football SYNC_PROFILE=free` (voir README).
+- Choisir et contractualiser le(s) fournisseur(s) de données pour une diffusion publique (aucun engagement pris).
 - Faire valider par un juriste/DPO : registres, textes légaux, gates, nom de marque (propositions : `docs/BRAND_NAMING.md` — non vérifiées juridiquement).
 - Créer les comptes Apple Developer, Google Play Console, Expo ; choisir l'hébergeur UE.
-- Décider de la stratégie de crash reporting (gate G9) et de monétisation (après AIPD).
+- Décider de la stratégie de crash reporting (gate G9) ; pour activer publicité et Premium : comptes AdMob et RevenueCat, produits dans les stores, AIPD, CGV, puis levée des gates G15/G17 (`docs/MONETIZATION_STRATEGY.md`).
+- Vérifier les conditions de réutilisation des flux d'actualités avant diffusion publique (gate G19).

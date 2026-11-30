@@ -189,3 +189,22 @@ Rappel : la **classification d'âge** du store est distincte du **public cible**
 | Google Play — User Data | https://support.google.com/googleplay/android-developer/answer/10144311 | Résultats de recherche |
 | Google — Play Age Signals API (07/2026) | https://android-developers.googleblog.com/2026/07/google-play-age-signals-api-safer-experiences.html | Résultats de recherche |
 | Expo — GDPR, sous-traitants | https://docs.expo.dev/regulatory-compliance/gdpr/ ; https://expo.dev/privacy/subprocessors | Résultats de recherche |
+
+---
+
+## Addendum — état au 30/11/2026
+
+> Les réponses du §4 restent valables **tant que la publicité et Premium sont désactivés** (réglage par défaut). Dès qu'ils sont activés dans un build soumis, appliquer ce qui suit (à revérifier sur la documentation des stores à la date de soumission).
+
+**Si la publicité est activée (AdMob, non personnalisée)**
+
+- Google Play — déclaration publicité : **« Contient des annonces »** (G6 change). Data safety : déclarer les données collectées et partagées par le SDK Google Mobile Ads (identifiants d'appareil, données d'interaction avec les annonces, diagnostics) pour publicité et prévention de la fraude, selon la documentation Google en vigueur.
+- Apple — App Privacy : déclarer les catégories collectées par le SDK (identifiants, données d'usage, diagnostics) **sans** « suivi » (tracking) puisque les annonces ne sont pas personnalisées et que l'IDFA n'est pas demandé. **Ne pas** afficher l'invite ATT tant qu'il n'y a pas de suivi. Inclure le manifeste de confidentialité fourni par le SDK.
+- Classification d'âge : répondre **« Oui »** à la question publicité (Apple) ; contenu publicitaire limité à `PG` dans le code et catégories sensibles bloquées dans la console AdMob.
+- Identifiants AdMob réels requis (`ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_BANNER_ID`) ; à défaut, le build utilise les identifiants **de test** Google, à ne jamais publier.
+
+**Si Premium est activé (A6, G10)**
+
+- Produits à créer dans App Store Connect et Google Play Console (mensuel, annuel, achat unique « sans pub à vie »), reliés à RevenueCat (entitlements `premium` et `no_ads`).
+- Présents dans l'app : bouton « Restaurer mes achats », lien « Gérer mon abonnement », texte de renouvellement automatique, lien vers les conditions. Manquent : CGV validées et URL publique des conditions et de la politique de confidentialité.
+- Fournir à la revue Apple un compte bac à sable et des notes expliquant où se trouve l'offre (Réglages → Premium).

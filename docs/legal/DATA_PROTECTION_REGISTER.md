@@ -239,3 +239,18 @@ Statut : **À faire** (nommer les responsables, tester la procédure par un exer
 - Apple, App privacy details — https://developer.apple.com/app-store/app-privacy-details/ — **page consultée**.
 - Cyber Resilience Act — https://commission.europa.eu/news-and-media/news/safer-and-more-secure-digital-products-2026-09-11_bg — via résultats de recherche.
 - Liste complète et limites : `LEGAL_COMPLIANCE_REGISTER.md`, section 5.
+
+---
+
+## Addendum — état au 30/11/2026
+
+> Complète le registre ; rien n'est retiré. À valider par le DPO.
+
+| N° | Traitement | Statut |
+| --- | --- | --- |
+| T1 | Notifications push : nouvelle catégorie « résumé du matin » (`daily_digest`). Mêmes données (suivis, langue, fuseau, heures calmes), aucune donnée supplémentaire. Désactivable dans les réglages. | Implémenté |
+| T2 | Préférences locales : ajout de l'état du parcours d'accueil, du thème de club Premium et de la date de la dernière proposition Premium. Restent sur l'appareil. | Implémenté |
+| T8 | Abonnements Premium : **code présent, désactivé par défaut**, activation en production bloquée sans confirmation de conformité. RevenueCat reçoit un identifiant d'achat anonyme et les reçus du store. DPA à signer, transfert États-Unis à encadrer. | Bloqué par gate G15 |
+| **T9** | **Publicité (AdMob)** — **code présent, désactivé par défaut**. Annonces non personnalisées ; même non personnalisées, le SDK accède au terminal (identifiants, adresse IP, données de diffusion, prévention de la fraude, plafonnement) : **consentement préalable requis dans l'UE (art. 82 loi I&L)**, recueilli par la CMP UMP de Google, avec lien « Choix publicitaires » dans les réglages. Google : rôle (sous-traitant ou responsable conjoint/indépendant) à qualifier. | Bloqué par gate G17 — **AIPD à réaliser avant activation** |
+
+Conclusion §3.3 inchangée pour le périmètre actuel **sans** publicité ni Premium actifs. L'activation de T8 ou T9 déclenche la réévaluation prévue au point 3 (nouvelle analyse de seuil ; AIPD probable pour T9, des mineurs pouvant utiliser l'app).

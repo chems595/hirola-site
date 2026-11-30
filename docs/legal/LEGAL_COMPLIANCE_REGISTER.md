@@ -149,3 +149,23 @@ Date de consultation : **29/11/2026** pour toutes les sources. Mode de consultat
 | S36 | RevenueCat — DPA (version 2026-06) | https://revenuecat.com/dpa-2026-06/ | Recherche (titre uniquement) |
 
 **Limites de la recherche** : les domaines `vie-publique.fr` et `support.google.com` étaient inaccessibles depuis l'environnement de rédaction ; Légifrance, EUR-Lex, CURIA et cnil.fr n'ont pas été lus directement. Toutes les références marquées « Recherche » ou « Non consultée » doivent être relues dans leur version officielle par le juriste avant validation.
+
+---
+
+## Addendum — état au 30/11/2026 (monétisation, actualités, fidélisation)
+
+> Ce qui suit **complète** les sections précédentes ; rien n'est retiré. Ce n'est pas un avis juridique : chaque point reste à valider par un juriste.
+
+**Faits modifiés** (§1, points 5 et 6) : la publicité (AdMob, annonces **non personnalisées**, classement de contenu `PG`, consentement via le module UMP de Google) et Premium (achats intégrés via RevenueCat) sont **désormais présents dans le code**, mais **désactivés par défaut**. En production, l'API **refuse** de les activer sans `ADS_COMPLIANCE_CONFIRMED=true` ou `PREMIUM_COMPLIANCE_CONFIRMED=true` (garde codée et testée : `apps/api/src/services/monetization.ts`). Aucun interstitiel au lancement ; aucune annonce dans un match en direct.
+
+| Réf. | Changement | Statut |
+| --- | --- | --- |
+| R17 Publicité | Passe de « non applicable » à **applicable, bloquée par gate**. Préalables inchangés : AIPD, CMP conforme CNIL, mineurs, exclusions d'annonceurs. **À configurer manuellement dans la console AdMob** : blocage des catégories jeux d'argent, alcool, rencontres, politique. | Gate G17 **ouvert** |
+| R18 Premium | Écran conforme aux exigences connues : prix TTC indicatifs et prix définitif du store, renouvellement et résiliation expliqués, « Restaurer », lien « Gérer mon abonnement », aucun compte à rebours, aucune case pré-cochée, aucune activation sans achat. CGV et validation juriste manquantes. | Gate G15 **ouvert** |
+| **R32** Actualités externes (RSS) | Seuls titre, chapô fourni et lien sont repris, l'article reste chez l'éditeur, la source est affichée. **Les conditions de réutilisation de chaque flux sont à vérifier** avant diffusion publique (un flux public n'emporte pas licence d'usage commercial). Flux configurables (`NEWS_FEEDS`) et désactivables. | **À valider (juriste)** — gate G19 |
+| **R33** Images du fournisseur | `SHOW_PROVIDER_IMAGES` (logos, photos) réservé à un usage privé ; l'API refuse de démarrer en production sans `IMAGE_RIGHTS_CONFIRMED=true`. Sinon : écussons et figures originaux, sans ressemblance avec des personnes réelles (visages neutres pour les vrais joueurs). | Garde codée ; droits à obtenir si activé |
+| **R34** Résumés générés depuis les données | Phrases construites uniquement à partir de champs du fournisseur (score, buteurs) et marquées « Résumé automatique ». Aucune donnée inventée. Couvert par la licence de données à confirmer (R1). | Dépend de R1 |
+| **R35** Cartes de score partagées en image | Reprennent des données du fournisseur hors de l'app : vérifier que la licence autorise cette diffusion par les utilisateurs. | **À valider (juriste)** |
+| **R36** Résumé du matin (push) | Une notification par jour au plus, après 9 h locale, heures calmes respectées, catégorie désactivable ; aucune donnée nouvelle collectée. | Couvert par T1 |
+
+Gate ajouté : **G19 — Actualités externes** : autorisation ou conditions de réutilisation écrites pour chaque flux activé en production. Responsable : juriste. Statut : **Ouvert**.
