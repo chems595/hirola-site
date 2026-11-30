@@ -2,7 +2,7 @@
  * Terrain graphique : placement des titulaires selon la grille FOURNIE par la source.
  * Sans grille complète, le terrain n'est pas dessiné (aucune position inventée).
  */
-import type { LineupPlayer, MatchLineups, TeamLineup } from '@pf/domain';
+import { resolveAwayKit, type LineupPlayer, type MatchLineups, type TeamLineup } from '@pf/domain';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
@@ -57,6 +57,13 @@ export function Pitch({
     ...positions(lineups.home, 'bottom').map((x) => ({ ...x, side: 'home' as const })),
   ];
   const line = c.pitchLine;
+  // Tenue réellement portée si la source la fournit ; sinon, couleurs du club avec
+  // tenue alternative pour les visiteurs en cas de confusion (comme sur un vrai terrain).
+  const homeKit = kitFor(lineups.home.team, lineups.home.kit ?? null);
+  const outfield = {
+    home: homeKit,
+    away: lineups.away.kit ?? resolveAwayKit(homeKit, kitFor(lineups.away.team)),
+  };
   return (
     <View
       onLayout={onLayout}
@@ -163,12 +170,11 @@ export function Pitch({
                   }}
                 >
                   <PlayerFigure
-                    kit={kitFor(
-                      lineups[side].team,
+                    kit={
                       isKeeper
-                        ? (lineups[side].goalkeeperKit ?? null)
-                        : (lineups[side].kit ?? null),
-                    )}
+                        ? kitFor(lineups[side].team, lineups[side].goalkeeperKit ?? null)
+                        : outfield[side]
+                    }
                     number={p.number}
                     size={size}
                     illustration={p.player.illustration ?? null}

@@ -1,4 +1,4 @@
-import { isTerminal, MATCH_STATUSES } from '@pf/domain';
+import { isTerminal, kitsClash, MATCH_STATUSES } from '@pf/domain';
 import { describe, expect, it } from 'vitest';
 import { DemoProvider } from '../../src/providers/demo/provider';
 import { roundRobinPairs } from '../../src/providers/demo/schedule';
@@ -27,6 +27,18 @@ describe('DemoProvider', () => {
     expect(await q.getMatchesByUtcDate('2026-11-29')).toEqual(
       await p.getMatchesByUtcDate('2026-11-29'),
     );
+  });
+
+  it('compositions : jamais deux équipes dans des couleurs qui se confondent', async () => {
+    const ms = await p.getMatchesByUtcDate('2026-11-28');
+    const details = await p.getMatchDetails(ms.map((m) => m.id));
+    let checked = 0;
+    for (const d of details) {
+      if (!d.lineups) continue;
+      checked++;
+      expect(kitsClash(d.lineups.home.kit!, d.lineups.away.kit!)).toBe(false);
+    }
+    expect(checked).toBeGreaterThan(20);
   });
 
   it('marqué démo et sans valeurs marchandes inventées', async () => {

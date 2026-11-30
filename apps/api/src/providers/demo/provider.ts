@@ -24,6 +24,7 @@ import {
   type TeamRef,
   type TopScorerRow,
   type Transfer,
+  resolveAwayKit,
 } from '@pf/domain';
 import type {
   CompetitionWithCoverage,
@@ -385,9 +386,14 @@ export class DemoProvider implements FootballDataProvider {
         number: '#FFFFFF',
         pattern: 'plain' as const,
       };
+      // Visiteurs : tenue alternative si les couleurs se confondent avec celles des locaux.
+      const kit =
+        key === 'away'
+          ? resolveAwayKit(this.universe.teams.get(f.homeId)!.kit, team.kit)
+          : team.kit;
       return {
         team: this.teamRef(team),
-        kit: team.kit,
+        kit,
         goalkeeperKit: gk,
         formation: lu.formation,
         coach: { id: `${team.id}_coach`, name: team.coach, photoUrl: null },

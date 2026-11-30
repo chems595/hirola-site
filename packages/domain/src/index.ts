@@ -8,3 +8,4 @@ export * from './grouping';
 export * from './freshness';
 export * from './resolution';
 export * from './api-contract';
+export * from './kit';

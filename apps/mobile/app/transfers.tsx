@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { api } from '@/api/client';
-import { Crest } from '@/components/ui/Crest';
+import { kitFor, PlayerFigure } from '@/components/ui/PlayerFigure';
 import { DataBanner } from '@/components/ui/DataBanner';
 import { Press } from '@/components/ui/Pressable';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -75,15 +75,14 @@ export default function TransfersScreen() {
                     borderBottomColor: c.border,
                   }}
                 >
-                  {mine ? (
-                    <Crest
-                      name={mine.name}
-                      code={mine.code}
-                      color={mine.color}
-                      logoUrl={mine.logoUrl}
-                      size={26}
-                    />
-                  ) : null}
+                  <PlayerFigure
+                    kit={kitFor(tr.to ?? mine)}
+                    size={30}
+                    hideNumber
+                    illustration={tr.player.illustration ?? null}
+                    photoUrl={tr.player.photoUrl}
+                    accessibilityLabel={tr.player.name}
+                  />
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong" numberOfLines={1}>
                       {tr.player.name}
