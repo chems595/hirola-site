@@ -14,6 +14,13 @@ services:
     envVars:
       - key: NODE_VERSION
         value: '22'
+      # Render force NODE_ENV=production. Cette instance est PERSONNELLE et non publique :
+      # les garde-fous du lancement public (base, Redis, push, droits images) ne s'y appliquent pas.
+      # Pour un vrai lancement : NODE_ENV=production + base, Redis et licences (voir FINAL_REPORT.md).
+      - key: NODE_ENV
+        value: development
+      - key: APP_ENV
+        value: local
       - key: API_FOOTBALL_KEY
         sync: false
       - key: DATA_PROVIDER
