@@ -21,6 +21,8 @@ export class CircuitBreaker {
     private readonly failureThreshold = 5,
     private readonly cooldownMs = 30_000,
     private readonly now: () => number = Date.now,
+    /** Seules ces erreurs comptent comme des pannes (par défaut : toutes). */
+    private readonly isFailure: (err: unknown) => boolean = () => true,
   ) {}
 
   get state(): CircuitState {
@@ -44,6 +46,12 @@ export class CircuitBreaker {
       this.openedAt = null;
       return result;
     } catch (err) {
+      if (!this.isFailure(err)) {
+        // Le fournisseur a répondu (refus métier) : il n'est pas en panne.
+        this.failures = 0;
+        this.openedAt = null;
+        throw err;
+      }
       this.failures++;
       if (state === 'half_open' || this.failures >= this.failureThreshold)
         this.openedAt = this.now();

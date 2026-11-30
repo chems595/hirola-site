@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TtlCache } from '../../src/lib/cache';
 import { CircuitBreaker, CircuitOpenError } from '../../src/lib/circuit-breaker';
 import { ProviderRateLimiter } from '../../src/lib/rate-limiter';
-import { backoffDelay, ProviderError, withRetry } from '../../src/lib/retry';
+import { backoffDelay, isProviderOutage, ProviderError, withRetry } from '../../src/lib/retry';
 
 describe('retry', () => {
   it('backoff exponentiel plafonné', () => {
@@ -63,6 +63,27 @@ describe('CircuitBreaker', () => {
     t = 1001;
     expect(cb.state).toBe('half_open');
     expect(await cb.exec(async () => 1)).toBe(1);
+    expect(cb.state).toBe('closed');
+  });
+
+  it('les refus « métier » (offre, clé, paramètre) ne sont pas des pannes', async () => {
+    let t = 0;
+    const cb = new CircuitBreaker(2, 1000, () => t, isProviderOutage);
+    const refuse = (kind: ProviderError['kind'], status: number | null = 200) =>
+      cb.exec(async () => {
+        throw new ProviderError('refus', kind, status);
+      });
+    for (let i = 0; i < 5; i++) await expect(refuse('plan')).rejects.toBeInstanceOf(ProviderError);
+    await expect(refuse('auth', 403)).rejects.toBeInstanceOf(ProviderError);
+    await expect(refuse('http', 400)).rejects.toBeInstanceOf(ProviderError);
+    expect(cb.state).toBe('closed');
+    // Une vraie panne ouvre toujours le disjoncteur…
+    await expect(refuse('network', null)).rejects.toBeInstanceOf(ProviderError);
+    await expect(refuse('http', 503)).rejects.toBeInstanceOf(ProviderError);
+    expect(cb.state).toBe('open');
+    // …et une réponse, même un refus, le referme dès la semi-ouverture.
+    t = 1001;
+    await expect(refuse('plan')).rejects.toBeInstanceOf(ProviderError);
     expect(cb.state).toBe('closed');
   });
 });

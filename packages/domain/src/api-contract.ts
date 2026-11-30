@@ -48,6 +48,7 @@ export interface ApiErrorBody {
       | 'unauthorized'
       | 'rate_limited'
       | 'provider_unavailable'
+      | 'not_in_plan'
       | 'internal';
     message: string;
     requestId: string;

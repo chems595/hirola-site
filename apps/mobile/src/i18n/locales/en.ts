@@ -71,6 +71,9 @@ const en: Messages = {
     reconnecting: 'Reconnecting to live…',
   },
   errors: {
+    notInPlanTitle: 'Not included in the free plan',
+    notInPlanBody:
+      'The data source doesn’t provide this with the free plan (for example other days or some pages). Today’s matches are still available.',
     offlineTitle: 'No connection',
     offlineBody: 'Check your internet connection. Data you already viewed is still available.',
     backendTitle: 'Server unreachable',

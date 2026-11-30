@@ -71,6 +71,9 @@ const pt: Messages = {
     reconnecting: 'A religar ao vivo…',
   },
   errors: {
+    notInPlanTitle: 'Não incluído no plano gratuito',
+    notInPlanBody:
+      'A fonte de dados não fornece esta informação no plano gratuito (por exemplo outros dias ou algumas fichas). Os jogos de hoje continuam disponíveis.',
     offlineTitle: 'Sem ligação',
     offlineBody: 'Verifique a sua ligação. Os dados já consultados continuam disponíveis.',
     backendTitle: 'Servidor inacessível',

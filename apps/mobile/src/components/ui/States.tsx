@@ -89,6 +89,11 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       title: t('errors.providerTitle'),
       body: t('errors.providerBody'),
     },
+    not_in_plan: {
+      icon: 'lock-closed-outline',
+      title: t('errors.notInPlanTitle'),
+      body: t('errors.notInPlanBody'),
+    },
     not_found: {
       icon: 'help-circle-outline',
       title: t('errors.notFoundTitle'),
@@ -117,7 +122,9 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       title={m.title}
       body={m.body}
       action={
-        onRetry && kind !== 'not_found' ? { label: t('common.retry'), onPress: onRetry } : undefined
+        onRetry && kind !== 'not_found' && kind !== 'not_in_plan'
+          ? { label: t('common.retry'), onPress: onRetry }
+          : undefined
       }
     />
   );

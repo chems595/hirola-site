@@ -152,6 +152,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply
         .status(404)
         .send({ error: { code: 'not_found', message: err.message, requestId } });
+    if (err instanceof ProviderError && err.kind === 'plan') {
+      // Donnée hors de l'offre souscrite auprès du fournisseur (ex. offre gratuite) : pas une panne.
+      return reply.status(403).send({
+        error: {
+          code: 'not_in_plan',
+          message: 'Donnée non incluse dans l’offre actuelle du fournisseur',
+          requestId,
+        },
+      });
+    }
     if (err instanceof ProviderError || err instanceof CircuitOpenError) {
       req.log.warn({ err: err.message }, 'provider unavailable');
       return reply.status(503).send({

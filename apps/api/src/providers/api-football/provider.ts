@@ -22,7 +22,13 @@ import {
 } from '@pf/domain';
 import { CircuitBreaker } from '../../lib/circuit-breaker';
 import { ProviderRateLimiter } from '../../lib/rate-limiter';
-import { isRetryableProviderError, ProviderError, withRetry, defaultSleep } from '../../lib/retry';
+import {
+  defaultSleep,
+  isProviderOutage,
+  isRetryableProviderError,
+  ProviderError,
+  withRetry,
+} from '../../lib/retry';
 import type {
   CompetitionWithCoverage,
   FootballDataProvider,
@@ -60,7 +66,7 @@ export class ApiFootballProvider implements FootballDataProvider {
   readonly id = P;
   readonly environment = 'live' as const;
   private readonly limiter: ProviderRateLimiter;
-  private readonly breaker = new CircuitBreaker(5, 30_000);
+  private readonly breaker = new CircuitBreaker(5, 30_000, Date.now, isProviderOutage);
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => Date;
@@ -125,14 +131,20 @@ export class ApiFootballProvider implements FootballDataProvider {
             throw new ProviderError('Réponse illisible', 'invalid_payload', res.status);
           }
           // API-Football renvoie parfois HTTP 200 avec un objet `errors` (clé invalide, quota…).
+          const errKeys =
+            body.errors && !Array.isArray(body.errors) ? Object.keys(body.errors) : [];
           const errs = Array.isArray(body.errors) ? body.errors : Object.values(body.errors ?? {});
           if (errs.length) {
             const msg = errs.map(String).join('; ');
-            const kind = /limit|quota|requests/i.test(msg)
-              ? 'quota'
-              : /token|key|subscription|access/i.test(msg)
-                ? 'auth'
-                : 'http';
+            // Ex. { plan: "Free plans do not have access to this season, try from … to …" }
+            const kind =
+              errKeys.includes('plan') || /free plan|plans? do(es)? not have access/i.test(msg)
+                ? 'plan'
+                : /limit|quota|requests/i.test(msg)
+                  ? 'quota'
+                  : /token|key|subscription|access/i.test(msg)
+                    ? 'auth'
+                    : 'http';
             throw new ProviderError(`Erreur fournisseur : ${msg}`, kind, res.status);
           }
           if (!Array.isArray(body.response))

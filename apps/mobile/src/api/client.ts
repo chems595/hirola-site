@@ -9,6 +9,7 @@ export type ApiErrorKind =
   | 'offline'
   | 'backend_unreachable'
   | 'provider_unavailable'
+  | 'not_in_plan'
   | 'not_found'
   | 'bad_request'
   | 'rate_limited'
@@ -63,11 +64,13 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 12_0
         ? 'not_found'
         : res.status === 429
           ? 'rate_limited'
-          : res.status === 503 && err?.code === 'provider_unavailable'
-            ? 'provider_unavailable'
-            : res.status >= 500
-              ? 'server'
-              : 'bad_request';
+          : err?.code === 'not_in_plan'
+            ? 'not_in_plan'
+            : res.status === 503 && err?.code === 'provider_unavailable'
+              ? 'provider_unavailable'
+              : res.status >= 500
+                ? 'server'
+                : 'bad_request';
     throw new ApiError(
       kind,
       err?.message ?? `HTTP ${res.status}`,

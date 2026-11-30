@@ -80,6 +80,9 @@ const ar: Messages & { home: Messages['home'] & Record<string, string> } = {
     reconnecting: 'جارٍ إعادة الاتصال بالبث المباشر…',
   },
   errors: {
+    notInPlanTitle: 'غير متاح في الخطة المجانية',
+    notInPlanBody:
+      'لا يوفّر مصدر البيانات هذه المعلومة في الخطة المجانية (مثل أيام أخرى أو بعض الصفحات). مباريات اليوم ما زالت متاحة.',
     offlineTitle: 'لا يوجد اتصال',
     offlineBody: 'تحقق من اتصالك بالإنترنت. البيانات التي اطلعت عليها ما زالت متاحة.',
     backendTitle: 'تعذر الوصول إلى الخادم',

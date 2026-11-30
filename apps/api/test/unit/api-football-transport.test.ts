@@ -91,6 +91,24 @@ describe('ApiFootballProvider transport', () => {
     expect(p.health().healthy).toBe(false);
   });
 
+  it('refus de l’offre gratuite ⇒ erreur « plan », sans retry, et le service n’est PAS coupé', async () => {
+    const planRefusal = () =>
+      new Response(
+        JSON.stringify({
+          errors: { plan: 'Free plans do not have access to this season, try from 2022 to 2024.' },
+          response: [],
+        }),
+        { status: 200 },
+      );
+    const responses = Array.from({ length: 8 }, () => planRefusal);
+    const { p, calls } = provider([...responses, ok([afFixture()])]);
+    for (let i = 0; i < 8; i++)
+      await expect(p.getLiveMatches()).rejects.toMatchObject({ kind: 'plan' });
+    expect(calls).toHaveLength(8); // aucun nouvel essai inutile
+    expect(p.health().healthy).toBe(true); // le disjoncteur reste fermé
+    expect(await p.getLiveMatches()).toHaveLength(1); // les demandes autorisées passent toujours
+  });
+
   it('refuse un identifiant d’un autre fournisseur', async () => {
     const { p } = provider([ok([])]);
     await expect(p.getMatchDetails(['m_demo_x'])).rejects.toBeInstanceOf(ProviderError);

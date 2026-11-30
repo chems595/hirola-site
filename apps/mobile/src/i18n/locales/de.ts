@@ -71,6 +71,9 @@ const de: Messages = {
     reconnecting: 'Live-Verbindung wird wiederhergestellt…',
   },
   errors: {
+    notInPlanTitle: 'Nicht im kostenlosen Tarif enthalten',
+    notInPlanBody:
+      'Die Datenquelle liefert dies im kostenlosen Tarif nicht (zum Beispiel andere Tage oder manche Seiten). Die heutigen Spiele bleiben verfügbar.',
     offlineTitle: 'Keine Verbindung',
     offlineBody: 'Prüfe deine Internetverbindung. Bereits angesehene Daten bleiben verfügbar.',
     backendTitle: 'Server nicht erreichbar',

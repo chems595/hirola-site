@@ -48,7 +48,7 @@ export async function withRetry<T>(
 export class ProviderError extends Error {
   constructor(
     message: string,
-    readonly kind: 'network' | 'timeout' | 'http' | 'quota' | 'auth' | 'invalid_payload',
+    readonly kind: 'network' | 'timeout' | 'http' | 'quota' | 'auth' | 'plan' | 'invalid_payload',
     readonly status: number | null = null,
     readonly retryAfterMs: number | null = null,
   ) {
@@ -65,6 +65,17 @@ export class ProviderError extends Error {
     );
   }
 }
+
+/**
+ * Panne réelle du fournisseur (réseau, délai, 5xx, réponse illisible). Les refus « métier »
+ * (offre, clé, quota, paramètre) ne sont PAS des pannes : ils ne doivent pas couper tout le service.
+ */
+export const isProviderOutage = (err: unknown): boolean =>
+  err instanceof ProviderError &&
+  (err.kind === 'network' ||
+    err.kind === 'timeout' ||
+    err.kind === 'invalid_payload' ||
+    (err.kind === 'http' && (err.status === null || err.status >= 500)));
 
 export const isRetryableProviderError = (err: unknown): boolean =>
   err instanceof ProviderError && err.retryable;

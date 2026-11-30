@@ -70,6 +70,9 @@ const fr = {
     reconnecting: 'Reconnexion au direct…',
   },
   errors: {
+    notInPlanTitle: 'Non inclus dans l’offre gratuite',
+    notInPlanBody:
+      'La source de données ne fournit pas cette information avec l’offre gratuite (par exemple d’autres jours ou certaines fiches). Les matchs du jour restent disponibles.',
     offlineTitle: 'Pas de connexion',
     offlineBody:
       'Vérifiez votre connexion Internet. Les données déjà consultées restent disponibles.',

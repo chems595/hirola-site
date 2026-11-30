@@ -71,6 +71,9 @@ const es: Messages = {
     reconnecting: 'Reconectando al directo…',
   },
   errors: {
+    notInPlanTitle: 'No incluido en el plan gratuito',
+    notInPlanBody:
+      'La fuente de datos no ofrece esta información con el plan gratuito (por ejemplo otros días o algunas fichas). Los partidos de hoy siguen disponibles.',
     offlineTitle: 'Sin conexión',
     offlineBody: 'Comprueba tu conexión. Los datos ya consultados siguen disponibles.',
     backendTitle: 'Servidor inaccesible',
