@@ -3,12 +3,9 @@
  * - sur le Web et dans Expo Go, ils sont absents ⇒ l'application fonctionne sans eux ;
  * - dans un development build ou une version store, ils sont chargés à la demande.
  */
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 import { create } from 'zustand';
 
-export const nativeSdksAvailable =
-  Platform.OS !== 'web' && Constants.executionEnvironment !== 'storeClient';
+export { nativeSdksAvailable } from './sdk';
 
 interface ConsentState {
   status: 'unknown' | 'ready' | 'unavailable';
@@ -28,24 +25,5 @@ export function useAdsConsent(): { status: ConsentState['status']; canRequestAds
   return { status, canRequestAds };
 }
 
-type AnyModule = any;
-
-export function loadAdsModule(): AnyModule | null {
-  if (!nativeSdksAvailable) return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require('react-native-google-mobile-ads');
-  } catch {
-    return null;
-  }
-}
-
-export function loadPurchasesModule(): AnyModule | null {
-  if (!nativeSdksAvailable) return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require('react-native-purchases').default;
-  } catch {
-    return null;
-  }
-}
+/** Chargeurs des SDK : `sdk.ts` sur iOS/Android, `sdk.web.ts` (vide) sur le Web. */
+export { loadAdsModule, loadPurchasesModule } from './sdk';

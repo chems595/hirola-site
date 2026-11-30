@@ -4,6 +4,19 @@ Application de suivi du football en direct : **iOS, Android et Web** (Expo / Rea
 
 > ⚠️ **État : pré-production.** Le dépôt tourne de bout en bout sur des **données de démonstration fictives** (clubs, joueurs et compétitions inventés, signalés en permanence dans l'interface). Les vraies données s'activent avec une clé API-Football côté serveur (voir « Brancher les vraies données ») ; une diffusion publique exige en plus l'accord écrit du fournisseur. Voir [`FINAL_REPORT.md`](FINAL_REPORT.md).
 
+## Avoir l'application sur mon téléphone (usage personnel, non publié)
+
+Il faut un ordinateur (Windows ou Mac) et un téléphone sur le **même Wi-Fi**.
+
+1. Installer **Node.js 22 ou plus** (version « LTS ») : https://nodejs.org
+2. Installer **Expo Go** sur le téléphone : [iPhone](https://apps.apple.com/app/expo-go/id982107779) · [Android](https://play.google.com/store/apps/details?id=host.exp.exponent)
+3. (Pour les vraies données) Créer un compte gratuit API-Football et copier la clé : https://dashboard.api-football.com/register
+4. Télécharger le code : https://github.com/chems595/hirola-site/archive/refs/heads/claude/football-app-project-j8qldk.zip puis le décompresser.
+5. Ouvrir un terminal **dans le dossier décompressé** et taper, une seule fois : `npm install -g pnpm` puis `pnpm install`
+6. Lancer : `pnpm app` — au premier lancement, coller la clé API-Football (ou Entrée pour la démo), puis scanner le QR code (iPhone : appareil photo ; Android : Expo Go → « Scan QR code »).
+
+L'application trouve seule le serveur qui tourne sur l'ordinateur ; l'ordinateur doit rester allumé avec `pnpm app` lancé. Changer de clé : supprimer le fichier `.env` et relancer `pnpm app`.
+
 ## Structure
 
 ```
