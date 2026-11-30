@@ -9,6 +9,8 @@ import { ExpoPushTransport, LogTransport, type PushTransport } from './notificat
 import { configureProviderImages } from './providers/api-football/mapping';
 import { ApiFootballProvider } from './providers/api-football/provider';
 import { DemoProvider } from './providers/demo/provider';
+import { configureFootballDataImages } from './providers/football-data/mapping';
+import { FootballDataOrgProvider } from './providers/football-data/provider';
 import type { FootballDataProvider } from './providers/types';
 import { MemoryBus, RedisBus, type Bus } from './realtime/bus';
 import { LiveHub } from './realtime/hub';
@@ -18,7 +20,7 @@ import { MemoryInstallationRepository, MemoryMatchRepository } from './store/mem
 import { PgInstallationRepository, PgMatchRepository } from './store/postgres';
 import type { InstallationRepository, MatchRepository } from './store/types';
 import { SyncEngine, type Logger } from './sync/engine';
-import { DEFAULT_INTERVALS, FREE_PLAN_INTERVALS } from './sync/planner';
+import { DEFAULT_INTERVALS, FOOTBALL_DATA_INTERVALS, FREE_PLAN_INTERVALS } from './sync/planner';
 import {
   AlwaysLeader,
   MemoryStatusStore,
@@ -49,6 +51,17 @@ export interface Container {
 
 export function createProvider(env: Env): FootballDataProvider {
   configureProviderImages(env.SHOW_PROVIDER_IMAGES);
+  configureFootballDataImages(env.SHOW_PROVIDER_IMAGES);
+  if (env.DATA_PROVIDER === 'football-data') {
+    if (!env.FOOTBALL_DATA_KEY) throw new Error('FOOTBALL_DATA_KEY manquant');
+    return new FootballDataOrgProvider({
+      apiKey: env.FOOTBALL_DATA_KEY,
+      perMinute: env.FOOTBALL_DATA_PER_MINUTE,
+      competitions: env.FOOTBALL_DATA_COMPETITIONS.split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean),
+    });
+  }
   if (env.DATA_PROVIDER === 'api-football') {
     if (!env.API_FOOTBALL_KEY) throw new Error('API_FOOTBALL_KEY manquant');
     return new ApiFootballProvider({
@@ -114,7 +127,11 @@ export async function createContainer(env: Env, log: Logger): Promise<Container>
     bus,
     status,
     log,
-    env.SYNC_PROFILE === 'free' ? FREE_PLAN_INTERVALS : DEFAULT_INTERVALS,
+    env.DATA_PROVIDER === 'football-data'
+      ? FOOTBALL_DATA_INTERVALS
+      : env.SYNC_PROFILE === 'free'
+        ? FREE_PLAN_INTERVALS
+        : DEFAULT_INTERVALS,
   );
   const dispatcher = new NotificationDispatcher(matches, installations, transport, log);
   const readModel = new ReadModel(provider, matches, status);

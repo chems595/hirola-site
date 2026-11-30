@@ -8,10 +8,11 @@ Application de suivi du football en direct : **iOS, Android et Web** (Expo / Rea
 
 Un seul service Render sert le serveur **et** l'application (`render.yaml`). Tout se fait depuis un téléphone :
 
-1. Clé API-Football : https://dashboard.api-football.com → menu → _Account_ → _My Access_ (copier la clé).
+1. Jeton gratuit football-data.org (reçu par e-mail) : https://www.football-data.org/client/register
 2. Créer un compte Render avec « GitHub » : https://dashboard.render.com/register
-3. Nouveau _Blueprint_ : https://dashboard.render.com/select-repo?type=blueprint → dépôt `hirola-site` → branche `claude/football-app-project-j8qldk` → coller la clé dans `API_FOOTBALL_KEY` → _Deploy_.
-4. Ouvrir l'adresse `https://….onrender.com` du service dans Safari ou Chrome → _Partager_ → « Sur l'écran d'accueil ».
+3. Nouveau _Blueprint_ : https://dashboard.render.com/select-repo?type=blueprint → dépôt `hirola-site` → branche `claude/football-app-project-j8qldk` → coller le jeton dans `FOOTBALL_DATA_KEY` → _Deploy_.
+
+Pourquoi football-data.org : l'offre gratuite d'API-Football n'ouvre que la veille, le jour même et le lendemain, sans la saison en cours (classements, équipes, joueurs refusés). football-data.org gratuit couvre 12 compétitions (dont Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions) sur toute la saison en cours, avec classements, buteurs et effectifs ; scores légèrement différés, 10 requêtes par minute. 4. Ouvrir l'adresse `https://….onrender.com` du service dans Safari ou Chrome → _Partager_ → « Sur l'écran d'accueil ».
 
 Limites de l'offre gratuite : le service s'endort après ~15 min sans visite (≈ 1 min pour se réveiller), pas de notifications. Après une modification de l'application, régénérer la version Web avec `pnpm build:web-host` et pousser : Render redéploie seul.
 

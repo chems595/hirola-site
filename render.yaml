@@ -21,10 +21,15 @@ services:
         value: development
       - key: APP_ENV
         value: local
-      - key: API_FOOTBALL_KEY
+      # Source gratuite recommandée : football-data.org (saison en cours, classements, effectifs).
+      # Jeton gratuit : https://www.football-data.org/client/register — saisi dans Render, jamais ici.
+      - key: FOOTBALL_DATA_KEY
         sync: false
       - key: DATA_PROVIDER
-        value: api-football
+        value: football-data
+      # Conservée si vous repassez un jour sur API-Football (DATA_PROVIDER=api-football).
+      - key: API_FOOTBALL_KEY
+        sync: false
       # Offre gratuite API-Football : 100 requêtes par jour, synchronisation économe.
       - key: SYNC_PROFILE
         value: free

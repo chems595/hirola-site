@@ -14,8 +14,13 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
-  DATA_PROVIDER: z.enum(['demo', 'api-football']).default('demo'),
+  DATA_PROVIDER: z.enum(['demo', 'api-football', 'football-data']).default('demo'),
   API_FOOTBALL_KEY: z.string().min(1).optional(),
+  /** Jeton football-data.org (en-tête X-Auth-Token) : uniquement côté serveur. */
+  FOOTBALL_DATA_KEY: z.string().min(1).optional(),
+  /** Codes des compétitions suivies (ex. PL,FL1,CL). Vide = toutes celles de l'offre. */
+  FOOTBALL_DATA_COMPETITIONS: z.string().default(''),
+  FOOTBALL_DATA_PER_MINUTE: z.coerce.number().int().positive().default(10),
   API_FOOTBALL_BASE_URL: z.url().default('https://v3.football.api-sports.io'),
   /** Quota contractuel (dépend de l'offre souscrite). */
   API_FOOTBALL_DAILY_QUOTA: z.coerce.number().int().positive().default(7_500),
@@ -107,6 +112,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   if (env.DATA_PROVIDER === 'api-football' && !env.API_FOOTBALL_KEY) {
     throw new ConfigError('API_FOOTBALL_KEY est requis lorsque DATA_PROVIDER=api-football.');
+  }
+  if (env.DATA_PROVIDER === 'football-data' && !env.FOOTBALL_DATA_KEY) {
+    throw new ConfigError('FOOTBALL_DATA_KEY est requis lorsque DATA_PROVIDER=football-data.');
   }
   return env;
 }

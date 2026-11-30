@@ -7,10 +7,12 @@
  */
 
 /** Identifiant d'un fournisseur de données. `demo` n'est autorisé qu'en développement. */
-export type ProviderId = 'api-football' | 'sportmonks' | 'sportradar' | 'manual' | 'demo';
+export type ProviderId =
+  'api-football' | 'football-data' | 'sportmonks' | 'sportradar' | 'manual' | 'demo';
 
 export const PROVIDER_LABELS: Record<ProviderId, string> = {
   'api-football': 'API-Football',
+  'football-data': 'football-data.org',
   sportmonks: 'Sportmonks',
   sportradar: 'Sportradar',
   manual: 'Rédaction (saisie vérifiée)',

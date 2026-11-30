@@ -27,7 +27,7 @@ export const WEB_CSP = [
   "script-src 'self'",
   // react-native-web insère ses styles dans des balises <style>.
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://media.api-sports.io",
+  "img-src 'self' data: blob: https://media.api-sports.io https://crests.football-data.org",
   "font-src 'self' data:",
   "connect-src 'self' wss: ws:",
   "manifest-src 'self'",

@@ -59,6 +59,21 @@ export const FREE_PLAN_INTERVALS: SyncIntervals = {
   reconcileEveryMs: 30 * 60_000,
 };
 
+/**
+ * football-data.org (offre gratuite : 10 requêtes/minute, scores légèrement différés) :
+ * un appel « direct » par minute suffit ; détails par lots de 20 matchs en un appel.
+ */
+export const FOOTBALL_DATA_INTERVALS: SyncIntervals = {
+  liveMs: 60_000,
+  liveDetailMs: 3 * 60_000,
+  lineupsMs: 15 * 60_000,
+  todayMs: 10 * 60_000,
+  adjacentDaysMs: 60 * 60_000,
+  weekAheadMs: 6 * 3_600_000,
+  reconcileWindowMs: 90 * 60_000,
+  reconcileEveryMs: 20 * 60_000,
+};
+
 export const DEFAULT_INTERVALS: SyncIntervals = {
   liveMs: 15_000,
   liveDetailMs: 30_000,
