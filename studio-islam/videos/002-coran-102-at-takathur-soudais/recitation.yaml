@@ -13,7 +13,8 @@ traduction:
   quran_com_id: 31
   tanzil: fr.hamidullah
 debut: 0.6                   # s de silence avant la basmala
-pause_versets: 0.45          # s ajoutées entre deux versets (après découpe des silences de fichier)
+pause_versets: 0.0            # aucun silence ajouté : enchaînement réel du récitateur
+pause_apres_basmala: 0.25     # courte respiration après la basmala (absente de l'enregistrement continu)
 ecrans:
   - {cle: basmala, motif: lumiere, or: [Allah]}
   - {cle: "102:1", motif: pieces, or: [richesses]}

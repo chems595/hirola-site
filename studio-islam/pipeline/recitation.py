@@ -285,14 +285,16 @@ def word_times(arabe: str, segs: list[list[int]]) -> list[tuple[float, float]]:
 def cmd_audio(p: Projet) -> dict:
     t = {e["ecran"]: e for e in p.textes()["versets"]}
     c = p.cfg
-    lead, gap, tail = c.get("debut", 0.6), c.get("pause_versets", 0.45), c.get("fin", {}).get("duree", 4.2)
+    lead, gap, tail = c.get("debut", 0.6), c.get("pause_versets", 0.0), c.get("fin", {}).get("duree", 4.2)
+    gap_bas = c.get("pause_apres_basmala", gap)
+    trim = c.get("decoupe_silences", False)
     parts = [np.zeros((int(lead * SR), 2), np.float32)]
     pos = lead
     screens = []
     for e in p.ecrans:
         v = t[e.cle]
         a = decode(p.build / "audio" / v["audio"]["fichier"])
-        s0, s1 = trim_bounds(a)
+        s0, s1 = trim_bounds(a) if trim else (0, len(a))
         a = a[s0:s1]
         off = s0 / SR
         dur = len(a) / SR
@@ -301,9 +303,11 @@ def cmd_audio(p: Projet) -> dict:
                         "audio_fin": round(pos + dur, 3), "mots_ar": [[round(x, 3) for x in w] for w in words]})
         parts.append(a)
         pos += dur
-        parts.append(np.zeros((int(gap * SR), 2), np.float32))
-        pos += gap
-    pos -= gap
+        g = gap_bas if e.cle == "basmala" else gap
+        screens[-1]["pause_apres"] = g
+        parts.append(np.zeros((int(round(g * SR)), 2), np.float32))
+        pos += g
+    pos -= g
     parts[-1] = np.zeros((int(0.8 * SR), 2), np.float32)
     outro = pos + 0.8
     total = outro + tail
@@ -314,8 +318,10 @@ def cmd_audio(p: Projet) -> dict:
                     "-c:a", "pcm_s16le", str(pre)], input=raw.tobytes(), check=True)
     m = loudnorm_two_pass(pre, p.dir / "recitation.wav")
     # écrans : le texte entre un peu avant la voix ; un écran dure jusqu'au suivant
+    # le texte d'un verset entre juste avant sa voix, sans couper la fin du verset précédent
     for i, s in enumerate(screens):
-        s["debut"] = round(max(0.25, s["audio_debut"] - 0.3), 3)
+        before = screens[i - 1]["pause_apres"] if i else 1.0
+        s["debut"] = round(max(0.25, s["audio_debut"] - min(0.3, max(0.04, before * 0.6))), 3)
     for i, s in enumerate(screens):
         s["fin"] = screens[i + 1]["debut"] if i + 1 < len(screens) else round(outro, 3)
     tl = {"duree": round(total, 3), "outro": round(outro, 3), "ecrans": screens,
@@ -730,7 +736,8 @@ def cmd_docs(p: Projet):
          "dans `sources/coran_verifie.json`.",
          "- Horodatage mot à mot : segments publiés par Quran.com pour cette récitation (champ `segments`) ; ils "
          "pilotent la mise en or du mot récité et l'apparition de la traduction.",
-         "- Traitement : découpe des silences de début/fin de fichier (seuil −50 dBFS), pause fixe entre versets, "
+         "- Traitement : fichiers des versets mis bout à bout **sans pause ajoutée** (c'est ainsi que Quran.com "
+         "assemble l'enregistrement continu de la sourate : chaque verset commence à la fin du précédent), "
          "normalisation à −14 LUFS. **Aucune note, aucun mot ni aucune règle de tajwîd n'est modifié ou généré.**",
          "- **Aucune musique, aucun effet sonore** n'est ajouté à la récitation.", "",
          "## Droits (à lire avant publication)", "",

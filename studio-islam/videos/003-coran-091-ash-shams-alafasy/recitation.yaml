@@ -13,7 +13,8 @@ traduction:
   quran_com_id: 31
   tanzil: fr.hamidullah
 debut: 0.6
-pause_versets: 0.35
+pause_versets: 0.0            # aucun silence ajouté : enchaînement réel du récitateur
+pause_apres_basmala: 0.25     # courte respiration après la basmala (absente de l'enregistrement continu)
 ecrans:
   - {cle: basmala, motif: lumiere, or: [Allah]}
   - {cle: "91:1", motif: soleil, or: [soleil, clarté]}
