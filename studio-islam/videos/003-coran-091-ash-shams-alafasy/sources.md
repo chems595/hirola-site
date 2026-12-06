@@ -17,7 +17,7 @@
 - **Cheikh Mishary Rashid Alafasy** (Quran.com : « Mishari Rashid al-`Afasy », ressource n° 7).
 - Fichiers verset par verset publiés par Quran.com (https://verses.quran.com/), empreintes SHA-256 consignées dans `sources/coran_verifie.json`.
 - Horodatage mot à mot : segments publiés par Quran.com pour cette récitation (champ `segments`) ; ils pilotent la mise en or du mot récité et l'apparition de la traduction.
-- Traitement : découpe des silences de début/fin de fichier (seuil −50 dBFS), pause fixe entre versets, normalisation à −14 LUFS. **Aucune note, aucun mot ni aucune règle de tajwîd n'est modifié ou généré.**
+- Traitement : fichiers des versets mis bout à bout **sans pause ajoutée** (c'est ainsi que Quran.com assemble l'enregistrement continu de la sourate : chaque verset commence à la fin du précédent), normalisation à −14 LUFS. **Aucune note, aucun mot ni aucune règle de tajwîd n'est modifié ou généré.**
 - **Aucune musique, aucun effet sonore** n'est ajouté à la récitation.
 
 ## Droits (à lire avant publication)

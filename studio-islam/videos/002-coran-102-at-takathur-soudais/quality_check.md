@@ -9,7 +9,7 @@
 | ✅ | 30 i/s | 30/1 |
 | ✅ | H.264 yuv420p | h264 yuv420p |
 | ✅ | AAC 48 kHz stéréo | aac 48000 Hz 2 canaux |
-| ✅ | Durée conforme à la chronologie | 51.17 s |
+| ✅ | Durée conforme à la chronologie | 47.83 s |
 | ✅ | Loudness −14 LUFS ±1 | -14.0 LUFS |
 | ✅ | Crête ≤ −1 dBTP | -1.4 dBTP |
 | ✅ | Aucun noir parasite | aucun |
