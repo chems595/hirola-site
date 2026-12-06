@@ -1,0 +1,11 @@
+# rendus intermédiaires, modèles, références tierces
+videos/*/build/
+models/
+references/images/
+references/*.mp4
+references/*.mov
+__pycache__/
+# médias lourds : gardés sur disque, hors git (diffuser via un stockage de fichiers)
+videos/*/*.mp4
+videos/*/*.wav
+videos/*/assets/audio/arabe/*.wav

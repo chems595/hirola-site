@@ -1,0 +1,54 @@
+# Analyse des vidéos de référence
+
+Fichiers reçus : 3 vidéos et 1 capture d'écran (planche d'objectif). La 4ᵉ vidéo annoncée n'a pas été reçue.
+La vidéo « personnage en bâton » fait partie des trois reçues : on a donc **deux** références illustrées
+et **une** référence « bâton ». Les fichiers d'origine ne sont pas versionnés dans ce dépôt (contenus tiers).
+
+Mesures obtenues avec FFmpeg/ffprobe (détection de plans, `ebur128`, `silencedetect -35 dB / 0,35 s`) et
+planches d'images extraites toutes les 2 s.
+
+## Caractéristiques techniques
+
+| | Réf. 1 « Younous et la baleine » | Réf. 2 « L'histoire du Jumu'ah » | Réf. 3 « Alhamdulillah » (bâton) |
+|---|---|---|---|
+| Format | 576×1024 (9:16), 30 i/s, H.264 | 576×1024, 30 i/s | 576×1024, 30 i/s |
+| Durée | 2 min 25 s | 1 min 56 s | 1 min 02 s |
+| Audio | AAC 44,1 kHz stéréo | AAC 44,1 kHz stéréo | AAC 44,1 kHz stéréo |
+| Loudness intégrée | −28,6 LUFS (très faible pour les réseaux) | −15,0 LUFS | −15,8 LUFS |
+| Plage dynamique (LRA) | 4,1 LU | 13,8 LU (musique très présente) | 3,2 LU |
+| Silences > 0,35 s | 58, total 31,7 s (≈ 22 %) : narration lente et posée | 4 : narration continue sur musique | aucun : nappe musicale continue |
+| Changements d'image | ~25 plans, tenus 4 à 7 s, fondus | ~40 plans, transitions rapides (zooms, noirs) | animation continue sur un même décor |
+
+## Direction artistique observée
+
+**Réf. 1 (illustrée)** : illustration 2D semi-aplat à dégradés doux (style « roman graphique »). Palette
+ocre/or pour la terre, bleu-vert profond pour la mer, la nuit, la tempête (éclairs). Personnage principal
+encapuchonné, toujours de dos, réutilisé d'un plan à l'autre : continuité forte. Titre en capitales à
+empattements crème sur l'image. Ouverture : courte séquence d'accroche, titre, carton de chaîne sur fond noir.
+Sous-titres : sans empattement gras, blanc, centrés vers 60 % de la hauteur, effet karaoké (mot prononcé
+blanc, mots à venir grisés), 2 à 4 mots.
+
+**Réf. 2 (illustrée)** : rendu « peinture à l'huile », contre-jours, silhouettes sur soleil couchant, brume dense.
+Palette orange/ambre quasi monochrome. Titre et sous-titres en capitales condensées (type Bebas), blanc/jaune.
+Traduction d'un verset affichée en capitales. **Anachronismes** : minarets et dômes dans la Médine du
+VIIᵉ siècle (à éviter). Représente une figure centrale de dos et en silhouette.
+
+**Réf. 3 (bâton)** : fond vert sombre avec motif géométrique d'étoiles à huit branches très discret, cône de
+lumière dorée, particules. Personnages-bâtons lumineux dorés. Calligraphie arabe dorée vocalisée, translittération
+en petit dessous. Sous-titres à empattements (type Cormorant) blancs, mots-clés en or. Carton final avec logo.
+Contenu : reprend la formule « le tout premier mot de l'humanité », extrapolation du hadith d'at-Tirmidhî que
+notre vidéo nuance.
+
+**Planche d'objectif (capture)** : réalisme pictural plus détaillé que les deux références illustrées :
+ville de pierre et de briques à l'heure dorée, palmiers, ville ancienne en contre-jour, baleine sous les rais
+de lumière, caravane dans la poussière. C'est la cible de rendu retenue.
+
+## Ce que nous reprenons / améliorons
+
+| Repris | Amélioré |
+|---|---|
+| 9:16, 30 i/s, fondus, plans tenus 3–9 s, mouvements lents | Résolution 1080×1920 (au lieu de 576×1024) |
+| Narration posée avec silences (réf. 1) | Loudness normalisée −14 LUFS (réf. 1 était à −28,6) |
+| Karaoké mot à mot, mots-clés en or | Arabe vérifié caractère par caractère, police Amiri |
+| Continuité de personnages | Fiches personnages fixes répétées dans chaque prompt |
+| Palettes adaptées à l'action | Aucun anachronisme ; aucun prophète représenté, même de dos |

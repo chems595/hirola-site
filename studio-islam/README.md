@@ -1,0 +1,86 @@
+# Studio Islam : chaîne de production de vidéos éducatives verticales
+
+Vidéos 9:16 (TikTok, Reels, Shorts) sur l'islam, au format **documentaire illustré**, avec sources vérifiées,
+narration soignée, arabe exact et contrôle qualité. Ce dossier est indépendant du reste du dépôt.
+
+```
+studio-islam/
+├── style-guide.md                  direction artistique, typographie, règles de respect du sacré, validation DA
+├── references/analyse-references.md analyse mesurée des vidéos de référence
+├── fonts/                          Amiri (arabe), Poppins, Cormorant Garamond (licence OFL)
+├── pipeline/                       la chaîne (Python + FFmpeg)
+│   ├── project.py      chargement/validation de video.yaml
+│   ├── tts.py          moteurs vocaux : ElevenLabs, Gemini, OpenAI, Kokoro (local, témoin) + enregistrements humains
+│   ├── images.py       illustrations : OpenAI gpt-image, Google Imagen 4 ; cartons provisoires
+│   ├── audio.py        narration segmentée, pauses, nappe musicale originale, mixage, loudness −14 LUFS
+│   ├── subtitles.py    sous-titres karaoké (ASS), incrustations arabes, cartons, SRT
+│   ├── render.py       mouvements de caméra sous-pixel, fondus, étalonnage, encodage H.264/AAC
+│   ├── qc.py           contrôle qualité automatique
+│   ├── storyboard_md.py génère storyboard.md
+│   └── produce.py      point d'entrée
+└── videos/001-alhamdoulillah-eternuement/
+    ├── video.yaml                  fichier maître (narration, scènes, prompts, arabe, cartons)
+    ├── script.md  storyboard.md  sources.md  verification_religieuse.md
+    ├── prononciation_arabe.md  choix_format.md  quality_check.md
+    ├── sources/hadiths_verifies.json  textes arabes vérifiés (base du contrôle automatique)
+    ├── captions.srt  voiceover.wav  animatique.mp4   (video_finale.mp4 une fois images et voix produites)
+    └── assets/images/  assets/audio/arabe/
+```
+
+## Installation
+
+Prérequis : Python ≥ 3.11, FFmpeg ≥ 6 avec libass (`ffmpeg -filters | grep ass`).
+
+```bash
+cd studio-islam
+pip install -r requirements.txt
+# voix témoin locale (facultative, ~350 Mo) :
+mkdir -p models && cd models
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+## Clés de service (jamais dans les fichiers ni les journaux)
+
+| Variable | Service | Sert à | Hôte réseau à autoriser |
+|---|---|---|---|
+| `OPENAI_API_KEY` | OpenAI (crédits API) | illustrations `gpt-image-1` ; voix `gpt-4o-mini-tts` | api.openai.com |
+| `GEMINI_API_KEY` | Google AI Studio (facturation activée pour Imagen) | illustrations Imagen 4 (9:16 natif) ; voix Gemini TTS (français + arabe) | generativelanguage.googleapis.com (déjà joignable) |
+| `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` | ElevenLabs | **voix recommandée** pour la narration française ; arabe en multilingue | api.elevenlabs.io |
+
+Combinaison recommandée : **Imagen 4 ou gpt-image pour les images + ElevenLabs pour la voix + enregistrement
+humain pour les 3 formules arabes.** Une seule clé (OpenAI ou Gemini) suffit à produire images et voix.
+
+Dans un environnement cloud Claude Code, une clé enregistrée comme « secret réseau » est injectée par le proxy :
+la variable peut alors rester vide. Variables facultatives : `OPENAI_IMAGE_MODEL`, `IMAGEN_MODEL`,
+`OPENAI_TTS_VOICE`, `GEMINI_TTS_VOICE`, `ELEVENLABS_MODEL`, `KOKORO_DIR`.
+
+## Fabriquer une vidéo (processus obligatoire)
+
+```bash
+V=videos/001-alhamdoulillah-eternuement
+python -m pipeline.produce $V verifier                       # 1. structure + arabe identique aux sources vérifiées
+python -m pipeline.produce $V images-test --fournisseur imagen   # 2. 3 images de test → build/comparaison_DA.jpg
+#    valider selon style-guide.md § 7, puis « approuvee: true » dans video.yaml
+python -m pipeline.produce $V images --fournisseur imagen    # 3. toutes les illustrations (bloqué sans approbation)
+python -m pipeline.produce $V voix-essai --moteur elevenlabs --voix ID1,ID2,ID3   # 4. comparer les voix à l'écoute
+#    déposer les enregistrements arabes dans assets/audio/arabe/ (voir prononciation_arabe.md)
+python -m pipeline.produce $V voix --moteur elevenlabs       # 5. narration segmentée → voiceover.wav
+python -m pipeline.produce $V montage                        # 6. → video_finale.mp4 + captions.srt
+python -m pipeline.produce $V controle                       # 7. contrôle automatique → quality_check.md
+python -m pipeline.storyboard_md $V                          #    storyboard.md à jour des durées réelles
+```
+
+Sans images ni voix professionnelle, `voix --moteur kokoro` puis `montage --animatique` produisent une
+**animatique** (cartons + voix témoin) pour caler rythme et montage. Elle porte la mention « non publiable ».
+
+Avant chaque nouveau sujet : recherche et tableau de vérification (`verification_religieuse.md`), puis
+`video.yaml`. Les textes arabes affichés doivent figurer, voyelles comprises, dans `sources/hadiths_verifies.json`
+(ou un fichier équivalent pour le Coran), sinon `verifier` échoue.
+
+Aucune vidéo n'est publiée automatiquement sur un réseau social.
+
+## Durées de calcul indicatives (4 cœurs, sans GPU)
+
+Voix témoin : 30 s. Rendu d'une vidéo de 2 min 20 : ~9 min en qualité finale (`-preset slow`), ~5 min pour
+l'animatique.

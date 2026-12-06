@@ -1,0 +1,323 @@
+# Fichier maître de la vidéo 001 : il pilote toute la chaîne (voix, images, montage, sous-titres, contrôle).
+# Les documents lisibles (script.md, storyboard.md…) en sont la version commentée.
+
+id: "001"
+slug: alhamdoulillah-eternuement
+titre: "Pourquoi dit-on Al-hamdou lillah après avoir éternué ?"
+format: illustrations   # illustrations | baton (voir choix_format.md)
+
+# Direction artistique validée ? La production complète des images est bloquée tant que
+# les 3 images de test n'ont pas été comparées aux références et approuvées (voir style-guide.md, § 7).
+direction_artistique:
+  images_test: [S02, S10, S16]
+  approuvee: false
+
+style:
+  ancre: >-
+    Cinematic historical documentary illustration, digital matte painting with painterly realism,
+    rich hand-painted textures, natural volumetric light, atmospheric depth with distinct foreground,
+    midground and background layers, subtle film grain, harmonious earthy palette with warm highlights,
+    looks like a frame from a prestige animated documentary, vertical 9:16 composition with the key
+    subject in the upper two thirds and calm space in the lower third for subtitles.
+  interdits: >-
+    No text, no letters, no Arabic or Latin script, no calligraphy, no watermark, no logo, no signature.
+    Not cartoon, not anime, not chibi, not 3D plastic render, not oversaturated, no lens flare spam,
+    no anachronisms (no minarets, no domes, no glass windows, no modern objects), no extra fingers.
+  # Fiches personnages : textes répétés mot pour mot dans chaque prompt où ils apparaissent (continuité).
+  personnages:
+    MARCHAND: >-
+      a fictional Arab merchant of the 7th-century Hejaz, about 40 years old, olive-brown sun-tanned skin,
+      short dark beard neatly trimmed, kind deep-set brown eyes, wearing a cream linen thawb, an ochre-brown
+      wool cloak (bisht-like but simple, no gold trim) and a loosely wrapped saffron-ochre turban
+    VOISIN: >-
+      a fictional older Arab man of the 7th-century Hejaz, about 60 years old, weathered face, short white
+      trimmed beard, warm smile lines, wearing an indigo-dyed cotton cloak over an off-white tunic and a
+      white turban
+  lieux:
+    SOUK: >-
+      a narrow market lane of a 7th-century Arabian oasis town: sun-dried mudbrick walls, palm-trunk beams,
+      palm-frond awnings casting striped shadows, woven baskets of dates, spices and grain, clay jars,
+      packed-earth ground
+    MOSQUEE: >-
+      the very simple early mosque of Medina in the 7th century: low walls of sun-dried mudbrick,
+      rows of rough palm-trunk pillars, a roof of palm fronds and branches letting thin shafts of sunlight
+      fall onto a floor of sand and pebbles; no dome, no minaret, no carpets, no lamps, no decoration
+
+# Expressions arabes vérifiées (texte exact affiché à l'écran ; voir prononciation_arabe.md).
+# « enregistrement » : fichier attendu dans assets/audio/arabe/ (voix humaine compétente, prioritaire).
+arabe:
+  alhamdulillah:
+    texte: "الْحَمْدُ لِلَّهِ"
+    translit: "al-ḥamdu lillāh"
+    sous_titre: "« Al-hamdou lillah »"
+    traduction: "Louange à Allah"
+    enregistrement: ar_alhamdulillah.wav
+  yarhamukallah:
+    texte: "يَرْحَمُكَ اللَّهُ"
+    translit: "yarḥamuka-llāh"
+    sous_titre: "« Yarhamouka-llah »"
+    traduction: "Qu'Allah te fasse miséricorde"
+    enregistrement: ar_yarhamukallah.wav
+  yahdikumullah:
+    texte: "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ"
+    translit: "yahdīkumu-llāhu wa yuṣliḥu bālakum"
+    sous_titre: "« Yahdîkoumou-llah wa youslihou bâlakoum »"
+    traduction: "Qu'Allah vous guide et améliore votre état"
+    enregistrement: ar_yahdikumullah.wav
+  yarhamukallah_ya_adam:
+    texte: "يَرْحَمُكَ اللَّهُ يَا آدَمُ"
+    translit: "yarḥamuka-llāhu yā Ādam"
+    sous_titre: null
+    traduction: "Qu'Allah te fasse miséricorde, ô Adam"
+    enregistrement: null   # affiché seulement, non prononcé en arabe
+
+# Cartons de citation (texte arabe vérifié + référence), affichés pendant la scène indiquée.
+cartons:
+  - scene: S13
+    arabe: "إِنَّ هَذَا حَمِدَ اللَّهَ وَإِنَّكَ لَمْ تَحْمَدِ اللَّهَ"
+    reference: "Sahîh Muslim 2991 · Sahîh al-Boukhârî 6225"
+    debut_segment: f17
+    fin_segment: f18
+  - scene: S14
+    arabe: "إِنَّ اللَّهَ يُحِبُّ الْعُطَاسَ وَيَكْرَهُ التَّثَاؤُبَ"
+    reference: "Sahîh al-Boukhârî 6223 · 6226"
+    debut_segment: f19
+    fin_segment: f19
+  - scene: S16b
+    arabe: "يَرْحَمُكَ اللَّهُ يَا آدَمُ"
+    reference: "Jâmi' at-Tirmidhî 3368 (n° 3367 sur Sunnah.com) · hasan"
+    debut_segment: f27
+    fin_segment: f27
+
+# Titre affiché pendant l'accroche
+titre_ecran:
+  texte: "POURQUOI DIT-ON\nAL-HAMDOU LILLAH\nAPRÈS AVOIR ÉTERNUÉ ?"
+  debut_segment: f03
+  fin_segment: f04
+
+# Narration. Chaque segment = un appel au moteur vocal (contrôle fin du rythme et des pauses).
+#   texte      : ce qui est prononcé (sans *astérisques*).
+#   sous_titre : affichage ; *mot* = mise en valeur dorée. Absent => texte.
+#   pause      : silence après le segment (s).  ton : consigne de jeu pour les moteurs qui l'acceptent.
+#   arabe      : clé d'une expression arabe => segment prononcé en arabe (enregistrement humain prioritaire).
+narration:
+  # ── ACCROCHE ──────────────────────────────────────────────
+  - {id: f01, scene: S01, texte: "Un éternuement.", pause: 0.45, ton: "intime, lent, presque chuchoté"}
+  - {id: f02, scene: S01, texte: "Une seconde à peine… et aussitôt, une parole :", pause: 0.35, ton: "intime, suspendu"}
+  - {id: a01, scene: S02, arabe: alhamdulillah, pause: 0.9}
+  - {id: f03, scene: S03, texte: "Des millions de musulmans la prononcent chaque jour, presque sans y penser.", sous_titre: "Des *millions* de musulmans la prononcent chaque jour, presque sans y penser.", pause: 0.4, ton: "posé, chaleureux"}
+  - {id: f04, scene: S03, texte: "Mais d'où vient ce réflexe ? Et pourquoi remercier Allah… pour un éternuement ?", sous_titre: "Mais d'où vient ce réflexe ? Et pourquoi *remercier* Allah… pour un éternuement ?", pause: 1.0, ton: "question sincère, curiosité, laisser la question en suspens"}
+  # ── LA PAROLE DU PROPHÈTE ﷺ ──────────────────────────────
+  - {id: f05, scene: S04, texte: "La réponse se trouve dans le Sahîh d'al-Boukhârî.", sous_titre: "La réponse se trouve dans le *Sahîh d'al-Boukhârî*.", pause: 0.35, ton: "pédagogique, assuré"}
+  - {id: f06, scene: S04, texte: "Abou Hourayra rapporte que le Prophète, paix et salut sur lui, a dit :", sous_titre: "Abou Hourayra rapporte que le Prophète ﷺ a dit :", pause: 0.6, ton: "respectueux, ralentir légèrement"}
+  - {id: f07, scene: S05, texte: "Lorsque l'un de vous éternue, qu'il dise :", sous_titre: "« Lorsque l'un de vous éternue, qu'il dise :", pause: 0.3, ton: "citation, lent et clair"}
+  - {id: a02, scene: S05, arabe: alhamdulillah, pause: 0.5}
+  - {id: f08, scene: S06, texte: "Et que son frère, ou son compagnon, lui réponde :", sous_titre: "Et que son frère, ou son compagnon, lui réponde :", pause: 0.3, ton: "citation, lent et clair"}
+  - {id: a03, scene: S06, arabe: yarhamukallah, pause: 0.3}
+  - {id: f09, scene: S06, texte: "Qu'Allah te fasse miséricorde.", sous_titre: "Qu'Allah te fasse *miséricorde*.", pause: 0.5, ton: "doux"}
+  - {id: f10, scene: S07, texte: "Et quand il le lui a dit, qu'il réponde :", sous_titre: "Et quand il le lui a dit, qu'il réponde :", pause: 0.3, ton: "citation, lent et clair"}
+  - {id: a04, scene: S07, arabe: yahdikumullah, pause: 0.3}
+  - {id: f11, scene: S07, texte: "Qu'Allah vous guide, et qu'Il améliore votre état.", sous_titre: "Qu'Allah vous *guide*, et qu'Il améliore votre état. »", pause: 0.9, ton: "doux, conclure la citation"}
+  - {id: f12, scene: S08, texte: "Trois phrases. Une louange… une prière… et une prière en retour.", sous_titre: "Trois phrases. Une *louange*… une *prière*… et une prière *en retour*.", pause: 0.4, ton: "rythmé, détacher chaque élément"}
+  - {id: f13, scene: S08, texte: "En une seconde, deux personnes se souhaitent le bien.", pause: 1.0, ton: "chaleureux, sourire dans la voix"}
+  # ── LE RÉCIT D'ANAS ──────────────────────────────────────
+  - {id: f14, scene: S10, texte: "Mais cette réponse n'a rien d'automatique.", pause: 0.4, ton: "changement de ton, intrigue"}
+  - {id: f15, scene: S10, texte: "Anas ibn Mâlik raconte que deux hommes éternuèrent auprès du Prophète, paix et salut sur lui.", sous_titre: "Anas ibn Mâlik raconte que deux hommes éternuèrent auprès du Prophète ﷺ.", pause: 0.4, ton: "narratif"}
+  - {id: f15b, scene: S11, texte: "Il répondit à l'un… et pas à l'autre.", sous_titre: "Il répondit à l'un… et *pas à l'autre*.", pause: 0.7, ton: "narratif, créer une légère attente avant « et pas à l'autre »"}
+  - {id: f16, scene: S12, texte: "Celui-ci lui demanda pourquoi. Le Prophète répondit :", sous_titre: "Celui-ci lui demanda pourquoi. Le Prophète ﷺ répondit :", pause: 0.4, ton: "narratif"}
+  - {id: f17, scene: S13, texte: "Celui-ci a loué Allah. Et toi, tu ne L'as pas loué.", sous_titre: "« Celui-ci a *loué Allah*. Et toi, tu ne L'as pas loué. »", pause: 0.7, ton: "citation, lent, posé, sans dramatiser"}
+  - {id: f18, scene: S13, texte: "La prière de l'un répond à la louange de l'autre.", sous_titre: "La *prière* de l'un répond à la *louange* de l'autre.", pause: 1.0, ton: "conclusion d'une idée, ralentir"}
+  # ── POURQUOI LOUER ? ─────────────────────────────────────
+  - {id: f19, scene: S14, texte: "Mais pourquoi louer Allah à ce moment précis ? Dans un autre hadith authentique, le Prophète dit : Allah aime l'éternuement, et Il déteste le bâillement.", sous_titre: "Pourquoi louer Allah à ce moment précis ? Le Prophète ﷺ dit : « Allah *aime* l'éternuement, et Il déteste le bâillement. »", pause: 0.6, ton: "question puis citation, ralentir sur la citation"}
+  - {id: f20, scene: S15, texte: "Les savants l'ont expliqué.", pause: 0.3, ton: "pédagogique"}
+  - {id: f21, scene: S15, texte: "L'imam Ibn Daqîq al-'Îd écrit que l'éternuement libère le corps de ce qui l'encombrait.", sous_titre: "L'imam *Ibn Daqîq al-'Îd* écrit que l'éternuement libère le corps de ce qui l'encombrait.", pause: 0.3, ton: "pédagogique, clair"}
+  - {id: f22, scene: S15b, texte: "Ce soulagement est un bienfait d'Allah… et un bienfait mérite d'être loué.", sous_titre: "Ce soulagement est un *bienfait* d'Allah… et un bienfait mérite d'être loué.", pause: 0.4, ton: "pédagogique, appuyer « bienfait »"}
+  - {id: f23, scene: S15b, texte: "Et cet échange, ajoute-t-il, fait naître l'affection entre les croyants.", sous_titre: "Et cet échange, ajoute-t-il, fait naître l'*affection* entre les croyants.", pause: 1.0, ton: "chaleureux"}
+  # ── ADAM ─────────────────────────────────────────────────
+  - {id: f24, scene: S16, texte: "Et ce geste a une histoire bien plus ancienne.", pause: 0.6, ton: "plus grave, émerveillement contenu"}
+  - {id: f25, scene: S16, texte: "Dans un hadith rapporté par at-Tirmidhî, et jugé authentique par plusieurs spécialistes, le Prophète raconte que lorsqu'Allah créa Adam…", sous_titre: "Dans un hadith rapporté par *at-Tirmidhî*, jugé authentique par plusieurs spécialistes, le Prophète ﷺ raconte que lorsqu'Allah créa Adam…", pause: 0.3, ton: "récit solennel, lent"}
+  - {id: f26, scene: S16b, texte: "et lui insuffla l'âme… Adam éternua, et dit :", sous_titre: "et lui insuffla l'âme… Adam *éternua*, et dit :", pause: 0.4, ton: "récit solennel, suspendu avant la parole"}
+  - {id: a05, scene: S16b, arabe: alhamdulillah, pause: 0.6}
+  - {id: f27, scene: S16b, texte: "Et son Seigneur lui dit : Qu'Allah te fasse miséricorde, ô Adam.", sous_titre: "Et son Seigneur lui dit : « Qu'Allah te fasse *miséricorde*, ô Adam. »", pause: 0.6, ton: "solennel, très posé"}
+  - {id: f28, scene: S16c, texte: "À l'instant où la vie entra en lui, Adam loua son Seigneur.", sous_titre: "À l'instant où la vie entra en lui, Adam *loua* son Seigneur.", pause: 1.1, ton: "émerveillement calme"}
+  # ── CONCLUSION ───────────────────────────────────────────
+  - {id: f29, scene: S17, texte: "Alors la prochaine fois que vous éternuez… ce n'est pas qu'un réflexe.", sous_titre: "Alors la prochaine fois que vous éternuez… ce n'est pas qu'un *réflexe*.", pause: 0.4, ton: "intime, ralentir"}
+  - {id: f30, scene: S17, texte: "C'est un merci.", sous_titre: "C'est un *merci*.", pause: 0.5, ton: "simple, sincère"}
+  - {id: f31, scene: S18, texte: "Et quelqu'un, à côté de vous, vous répondra par une prière.", pause: 0.6, ton: "chaleureux, finir lentement, voix qui se pose"}
+  - {id: a06, scene: S18, arabe: yarhamukallah, pause: 1.8}
+
+# Scènes. Durée = durée réelle des segments de narration associés (calculée au montage).
+#   mouvement : zoom_in | zoom_out | pan_left | pan_right | pan_up | pan_down | static  (+ amplitude)
+#   prompt    : description de l'image (anglais : meilleurs résultats des générateurs) ;
+#               {MARCHAND} {VOISIN} {SOUK} {MOSQUEE} sont remplacés par les fiches ci-dessus.
+scenes:
+  - id: S01
+    titre: "Poussière dans la lumière"
+    ambiance: "ambre chaud, intime"
+    mouvement: {type: zoom_in, amplitude: 0.10}
+    prompt: >-
+      Extreme close-up of a beam of late-afternoon sunlight slicing through a palm-frond awning in {SOUK},
+      fine dust and spice particles glowing as they float in the beam, out-of-focus baskets of saffron,
+      cumin and dates behind, deep warm shadows, shallow depth of field, amber and burnt-sienna palette.
+  - id: S02
+    titre: "L'éternuement"
+    ambiance: "ambre chaud, vivant"
+    mouvement: {type: zoom_in, amplitude: 0.06}
+    prompt: >-
+      Medium close shot in {SOUK}: {MARCHAND} turns his head slightly aside, eyes shut, covering his nose
+      and mouth with the crook of his arm in the instant of a sneeze, a shaft of golden light with floating
+      dust behind him, other shoppers softly blurred in the background, natural and dignified, warm
+      afternoon light, amber and ochre palette.
+  - id: S03
+    titre: "La ville au soleil couchant"
+    ambiance: "or, poussière, ampleur"
+    mouvement: {type: pan_right, amplitude: 0.08}
+    prompt: >-
+      Wide establishing shot at golden hour of a 7th-century Arabian oasis town: clusters of flat-roofed
+      sun-dried mudbrick houses with palm-trunk beams, date-palm groves, people and a few camels in narrow
+      lanes, long shadows, warm dust haze, dark volcanic hills on the horizon, high vantage point,
+      majestic and calm, gold, ochre and soft lavender sky.
+  - id: S04
+    titre: "Le recueil"
+    ambiance: "nuit, lampe à huile, recueillement"
+    mouvement: {type: zoom_in, amplitude: 0.08}
+    prompt: >-
+      Interior of a quiet scholar's room at night lit only by a small clay oil lamp: an old leather-bound
+      manuscript lies open on a carved wooden folding book-stand, its handwriting soft, blurred and
+      illegible, a reed pen and an ink pot beside it, warm candle-like light, deep umber shadows,
+      atmosphere of reverence and knowledge.
+  - id: S05
+    titre: "Al-hamdou lillah"
+    ambiance: "ambre doux, gratitude"
+    mouvement: {type: zoom_in, amplitude: 0.05}
+    prompt: >-
+      Close-up portrait in {SOUK}: {MARCHAND}, just after sneezing, lowers his hand, his face relaxed and
+      grateful, eyes lifted slightly, soft golden backlight outlining his turban, dust motes glittering,
+      shallow depth of field, warm amber and ochre palette.
+  - id: S06
+    titre: "La réponse du voisin"
+    ambiance: "ambre doux, bienveillance"
+    mouvement: {type: pan_left, amplitude: 0.06}
+    prompt: >-
+      Medium shot in {SOUK}: {VOISIN} turns toward the viewer's left with a warm, kind smile, his right
+      hand placed gently on his chest, standing by his stall of woven baskets and clay jars, golden light
+      raking across the lane, striped awning shadows, warm and peaceful.
+  - id: S07
+    titre: "La prière en retour"
+    ambiance: "contre-jour doré"
+    mouvement: {type: zoom_out, amplitude: 0.07}
+    prompt: >-
+      Over-the-shoulder two-shot in {SOUK}: in the foreground, seen from behind and slightly out of focus,
+      {MARCHAND}; facing him, {VOISIN}; they exchange kind words with gentle smiles, golden backlight
+      between them, dust in the air, intimate and warm.
+  - id: S08
+    titre: "Les mains"
+    ambiance: "chaleur, lien"
+    mouvement: {type: zoom_in, amplitude: 0.06}
+    prompt: >-
+      Close-up of two men's hands clasping in a warm handshake, one hand younger with an ochre wool sleeve,
+      the other older and weathered with an indigo sleeve, soft golden light, bokeh of the market behind,
+      tactile skin and fabric texture.
+  - id: S10
+    titre: "L'assemblée"
+    ambiance: "pénombre et rais de lumière"
+    mouvement: {type: zoom_in, amplitude: 0.06}
+    prompt: >-
+      Interior of {MOSQUEE}: a gathering of men in simple 7th-century robes and turbans seated cross-legged
+      on the sand, seen from behind and in three-quarter view, all attentively facing toward a soft bright
+      light coming from outside the frame on the left; there is deliberately no central or leading figure
+      in the image; shafts of sunlight fall through the palm-frond roof, dust in the air, warm sand and
+      shadow palette, quiet reverent atmosphere.
+  - id: S11
+    titre: "Deux hommes éternuent"
+    ambiance: "pénombre et rais de lumière"
+    mouvement: {type: pan_right, amplitude: 0.06}
+    prompt: >-
+      Inside {MOSQUEE}, medium shot of two men seated side by side among the gathering: one sneezes into
+      the sleeve of his robe, the other, a younger man with a short black beard and a grey-brown robe,
+      sits beside him; neighbours glance at them; thin shafts of light, soft dust, warm sand palette.
+  - id: S12
+    titre: "La question"
+    ambiance: "visage éclairé par une source hors champ"
+    mouvement: {type: zoom_in, amplitude: 0.05}
+    prompt: >-
+      Close shot inside {MOSQUEE}: the younger man with a short black beard and a grey-brown robe, humble
+      and puzzled, his open palm slightly raised as if asking a question, looking toward a soft warm light
+      outside the frame on the left that illuminates his face; background in gentle shadow with palm-trunk
+      pillars; respectful and sincere expression.
+  - id: S13
+    titre: "La réponse"
+    ambiance: "lumière calme, espace vide"
+    mouvement: {type: zoom_out, amplitude: 0.06}
+    prompt: >-
+      Inside {MOSQUEE}, empty and silent: thin golden shafts of sunlight fall through the gaps of the
+      palm-frond roof onto the sand floor between rough palm-trunk pillars, floating dust, deep peaceful
+      shadows, minimalist and contemplative composition with generous empty space.
+  - id: S14
+    titre: "Légèreté du matin"
+    ambiance: "aube fraîche, légèreté"
+    mouvement: {type: pan_up, amplitude: 0.08}
+    prompt: >-
+      Dawn in a date-palm grove of the oasis: fresh pale-gold light and light mist between the palm
+      trunks, dew, a man in a simple cream robe seen from behind walking briskly and lightly along an
+      irrigation channel, birds rising, sense of lightness and vitality, soft teal and gold palette.
+  - id: S15
+    titre: "Le savant"
+    ambiance: "bibliothèque, lumière de lampe"
+    mouvement: {type: pan_left, amplitude: 0.06}
+    prompt: >-
+      Over-the-shoulder view from behind of a medieval Muslim scholar in 13th-century Cairo writing a
+      manuscript by the light of a brass oil lamp, his face not visible, wearing a large white turban and a
+      dark robe, shelves of bound books, a pointed-arch window with carved wooden mashrabiya screen
+      showing a dusky sky, ink and paper textures, warm amber and deep blue palette.
+  - id: S15b
+    titre: "L'affection entre croyants"
+    ambiance: "chaleur, crépuscule doré"
+    mouvement: {type: pan_right, amplitude: 0.06}
+    prompt: >-
+      At the doorway of a mudbrick house at sunset in the 7th-century oasis town, several men of different
+      ages greet each other warmly: a hand on a shoulder, gentle laughter, an embrace between an old man and
+      a young one, warm low sun raking across their robes, dust glowing, sense of brotherhood and affection,
+      ochre, rose-gold and soft violet palette.
+  - id: S16
+    titre: "Le commencement"
+    ambiance: "aube primordiale, émerveillement"
+    mouvement: {type: zoom_in, amplitude: 0.09}
+    prompt: >-
+      The first dawn of the world: a vast untouched primordial landscape of red clay hills, a still river
+      and mist, a column of soft golden light descending from parting clouds onto the earth, absolutely no
+      human figure, no angels, no creatures, awe-inspiring scale, sense of beginning and mercy,
+      deep teal shadows and luminous gold.
+  - id: S16b
+    titre: "Le souffle de vie"
+    ambiance: "lumière sur l'argile, mystère"
+    mouvement: {type: zoom_in, amplitude: 0.07}
+    prompt: >-
+      Close view of the primordial earth at the first dawn: dark red clay ground, a soft column of golden
+      light touching it, a gentle breath of luminous mist rising and swirling upward like the first breath
+      of life, tiny particles of light, absolutely no human figure, no body, no face, no silhouette, no
+      angels, sacred and mysterious atmosphere, deep teal shadows and warm gold.
+  - id: S16c
+    titre: "La première louange"
+    ambiance: "lever de soleil, plénitude"
+    mouvement: {type: zoom_out, amplitude: 0.08}
+    prompt: >-
+      The sun rising for the first time over a pristine primordial world: green valleys, a winding river
+      catching the gold light, clouds glowing, birds in the distance, immense calm and gratitude,
+      absolutely no human figure, no angels, majestic wide view, teal, emerald and luminous gold palette.
+  - id: S17
+    titre: "Le soir au souk"
+    ambiance: "crépuscule bleu et lampes"
+    mouvement: {type: zoom_out, amplitude: 0.07}
+    prompt: >-
+      {SOUK} at dusk: small clay oil lamps being lit on the stalls, deep blue evening sky above the
+      mudbrick walls, {MARCHAND} and {VOISIN} walking away together down the lane, seen from behind,
+      warm lamplight on the ground, peaceful end of day.
+  - id: S18
+    titre: "La lampe"
+    ambiance: "nuit, flamme, apaisement"
+    mouvement: {type: zoom_in, amplitude: 0.05}
+    prompt: >-
+      Close-up of a single small glowing clay oil lamp on a rough mudbrick ledge at night, warm steady
+      flame, deep indigo night with a few stars beyond, generous dark empty space in the upper part of the
+      frame, calm and contemplative.
