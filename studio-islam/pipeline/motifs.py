@@ -693,20 +693,21 @@ def nuit(ctx, p, u, s):
     k = ease(seg(p, 0.05, 0.9))
     yb = 800 + 900 * k
     g = cairo.LinearGradient(0, yb - 260, 0, yb)
-    g.add_color_stop_rgba(0, *NIGHT, 0.97)
+    g.add_color_stop_rgba(0, *NIGHT, 0.86)
     g.add_color_stop_rgba(1, *NIGHT, 0)
     ctx.set_source(g)
     ctx.rectangle(0, yb - 260, W_, 260)
     ctx.fill()
-    ctx.set_source_rgba(*NIGHT, 0.97)
+    ctx.set_source_rgba(*NIGHT, 0.86)
     ctx.rectangle(0, 0, W_, max(0, yb - 260))
     ctx.fill()
     r0 = rng(44)
     for i in range(90):
         x, y = r0.uniform(80, 1000), r0.uniform(820, 1600)
         if y < yb - 120:
-            dot(ctx, x, y, r0.uniform(0.8, 2.4), a=0.35 + 0.45 * (0.5 + 0.5 * math.sin(u * 2.3 + i)))
-    crescent(ctx, 780, 900, 40, a=ease(seg(p, 0.35, 0.8)))
+            dot(ctx, x, y, r0.uniform(1.0, 2.8), a=0.45 + 0.5 * (0.5 + 0.5 * math.sin(u * 2.3 + i)))
+    crescent(ctx, 780, 900, 44, a=ease(seg(p, 0.3, 0.7)))
+    soft_light(ctx, 780, 900, 220, 0.2 * ease(seg(p, 0.3, 0.7)))
 
 
 def ciel(ctx, p, u, s):
@@ -715,7 +716,7 @@ def ciel(ctx, p, u, s):
     n = 7
     for i in range(n):
         r = 140 + i * 72
-        d = ease(seg(p, 0.04 + i * 0.1, 0.22 + i * 0.1))
+        d = ease(seg(p, 0.0 + i * 0.1, 0.16 + i * 0.1))
         if d <= 0:
             continue
         ctx.arc_negative(CX, cy0, r, -0.0001, -math.pi)
@@ -735,7 +736,8 @@ def ciel(ctx, p, u, s):
         ang = r0.uniform(math.pi, 2 * math.pi)
         rr = r0.uniform(120, 620)
         dot(ctx, CX + rr * math.cos(ang), cy0 + rr * math.sin(ang), r0.uniform(1, 2.4),
-            a=ease(seg(p, 0.5, 1.0)) * (0.4 + 0.4 * math.sin(u * 2 + i)))
+            a=(0.35 + 0.65 * ease(seg(p, 0.3, 1.0))) * (0.4 + 0.4 * math.sin(u * 2 + i)))
+    soft_light(ctx, CX, cy0, 520, 0.12)
     ctx.move_to(100, cy0)
     ctx.line_to(980, cy0)
     stroke(ctx, 3, 0.6)
