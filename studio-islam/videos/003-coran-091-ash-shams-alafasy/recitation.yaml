@@ -1,0 +1,37 @@
+# Vidéo de récitation — sourate 91, Ash-Shams (« Le Soleil »)
+# Textes arabes et traduction : jamais saisis à la main, ils viennent de sources/coran_verifie.json
+# (Quran.com, contrôlé contre Tanzil). Ce fichier ne choisit que la mise en scène.
+titre: "Sourate Ash-Shams (91) — récitation du cheikh Mishary Rashid Alafasy"
+sourate: 91
+titre_ecran: "SOURATE ASH-SHAMS"
+versets: [1, 15]
+recitateur:
+  nom: "Cheikh Mishary Rashid Alafasy"
+  quran_com_id: 7            # « Mishari Rashid al-`Afasy », fichiers verset par verset
+traduction:
+  nom: "Muhammad Hamidullah"
+  quran_com_id: 31
+  tanzil: fr.hamidullah
+debut: 0.6
+pause_versets: 0.35
+ecrans:
+  - {cle: basmala, motif: lumiere, or: [Allah]}
+  - {cle: "91:1", motif: soleil, or: [soleil, clarté]}
+  - {cle: "91:2", motif: lune_suit, or: [lune]}
+  - {cle: "91:3", motif: jour, or: [jour]}
+  - {cle: "91:4", motif: nuit, or: [nuit]}
+  - {cle: "91:5", motif: ciel, or: [ciel]}
+  - {cle: "91:6", motif: terre, or: [terre]}
+  - {cle: "91:7", motif: ame, or: [l’âme]}
+  - {cle: "91:8", motif: deux_chemins, or: [immoralité, piété]}
+  - {cle: "91:9", motif: purifie, or: [réussi, purifie]}
+  - {cle: "91:10", motif: corrompt, or: [perdu, corrompt]}
+  - {cle: "91:11", motif: thamoud, or: [Thamûd]}
+  - {cle: "91:12", motif: miserable, or: [le plus misérable]}
+  - {cle: "91:13", motif: chamelle, or: [chamelle]}
+  - {cle: "91:14", motif: chatiment, or: [détruisit]}
+  - {cle: "91:15", motif: plaine, or: [aucune crainte]}
+fin:
+  motif: galaxie
+  duree: 4.2
+  texte: "Abonne-toi pour d'autres rappels"

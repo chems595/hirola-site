@@ -1,0 +1,666 @@
+{
+ "sourate": {
+  "numero": 91,
+  "nom_arabe": "الشمس",
+  "nom_simple": "Ash-Shams",
+  "nom_fr": "Le soleil",
+  "revelation": "makkah",
+  "versets_total": 15
+ },
+ "recitateur": {
+  "quran_com_id": 7,
+  "nom": "Mishari Rashid al-`Afasy",
+  "style": null,
+  "source_audio": "https://verses.quran.com/"
+ },
+ "traduction": {
+  "quran_com_id": 31,
+  "nom": "Muhammad Hamidullah",
+  "auteur": "Muhammad Hamidullah",
+  "tanzil": "fr.hamidullah"
+ },
+ "sources": {
+  "texte": "https://api.quran.com/api/v4/verses/by_chapter/91?fields=text_uthmani",
+  "controle_texte": "https://tanzil.net (Uthmani, txt-2)",
+  "traduction": "https://api.quran.com/api/v4/verses/by_chapter/91?translations=31",
+  "controle_traduction": "https://tanzil.net/trans/?transID=fr.hamidullah&type=txt-2"
+ },
+ "versets": [
+  {
+   "ecran": "basmala",
+   "reference": "1:1",
+   "arabe": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+   "arabe_tanzil": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+   "arabe_identique": false,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Au nom d’Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+   "traduction_tanzil": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/001001.mp3",
+    "fichier": "001001.mp3",
+    "sha256": "8808f3fc313d9df87b6090ee9efc8c11859da58b0100ad92621c5ee9a93d7280",
+    "segments_ms": [
+     [
+      0,
+      1,
+      60,
+      610
+     ],
+     [
+      1,
+      2,
+      620,
+      1310
+     ],
+     [
+      2,
+      3,
+      1320,
+      2450
+     ],
+     [
+      3,
+      4,
+      2460,
+      5970
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:1",
+   "reference": "91:1",
+   "arabe": "وَٱلشَّمْسِ وَضُحَىٰهَا",
+   "arabe_tanzil": "وَٱلشَّمْسِ وَضُحَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Par le soleil et par sa clarté !",
+   "traduction_tanzil": "Par le soleil et par sa clarté!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091001.mp3",
+    "fichier": "091001.mp3",
+    "sha256": "bff09aafe006809e49e4b1c1742b88a1aff05978e5d3bc98023dd6a4bd2c7f39",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1040
+     ],
+     [
+      1,
+      2,
+      1050,
+      2520
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:2",
+   "reference": "91:2",
+   "arabe": "وَٱلْقَمَرِ إِذَا تَلَىٰهَا",
+   "arabe_tanzil": "وَٱلْقَمَرِ إِذَا تَلَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par la lune quand elle le suit !",
+   "traduction_tanzil": "Et par la lune quand elle le suit!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091002.mp3",
+    "fichier": "091002.mp3",
+    "sha256": "5c791acebbffd685728941c86f9237c2931186f99e35589d0c426f135f984b9d",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1010
+     ],
+     [
+      1,
+      2,
+      1020,
+      1640
+     ],
+     [
+      2,
+      3,
+      1650,
+      3020
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:3",
+   "reference": "91:3",
+   "arabe": "وَٱلنَّهَارِ إِذَا جَلَّىٰهَا",
+   "arabe_tanzil": "وَٱلنَّهَارِ إِذَا جَلَّىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par le jour quand il l’éclaire !",
+   "traduction_tanzil": "Et par le jour quand il l'éclaire!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091003.mp3",
+    "fichier": "091003.mp3",
+    "sha256": "ffabd29f03264c86ee93577a5d603389466c4c5895f92b01bfd090752970d308",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      2160
+     ],
+     [
+      1,
+      2,
+      2170,
+      2790
+     ],
+     [
+      2,
+      3,
+      2800,
+      4260
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:4",
+   "reference": "91:4",
+   "arabe": "وَٱلَّيْلِ إِذَا يَغْشَىٰهَا",
+   "arabe_tanzil": "وَٱلَّيْلِ إِذَا يَغْشَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par la nuit quand elle l’enveloppe !",
+   "traduction_tanzil": "Et par la nuit quand elle l'enveloppe!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091004.mp3",
+    "fichier": "091004.mp3",
+    "sha256": "8f599c47cadac04032e54e91d48cec38fb89373dffdd5a7cfaaa759ca81908f4",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1080
+     ],
+     [
+      1,
+      2,
+      1090,
+      1680
+     ],
+     [
+      2,
+      3,
+      1690,
+      3230
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:5",
+   "reference": "91:5",
+   "arabe": "وَٱلسَّمَآءِ وَمَا بَنَىٰهَا",
+   "arabe_tanzil": "وَٱلسَّمَآءِ وَمَا بَنَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par le ciel et Celui qui l’a construit !",
+   "traduction_tanzil": "Et par le ciel et Celui qui l'a construit!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091005.mp3",
+    "fichier": "091005.mp3",
+    "sha256": "2d38351b331ae95531daa131270380709dcf8067b44ee0663c0a4ce90233c0ee",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      2620
+     ],
+     [
+      1,
+      2,
+      2630,
+      3260
+     ],
+     [
+      2,
+      3,
+      3270,
+      4460
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:6",
+   "reference": "91:6",
+   "arabe": "وَٱلْأَرْضِ وَمَا طَحَىٰهَا",
+   "arabe_tanzil": "وَٱلْأَرْضِ وَمَا طَحَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par la terre et Celui qui l’a étendue !",
+   "traduction_tanzil": "Et par la terre et Celui qui l'a étendue!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091006.mp3",
+    "fichier": "091006.mp3",
+    "sha256": "b8bc7382f384be96e52783908a7b039f057ef7ffce887b2f53bf68321b6d2b74",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1050
+     ],
+     [
+      1,
+      2,
+      1060,
+      1640
+     ],
+     [
+      2,
+      3,
+      1650,
+      2870
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:7",
+   "reference": "91:7",
+   "arabe": "وَنَفْسٍ وَمَا سَوَّىٰهَا",
+   "arabe_tanzil": "وَنَفْسٍ وَمَا سَوَّىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et par l’âme et Celui qui l’a harmonieusement façonnée ;",
+   "traduction_tanzil": "Et par l'âme et Celui qui l'a harmonieusement façonnée;",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091007.mp3",
+    "fichier": "091007.mp3",
+    "sha256": "baf1f0f41396aad63b4af843699a202114749d7ffd741c621dfc9d3789978e3b",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      930
+     ],
+     [
+      1,
+      2,
+      940,
+      2220
+     ],
+     [
+      2,
+      3,
+      2230,
+      3750
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:8",
+   "reference": "91:8",
+   "arabe": "فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا",
+   "arabe_tanzil": "فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "et lui a alors inspiré son immoralité, de même que sa piété !",
+   "traduction_tanzil": "et lui a alors inspiré son immoralité, de même que sa piété!",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091008.mp3",
+    "fichier": "091008.mp3",
+    "sha256": "de9db5d278715a252b1df83fab9a5e462991f53218cbbeb23bcdf2791c11e8e9",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1370
+     ],
+     [
+      1,
+      2,
+      1380,
+      2780
+     ],
+     [
+      2,
+      3,
+      2790,
+      4500
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:9",
+   "reference": "91:9",
+   "arabe": "قَدْ أَفْلَحَ مَن زَكَّىٰهَا",
+   "arabe_tanzil": "قَدْ أَفْلَحَ مَن زَكَّىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "A réussi, certes celui qui la purifie.",
+   "traduction_tanzil": "A réussi, certes, celui qui la purifie.",
+   "traduction_identique": false,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091009.mp3",
+    "fichier": "091009.mp3",
+    "sha256": "b95f11c2511f500e9f738b154b79007777fda7318e6fa8d8e95f4f67ce070ea5",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      340
+     ],
+     [
+      1,
+      2,
+      350,
+      1220
+     ],
+     [
+      2,
+      3,
+      1230,
+      2170
+     ],
+     [
+      3,
+      4,
+      2180,
+      3650
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:10",
+   "reference": "91:10",
+   "arabe": "وَقَدْ خَابَ مَن دَسَّىٰهَا",
+   "arabe_tanzil": "وَقَدْ خَابَ مَن دَسَّىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et est perdu, certes, celui qui la corrompt.",
+   "traduction_tanzil": "Et est perdu, certes, celui qui la corrompt.",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091010.mp3",
+    "fichier": "091010.mp3",
+    "sha256": "2fef1817336abd33c1a3232f963be35a3bd1e6f3cb716363d05d77120488dfaf",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      500
+     ],
+     [
+      1,
+      2,
+      510,
+      1240
+     ],
+     [
+      2,
+      3,
+      1250,
+      2360
+     ],
+     [
+      3,
+      4,
+      2370,
+      3770
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:11",
+   "reference": "91:11",
+   "arabe": "كَذَّبَتْ ثَمُودُ بِطَغْوَىٰهَآ",
+   "arabe_tanzil": "كَذَّبَتْ ثَمُودُ بِطَغْوَىٰهَآ",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Les Thamûd, par leur transgression, ont crié au mensonge,",
+   "traduction_tanzil": "Les Thamûd, par leur transgression, ont crié au mensonge,",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091011.mp3",
+    "fichier": "091011.mp3",
+    "sha256": "61a4844d9860c6bba84ab8e5cc8447a6b9f455b6b65f6e8eef473ca29048c2ca",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      870
+     ],
+     [
+      1,
+      2,
+      880,
+      1830
+     ],
+     [
+      2,
+      3,
+      1840,
+      3530
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:12",
+   "reference": "91:12",
+   "arabe": "إِذِ ٱنۢبَعَثَ أَشْقَىٰهَا",
+   "arabe_tanzil": "إِذِ ٱنۢبَعَثَ أَشْقَىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "lorsque le plus misérable d’entre eux se leva (pour tuer la chamelle)",
+   "traduction_tanzil": "lorsque le plus misérable d'entre eux se leva (pour tuer la chamelle)",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091012.mp3",
+    "fichier": "091012.mp3",
+    "sha256": "d31bf4e9702f82a4837b68ed65892242d17fbdd2109a5775565682b10ede3e8e",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      380
+     ],
+     [
+      1,
+      2,
+      390,
+      1870
+     ],
+     [
+      2,
+      3,
+      1880,
+      3280
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:13",
+   "reference": "91:13",
+   "arabe": "فَقَالَ لَهُمْ رَسُولُ ٱللَّهِ نَاقَةَ ٱللَّهِ وَسُقْيَـٰهَا",
+   "arabe_tanzil": "فَقَالَ لَهُمْ رَسُولُ ٱللَّهِ نَاقَةَ ٱللَّهِ وَسُقْيَٰهَا",
+   "arabe_identique": false,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Le Messager d’Allah leur avait dit : \"La chamelle d’Allah ! Laissez-la boire.\"",
+   "traduction_tanzil": "Le Messager d'Allah leur avait dit: «La chamelle d'Allah! Laissez-la boire.",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091013.mp3",
+    "fichier": "091013.mp3",
+    "sha256": "8b28adc31221cf963ff379c620589c0c0b11cb29f10fa58d46f32fe9992881d7",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      840
+     ],
+     [
+      1,
+      2,
+      850,
+      1390
+     ],
+     [
+      2,
+      3,
+      1400,
+      2330
+     ],
+     [
+      3,
+      4,
+      2340,
+      3230
+     ],
+     [
+      4,
+      5,
+      3240,
+      4050
+     ],
+     [
+      5,
+      6,
+      4060,
+      4960
+     ],
+     [
+      6,
+      7,
+      4970,
+      6690
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:14",
+   "reference": "91:14",
+   "arabe": "فَكَذَّبُوهُ فَعَقَرُوهَا فَدَمْدَمَ عَلَيْهِمْ رَبُّهُم بِذَنۢبِهِمْ فَسَوَّىٰهَا",
+   "arabe_tanzil": "فَكَذَّبُوهُ فَعَقَرُوهَا فَدَمْدَمَ عَلَيْهِمْ رَبُّهُم بِذَنۢبِهِمْ فَسَوَّىٰهَا",
+   "arabe_identique": true,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Mais, ils le traitèrent de menteur, et la tuèrent. Leur Seigneur les détruisit donc, pour leur péché et étendit Son châtiment sur tous.",
+   "traduction_tanzil": "Mais, ils le traitèrent de menteur, et la tuèrent. Leur Seigneur les détruisit donc, pour leur péché et étendit Son châtiment sur tous.",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091014.mp3",
+    "fichier": "091014.mp3",
+    "sha256": "56ef666d532af73c78b319ab779e46061cf8358c2be3f6ffec7b34b5d7506f55",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1420
+     ],
+     [
+      1,
+      2,
+      1430,
+      2930
+     ],
+     [
+      2,
+      3,
+      2940,
+      3980
+     ],
+     [
+      3,
+      4,
+      3990,
+      5040
+     ],
+     [
+      4,
+      5,
+      5050,
+      6790
+     ],
+     [
+      5,
+      6,
+      6800,
+      8630
+     ],
+     [
+      6,
+      7,
+      8640,
+      10490
+     ]
+    ]
+   }
+  },
+  {
+   "ecran": "91:15",
+   "reference": "91:15",
+   "arabe": "وَلَا يَخَافُ عُقْبَـٰهَا",
+   "arabe_tanzil": "وَلَا يَخَافُ عُقْبَٰهَا",
+   "arabe_identique": false,
+   "arabe_identique_hors_tatweel": true,
+   "traduction": "Et Allah n’a aucune crainte des conséquences.",
+   "traduction_tanzil": "Et Allah n'a aucune crainte des conséquences.",
+   "traduction_identique": true,
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/091015.mp3",
+    "fichier": "091015.mp3",
+    "sha256": "e6ffd08a1af2c40da001e7ec7a9d1c8a5d57ff1bf9f34bf81bb89ac457e600e9",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      660
+     ],
+     [
+      1,
+      2,
+      670,
+      1700
+     ],
+     [
+      2,
+      3,
+      1710,
+      3670
+     ]
+    ]
+   }
+  }
+ ]
+}
