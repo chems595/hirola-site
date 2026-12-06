@@ -18,6 +18,10 @@ studio-islam/
 │   ├── qc.py           contrôle qualité automatique
 │   ├── storyboard_md.py génère storyboard.md
 │   └── produce.py      point d'entrée
+│   ├── recitation.py   vidéos de récitation coranique (sources, vérification, audio, rendu, contrôle, docs)
+│   └── motifs.py       motifs animés « trait doré » (un par verset)
+├── videos/002-coran-102-at-takathur-soudais/   récitation Soudais, sourate 102
+├── videos/003-coran-091-ash-shams-alafasy/     récitation Alafasy, sourate 91
 └── videos/001-alhamdoulillah-eternuement/
     ├── video.yaml                  fichier maître (narration, scènes, prompts, arabe, cartons)
     ├── script.md  storyboard.md  sources.md  verification_religieuse.md
@@ -77,6 +81,27 @@ Sans images ni voix professionnelle, `voix --moteur kokoro` puis `montage --anim
 Avant chaque nouveau sujet : recherche et tableau de vérification (`verification_religieuse.md`), puis
 `video.yaml`. Les textes arabes affichés doivent figurer, voyelles comprises, dans `sources/hadiths_verifies.json`
 (ou un fichier équivalent pour le Coran), sinon `verifier` échoue.
+
+## Vidéos de récitation coranique (style « trait doré sur fond noir »)
+
+Aucune clé de service n'est nécessaire : textes et audio viennent de sources publiques, les animations sont
+dessinées par programme.
+
+```bash
+V=videos/002-coran-102-at-takathur-soudais      # recitation.yaml : sourate, versets, récitateur, motifs
+python -m pipeline.recitation $V sources     # Quran.com (texte uthmani, traduction, audio, segments) + Tanzil
+python -m pipeline.recitation $V verifier    # arabe identique sur les 2 sources, traduction conforme, audio intact
+python -m pipeline.recitation $V audio       # récitation assemblée (−14 LUFS) + chronologie mot à mot
+python -m pipeline.recitation $V apercu      # planche d'images fixes (build/apercu.jpg) pour juger les motifs
+python -m pipeline.recitation $V rendu       # video_finale.mp4 + captions.srt  (~2 min pour 50 s, 4 cœurs)
+python -m pipeline.recitation $V controle    # quality_check.md
+python -m pipeline.recitation $V docs        # sources.md, verification_coran.md, storyboard.md
+```
+
+Hôtes réseau utilisés : api.quran.com, verses.quran.com, tanzil.net. Pour une nouvelle sourate : copier un
+`recitation.yaml`, changer `sourate`, `versets`, `recitateur.quran_com_id` (liste :
+`https://api.quran.com/api/v4/resources/recitations`) et choisir un motif par verset dans `pipeline/motifs.py`
+(ou en dessiner un nouveau). Le texte arabe et la traduction ne sont jamais saisis à la main.
 
 Aucune vidéo n'est publiée automatiquement sur un réseau social.
 

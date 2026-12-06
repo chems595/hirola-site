@@ -9,3 +9,4 @@ __pycache__/
 videos/*/*.mp4
 videos/*/*.wav
 videos/*/assets/audio/arabe/*.wav
+.cache/

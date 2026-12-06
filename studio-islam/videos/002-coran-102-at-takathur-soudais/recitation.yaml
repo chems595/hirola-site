@@ -1,0 +1,30 @@
+# Vidéo de récitation — sourate 102, At-Takâthur (« La course aux richesses »)
+# Textes arabes et traduction : jamais saisis à la main, ils viennent de sources/coran_verifie.json
+# (Quran.com, contrôlé contre Tanzil). Ce fichier ne choisit que la mise en scène.
+titre: "Sourate At-Takâthur (102) — récitation du cheikh Abd ar-Rahman as-Soudais"
+sourate: 102
+titre_ecran: "SOURATE AT-TAKATHUR"
+versets: [1, 8]
+recitateur:
+  nom: "Cheikh Abd ar-Rahman as-Soudais"
+  quran_com_id: 3            # « Abdur-Rahman as-Sudais », murattal, fichiers verset par verset
+traduction:
+  nom: "Muhammad Hamidullah"
+  quran_com_id: 31
+  tanzil: fr.hamidullah
+debut: 0.6                   # s de silence avant la basmala
+pause_versets: 0.45          # s ajoutées entre deux versets (après découpe des silences de fichier)
+ecrans:
+  - {cle: basmala, motif: lumiere, or: [Allah]}
+  - {cle: "102:1", motif: pieces, or: [richesses]}
+  - {cle: "102:2", motif: tombes, or: [tombes]}
+  - {cle: "102:3", motif: sablier, or: [bientôt]}
+  - {cle: "102:4", motif: sablier_retourne, or: [Encore une fois]}
+  - {cle: "102:5", motif: voile, or: [science certaine]}
+  - {cle: "102:6", motif: fournaise, or: [Fournaise]}
+  - {cle: "102:7", motif: oeil, or: [l’œil de certitude]}
+  - {cle: "102:8", motif: delices, or: [interrogés, délices]}
+fin:
+  motif: galaxie
+  duree: 4.2
+  texte: "Abonne-toi pour d'autres rappels"

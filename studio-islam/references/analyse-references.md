@@ -52,3 +52,18 @@ de lumière, caravane dans la poussière. C'est la cible de rendu retenue.
 | Karaoké mot à mot, mots-clés en or | Arabe vérifié caractère par caractère, police Amiri |
 | Continuité de personnages | Fiches personnages fixes répétées dans chaque prompt |
 | Palettes adaptées à l'action | Aucun anachronisme ; aucun prophète représenté, même de dos |
+
+## Référence 4 : récitation « trait doré sur fond noir » (Al-Baqara 2:28–29)
+
+Mesures : 576×1024, 30 i/s, 46,5 s, −14 LUFS ; récitation seule (aucune musique), puis carton de fin de
+plateforme (non repris).
+
+| Élément | Observation | Repris dans nos vidéos de récitation |
+|---|---|---|
+| Fond | noir bleuté, étoiles très discrètes, vignettage | identique (fond calculé + étoiles scintillantes) |
+| En-tête | « SOURATE AL-BAQARA » capitales condensées blanches, « 2 : 28 — 29 » petit, or, espacé ; visible au début et à la fin | identique (Oswald Bold 66 / Regular 32, interlettrage 7 px) |
+| Arabe | une ligne en haut (≈ 25 % de la hauteur), blanc, change avec chaque segment récité | Amiri Quran ; **en plus** : le mot récité passe en or (horodatage mot à mot du récitateur) |
+| Traduction | sous l'arabe, condensée blanche, révélée mot à mot, mots-clés en or | identique (Oswald Medium 58, ≤ 880 px par ligne) |
+| Illustrations | dessins au trait doré lumineux (personnage contour, bougie, faisceau, cercles, arcs numérotés, galaxie), une idée par segment, animés en continu | moteur `pipeline/motifs.py` : un motif animé par verset, halo lumineux calculé |
+| Transitions | fondus courts entre segments | fondu enchaîné 0,45 s |
+| Fin | en-tête + « Abonne-toi pour d'autres rappels » | identique, plus le nom du récitateur et du traducteur ; **sans logo ni pseudonyme** |

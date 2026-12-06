@@ -104,3 +104,13 @@ liaisons, sens de lecture et diacritiques sont vérifiés visuellement à chaque
 - Musique : nappe d'ambiance discrète (−24 dB, comprimée par la voix) générée localement (aucun droit tiers),
   ou aucune musique (`--sans-musique`), choix fréquent sur les chaînes islamiques.
 - Aucun effet sonore ni musique tiers sans licence écrite adaptée.
+
+## 10. Vidéos de récitation (format « trait doré »)
+
+- Fond noir bleuté étoilé ; dessins au trait or `#EDC273`, halo lumineux ; feu en orangé `#FF8533` seulement pour
+  la Fournaise ou un châtiment.
+- Un motif par verset, qui dit **ce que dit le verset**, sans jamais montrer Allah, un prophète ou un ange, ni
+  une scène de violence explicite. Silhouettes humaines génériques, sans visage.
+- Arabe : Amiri Quran 82 px (réduit si la ligne dépasse 960 px), y = 470 ; mot récité en or.
+- Traduction : Oswald Medium 58 px, y = 590, révélée mot à mot entre le premier et le dernier mot récité.
+- Aucune musique ni effet sonore sur la récitation. Récitation non modifiée (découpe des silences et volume).
