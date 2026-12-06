@@ -19,6 +19,25 @@ Bloquants pour la version finale :
 ## Contrôle automatique (dernière exécution)
 
 <!-- QC-AUTO:DEBUT -->
+| | Contrôle automatique | Résultat |
+|---|---|---|
+| ✅ | Résolution 1080×1920 | 1080×1920 |
+| ✅ | 30 i/s | 30/1 |
+| ✅ | H.264 yuv420p | h264 yuv420p |
+| ✅ | AAC 48 kHz stéréo | aac 48000 Hz 2 canaux |
+| ✅ | Durée conforme à la narration | 140.95 s (narration 140.95 s) |
+| ✅ | Loudness −14 LUFS ±1 (réseaux sociaux) | -14.0 LUFS, LRA 3.4 LU |
+| ✅ | Crête ≤ −1 dBTP | -1.4 dBTP |
+| ✅ | Aucun noir parasite | aucun |
+| ❌ | Vitesse de lecture des sous-titres ≤ 20 car./s | f12 « Trois phrases. Une louange … » : 20.3 car./s (> 20.0); f22 « Ce soulagement est un bienfait » : 20.5 car./s (> 20.0); f29 « Alors la prochaine fois que » : 20.3 car./s (> 20.0) |
+| ✅ | Homogénéité de niveau entre segments de voix (±4 dB) | médiane -18.9 dB ; écarts : aucun |
+| ✅ | Textes arabes identiques aux sources vérifiées (voyelles comprises) | alhamdulillah → Sahîh al-Boukhârî 6224; yarhamukallah → Sahîh al-Boukhârî 6224; yahdikumullah → Sahîh al-Boukhârî 6224; yarhamukallah_ya_adam → Jâmi' at-Tirmidhî 3368 (numérotation Dorar / éd. Châkir) = n° 3367, Livre 47 hadith 420 sur Sunnah.com; carton S13 → Sahîh Muslim 2991a; carton S14 → Sahîh al-Boukhârî 6226; carton S16b → Jâmi' at-Tirmidhî 3368 (numérotation Dorar / éd. Châkir) = n° 3367, Livre 47 hadith 420 sur Sunnah.com |
+| ❌ | Arabe prononcé par une voix humaine compétente | 0/6 segments ; autres : ['MANQUANT — silence réservé (enregistrement arabe à fournir)'] |
+| ❌ | Voix de narration professionnelle | moteur : kokoro (voix témoin, non publiable) |
+| ❌ | Illustrations définitives présentes | manquantes : S01, S02, S03, S04, S05, S06, S07, S08, S10, S11, S12, S13, S14, S15, S15b, S16, S16b, S16c, S17, S18 |
+| ❌ | Direction artistique approuvée | images de test à valider |
+
+**Verdict automatique : NON PUBLIABLE (voir ❌)**  ·  fichier contrôlé : `animatique.mp4`  ·  planche : `build/planche_contact.jpg`
 <!-- QC-AUTO:FIN -->
 
 ## Contrôle manuel (à faire sur la version finale, case par case)
