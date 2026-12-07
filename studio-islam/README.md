@@ -105,6 +105,28 @@ Hôtes réseau utilisés : api.quran.com, verses.quran.com, tanzil.net. Pour une
 
 Aucune vidéo n'est publiée automatiquement sur un réseau social.
 
+## Vidéos « explication illustrée » (aplats sur papier beige, voix off + versets récités)
+
+Exemple : `videos/004-napprochez-pas/`. Le fichier maître est `explication.yaml` (scènes, narration, mots en
+couleur) ; les hadiths et le tafsir cités sont déclarés dans `sources/citations.yaml`.
+
+```bash
+python -m pipeline.explainer videos/004-napprochez-pas sources    # versets, tafsir, hadiths, audio du récitateur
+python -m pipeline.explainer videos/004-napprochez-pas verifier   # chaque citation = texte source, mot pour mot
+python -m pipeline.explainer videos/004-napprochez-pas audio      # voix off + extraits récités, chronologie
+python -m pipeline.explainer videos/004-napprochez-pas apercu     # planche d'images fixes
+python -m pipeline.explainer videos/004-napprochez-pas rendu      # video_finale.mp4 + captions.srt
+python -m pipeline.explainer videos/004-napprochez-pas controle   # quality_check.md
+python -m pipeline.explainer videos/004-napprochez-pas docs       # script, sources, vérification, storyboard
+```
+
+- Voix : `voix.moteur: piper` (local, gratuit ; modèle `models/piper/fr_FR-tom-medium.onnx`, à télécharger depuis
+  le dépôt `rhasspy/piper-voices` sur Hugging Face) ou `elevenlabs` (voix bien plus naturelle ; nécessite
+  `ELEVENLABS_API_KEY` et `ELEVENLABS_VOICE_ID` dans les variables d'environnement, jamais dans un fichier).
+- L'arabe n'est jamais lu par la voix française : il est récité (fichiers du récitateur de Quran.com, découpés au
+  mot près grâce aux horodatages publiés).
+- Décors : `pipeline/decors.py` (une fonction par scène) ; primitives de dessin : `pipeline/flat.py`.
+
 ## Durées de calcul indicatives (4 cœurs, sans GPU)
 
 Voix témoin : 30 s. Rendu d'une vidéo de 2 min 20 : ~9 min en qualité finale (`-preset slow`), ~5 min pour

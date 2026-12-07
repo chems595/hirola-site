@@ -1,0 +1,89 @@
+# Citations non coraniques (hadiths, tafsir) : chaque `arabe` doit figurer mot pour mot, voyelles comprises,
+# dans le texte téléchargé à `source` (contrôle automatique : `python -m pipeline.explainer <dossier> verifier`).
+# `fr` = traduction du sens, faite par nous, relue sur la traduction anglaise de Sunnah.com.
+hadiths:
+  bukhari_52_berger:
+    reference: "Sahîh al-Boukhârî 52 (aussi Mouslim 1599)"
+    rapporteur: "An-Nou'mân ibn Bachîr"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim (mouttafaq 'alayh)"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/52.json"
+    page: "https://sunnah.com/bukhari:52"
+    arabe: "كَرَاعٍ يَرْعَى حَوْلَ الْحِمَى، يُوشِكُ أَنْ يُوَاقِعَهُ"
+    fr: "… comme un berger qui fait paître autour d’un domaine protégé : il est sur le point d’y entrer."
+  bukhari_52_hima:
+    reference: "Sahîh al-Boukhârî 52 (aussi Mouslim 1599)"
+    rapporteur: "An-Nou'mân ibn Bachîr"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim (mouttafaq 'alayh)"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/52.json"
+    page: "https://sunnah.com/bukhari:52"
+    arabe: "أَلاَ إِنَّ حِمَى اللَّهِ فِي أَرْضِهِ مَحَارِمُهُ"
+    fr: "Le domaine protégé d’Allah sur Sa terre, ce sont Ses interdits."
+  muslim_1599:
+    reference: "Sahîh Mouslim 1599 (numérotation arabe ; n° 4094 dans l'édition source)"
+    rapporteur: "An-Nou'mân ibn Bachîr"
+    grade: "Authentique (Sahîh)"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-muslim/4094.json"
+    page: "https://sunnah.com/muslim:1599a"
+    arabe: "كَالرَّاعِي يَرْعَى حَوْلَ الْحِمَى يُوشِكُ أَنْ يَرْتَعَ فِيهِ"
+    fr: "(version de Mouslim, non affichée) comme le berger qui fait paître autour du domaine protégé : il est sur le point d’y paître."
+  bukhari_6243_oeil:
+    reference: "Sahîh al-Boukhârî 6243 (aussi Mouslim 2657)"
+    rapporteur: "Abou Hourayra (par Ibn 'Abbâs)"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/6243.json"
+    page: "https://sunnah.com/bukhari:6243"
+    arabe: "فَزِنَا الْعَيْنِ النَّظَرُ"
+    fr: "La fornication de l’œil, c’est le regard."
+  bukhari_6243_langue:
+    reference: "Sahîh al-Boukhârî 6243 (aussi Mouslim 2657)"
+    rapporteur: "Abou Hourayra (par Ibn 'Abbâs)"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/6243.json"
+    page: "https://sunnah.com/bukhari:6243"
+    arabe: "وَزِنَا اللِّسَانِ الْمَنْطِقُ"
+    fr: "Celle de la langue, c’est la parole."
+  bukhari_6243_ame:
+    reference: "Sahîh al-Boukhârî 6243 (aussi Mouslim 2657)"
+    rapporteur: "Abou Hourayra (par Ibn 'Abbâs)"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/6243.json"
+    page: "https://sunnah.com/bukhari:6243"
+    arabe: "وَالنَّفْسُ تَمَنَّى وَتَشْتَهِي"
+    fr: "Et l’âme souhaite et désire."
+  bukhari_6243_fin:
+    reference: "Sahîh al-Boukhârî 6243 (aussi Mouslim 2657)"
+    rapporteur: "Abou Hourayra (par Ibn 'Abbâs)"
+    grade: "Authentique (Sahîh) — rapporté par Al-Boukhârî et Mouslim"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-bukhari/6243.json"
+    page: "https://sunnah.com/bukhari:6243"
+    arabe: "وَالْفَرْجُ يُصَدِّقُ ذَلِكَ كُلَّهُ وَيُكَذِّبُهُ"
+    fr: "(non affiché) Et le sexe confirme tout cela ou le dément."
+  muslim_2657:
+    reference: "Sahîh Mouslim 2657 b (n° 6754 dans l'édition source)"
+    rapporteur: "Abou Hourayra (par Ibn 'Abbâs)"
+    grade: "Authentique (Sahîh)"
+    source: "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-muslim/6754.json"
+    page: "https://sunnah.com/muslim:2657a"
+    arabe: "فَزِنَى الْعَيْنَيْنِ النَّظَرُ وَزِنَى اللِّسَانِ النُّطْقُ وَالنَّفْسُ تَمَنَّى وَتَشْتَهِي"
+    fr: "(version de Mouslim, non affichée) La fornication des yeux est le regard, celle de la langue la parole, et l’âme souhaite et désire."
+tafsir:
+  saadi_17_32:
+    reference: "As-Sa'dî, Taysîr al-Karîm ar-Rahmân, sur Al-Isrâ' 17:32"
+    source: "https://api.quran.com/api/v4/tafsirs/91/by_ayah/17:32"
+    arabe: "والنهي عن قربانه أبلغ من النهي عن مجرد فعله لأن ذلك يشمل النهي عن جميع مقدماته ودواعيه"
+    fr: "Interdire d’en approcher est plus fort qu’interdire seulement de le commettre, car cela inclut l’interdiction de tout ce qui y mène et de tout ce qui y pousse."
+  saadi_2_187:
+    reference: "As-Sa'dî, Taysîr al-Karîm ar-Rahmân, sur Al-Baqara 2:187"
+    source: "https://api.quran.com/api/v4/tafsirs/91/by_ayah/2:187"
+    arabe: "والعبد مأمور بترك المحرمات، والبعد منها غاية ما يمكنه"
+    fr: "Le serviteur a reçu l’ordre de délaisser les interdits, et de s’en éloigner autant qu’il le peut."
+  saadi_2_187_ordres:
+    reference: "As-Sa'dî, Taysîr al-Karîm ar-Rahmân, sur Al-Baqara 2:187"
+    source: "https://api.quran.com/api/v4/tafsirs/91/by_ayah/2:187"
+    arabe: "وأما الأوامر فيقول الله فيها"
+    fr: "(non affiché) Quant aux ordres, Allah dit à leur sujet : « … ne les transgressez pas »."
+  saadi_2_187_plus_fort:
+    reference: "As-Sa'dî, Taysîr al-Karîm ar-Rahmân, sur Al-Baqara 2:187"
+    source: "https://api.quran.com/api/v4/tafsirs/91/by_ayah/2:187"
+    arabe: "أبلغ من قوله"
+    fr: "(non affiché) « N'en approchez pas » est plus fort que s'Il avait dit « ne le faites pas »."

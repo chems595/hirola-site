@@ -1,0 +1,169 @@
+# Vidéo 004 — « N'approchez pas » : le mot que le Coran choisit pour les interdits
+# Format « explication illustrée » (aplats sur papier beige). Fichier maître : narration, citations, scènes.
+#
+# Règles :
+#  - aucune citation arabe n'est saisie ici : `arabe:` renvoie à une clé de sources/textes_verifies.json
+#    (versets : « sourate:verset#mot_début-mot_fin », mots comptés depuis 0, bornes incluses) ;
+#  - `traduction:` d'un verset doit figurer mot pour mot dans la traduction Hamidullah (vérifié par `verifier`) ;
+#  - l'arabe n'est jamais lu par la voix française : il est récité (`recitation:`) par un récitateur reconnu ;
+#  - `or:` = mots mis en couleur dans les sous-titres ; `ecrit:` = texte affiché s'il diffère du texte prononcé.
+titre: "« N'approchez pas » : pourquoi le Coran ne dit pas simplement « ne le faites pas »"
+voix:
+  moteur: piper              # piper (local, gratuit) | elevenlabs (si ELEVENLABS_API_KEY et ELEVENLABS_VOICE_ID)
+  modele: fr_FR-tom-medium
+  vitesse: 0.95              # length_scale de Piper (< 1 = plus rapide)
+recitateur:
+  nom: "Mishary Rashid Alafasy"
+  quran_com_id: 7
+pause_phrase: 0.20           # s entre deux segments d'une même scène
+pause_scene: 0.34            # s entre deux scènes
+pause_recitation: 0.30       # s autour d'une récitation
+
+scenes:
+  - id: S01
+    decor: accroche
+    segments:
+      - voix: "La toute première interdiction faite à l'être humain ne disait pas : « ne mange pas »."
+        or: [première interdiction]
+      - voix: "Elle disait : « n'approchez pas »."
+        or: [n'approchez pas]
+      - voix: "Et ce seul mot change ta façon de voir le péché."
+        or: [seul mot, le péché]
+
+  - id: S02
+    decor: arbre
+    racine: "2:35#12-12"
+    etiquette: "CORAN · AL-BAQARA 2:35"
+    segments:
+      - voix: "Sourate Al-Baqara, verset trente-cinq."
+        ecrit: "Sourate Al-Baqara, verset 35."
+      - recitation: "2:35#11-14"
+        traduction: "mais n’approchez pas de l’arbre que voici"
+        or: [n’approchez pas]
+      - voix: "Adam et son épouse avaient tout le Paradis. Ils pouvaient en manger à leur guise. Sauf un arbre."
+        or: [Sauf un arbre]
+      - voix: "Et Allah ne leur a pas dit : « n'en mangez pas ». Il leur a dit : « n'en approchez pas »."
+        or: [n'en approchez pas]
+      - voix: "En arabe, ce verbe vient d'une racine qui veut dire : la proximité."
+        or: [la proximité]
+
+  - id: S03
+    decor: cartes_versets
+    etiquette: "LE MÊME MOT, POUR LES GRANDS INTERDITS"
+    cartes:
+      - {arabe: "17:32#0-2", ref: "AL-ISRÂ' 17:32", fr: "N’approchez point la fornication."}
+      - {arabe: "6:151#21-23", ref: "AL-AN'ÂM 6:151", fr: "N’approchez pas des turpitudes"}
+      - {arabe: "6:152#0-7", ref: "AL-AN'ÂM 6:152", fr: "Et ne vous approchez des biens de l’orphelin que de la plus belle manière"}
+    segments:
+      - voix: "Et cette formule, tu vas la retrouver pour les interdits les plus graves."
+        or: [les plus graves]
+      - recitation: "17:32#0-2"
+        traduction: "Et n’approchez point la fornication."
+        or: [n’approchez point]
+      - voix: "N'approchez pas des turpitudes."
+        or: [turpitudes]
+      - voix: "Ne vous approchez des biens de l'orphelin que de la meilleure manière."
+        or: [l'orphelin]
+
+  - id: S04
+    decor: tafsir
+    etiquette: "AS-SA'DÎ · TAYSÎR AL-KARÎM AR-RAHMÂN"
+    citation: {arabe: "saadi_17_32", ref: "TAFSIR · 17:32"}
+    segments:
+      - voix: "Le savant As Saâdi l'explique dans son tafsir."
+        ecrit: "Le savant As-Sa'dî l'explique dans son tafsir :"
+        or: [As-Sa'dî]
+      - voix: "Interdire d'approcher est plus fort qu'interdire seulement l'acte."
+        or: [plus fort]
+      - voix: "Car cela interdit aussi tout ce qui y mène, et tout ce qui y pousse."
+        or: [y mène, y pousse]
+
+  - id: S05
+    decor: deux_limites
+    etiquette: "AS-SA'DÎ · SUR AL-BAQARA 2:187"
+    citation: {arabe: "saadi_2_187", ref: "TAFSIR · 2:187"}
+    segments:
+      - voix: "Et il relève un détail encore plus fin."
+        or: [plus fin]
+      - voix: "Pour les ordres d'Allah, le Coran dit :"
+        or: [les ordres]
+      - recitation: "2:229#34-38"
+        traduction: "Voilà les ordres d’Allah. Ne les transgressez donc pas."
+        or: [Ne les transgressez]
+      - voix: "Mais pour ce qu'Il interdit, il dit :"
+        or: [ce qu'Il interdit]
+      - recitation: "2:187#53-57"
+        traduction: "Voilà les lois d’Allah: ne vous en approchez donc pas"
+        or: [ne vous en approchez]
+      - voix: "Un ordre, tu ne le dépasses pas. Un interdit, tu t'en éloignes, autant que tu peux."
+        or: [ne le dépasses pas, autant que tu peux]
+
+  - id: S06
+    decor: berger
+    etiquette: "AL-BOUKHÂRÎ 52 · MOUSLIM 1599 · AUTHENTIQUE"
+    citation: {arabe: "bukhari_52_berger", ref: "AL-BOUKHÂRÎ 52"}
+    citation2: {arabe: "bukhari_52_hima", ref: "AL-BOUKHÂRÎ 52"}
+    segments:
+      - voix: "Le Prophète, paix et bénédictions sur lui, en a donné une image."
+        ecrit: "Le Prophète ﷺ en a donné une image."
+      - voix: "Celui qui tombe dans les choses douteuses est comme un berger qui fait paître autour d'un domaine protégé."
+        or: [domaine protégé]
+      - voix: "Il est sur le point d'y entrer."
+        or: [sur le point d'y entrer]
+      - voix: "Et le domaine protégé d'Allah sur Sa terre, ce sont Ses interdits."
+        or: [Ses interdits]
+
+  - id: S07
+    decor: premiers_pas
+    etiquette: "AL-BOUKHÂRÎ 6243 · MOUSLIM 2657 · AUTHENTIQUE"
+    citations:
+      - {arabe: "bukhari_6243_oeil", fr: "LE REGARD", num: "1 · L'ŒIL"}
+      - {arabe: "bukhari_6243_langue", fr: "LA PAROLE", num: "2 · LA LANGUE"}
+      - {arabe: "bukhari_6243_ame", fr: "LE DÉSIR", num: "3 · L'ÂME"}
+    segments:
+      - voix: "Et ces premiers pas, le Prophète les a nommés, dans un hadith rapporté par Al-Boukhari et Mouslim."
+        ecrit: "Et ces premiers pas, le Prophète ﷺ les a nommés, dans un hadith rapporté par Al-Boukhârî et Mouslim."
+        or: [premiers pas]
+      - voix: "L'œil a sa part de fornication : c'est le regard."
+        or: [le regard]
+      - voix: "La langue aussi : c'est la parole."
+        or: [la parole]
+      - voix: "Puis l'âme souhaite, et désire."
+        or: [désire]
+      - voix: "Et le reste ne fait que confirmer… ou démentir."
+        or: [confirmer, démentir]
+
+  - id: S08
+    decor: pas_du_diable
+    etiquette: "CORAN · AN-NOÛR 24:21"
+    segments:
+      - voix: "C'est pour ça que le Coran parle des pas du Diable."
+        or: [des pas]
+      - recitation: "24:21#3-6"
+        traduction: "Ne suivez pas les pas du Diable"
+        or: [les pas]
+      - voix: "Il ne te demande jamais de sauter. Il te demande juste un pas. Puis un autre."
+        or: [un pas, Puis un autre]
+
+  - id: S09
+    decor: aujourdhui
+    etiquette: "ET TOI ?"
+    segments:
+      - voix: "Le danger, ce n'est presque jamais le péché lui-même. C'est le pas d'avant."
+        or: [le pas d'avant]
+      - voix: "Le regard de trop."
+        or: [de trop]
+      - voix: "La conversation qui glisse, tard le soir."
+        or: [qui glisse]
+      - voix: "L'endroit où tu sais que tu vas faiblir."
+        or: [faiblir]
+
+  - id: S10
+    decor: conclusion
+    final: "2:187#56-57"
+    etiquette: "CORAN · AL-BAQARA 2:187"
+    segments:
+      - voix: "Alors ne te demande pas seulement : « est-ce que c'est interdit ? »"
+        or: [est-ce que c'est interdit]
+      - voix: "Demande-toi : « est-ce que ça m'en rapproche ? »"
+        or: [ça m'en rapproche]

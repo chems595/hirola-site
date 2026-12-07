@@ -67,3 +67,14 @@ plateforme (non repris).
 | Illustrations | dessins au trait doré lumineux (personnage contour, bougie, faisceau, cercles, arcs numérotés, galaxie), une idée par segment, animés en continu | moteur `pipeline/motifs.py` : un motif animé par verset, halo lumineux calculé |
 | Transitions | fondus courts entre segments | fondu enchaîné 0,45 s |
 | Fin | en-tête + « Abonne-toi pour d'autres rappels » | identique, plus le nom du récitateur et du traducteur ; **sans logo ni pseudonyme** |
+
+## Référence 5 : explication illustrée « n'approchez pas » (Al-Isrâ' 17:32)
+
+- Format : ~2 min, papier beige vieilli, aplats bleu nuit / brique / sable, silhouettes sans visage, étiquettes
+  en police mono sur fond sombre, gros titres condensés, tampons rouges, cartes crème pour l'arabe, boîte de
+  sous-titres blanche arrondie (2 lignes, mots-clés en brique), voix off masculine très naturelle.
+- Contenu : 17:32, explication d'As-Sa'dî, hadith du berger (Al-Boukhârî 52), hadith des « premiers pas »
+  (Al-Boukhârî 6243 / Mouslim 2657), application concrète, conclusion en boucle sur la question du début.
+- Notre vidéo 004 reprend le format (pas les images ni le texte) et prend un angle plus large : 2:35 (le premier
+  interdit), 17:32, 6:151, 6:152, la nuance 2:229 / 2:187 expliquée par As-Sa'dî, 24:21 (les pas du Diable).
+- Les logos et le pseudonyme du créateur visibles dans la référence ne sont pas reproduits.
