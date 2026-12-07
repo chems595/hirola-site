@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Studio absurde — rendu</title>
+<style>
+  @font-face { font-family: 'Mont'; font-weight: 900; src: url('/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Mont'; font-weight: 800; src: url('/node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2') format('woff2'); }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; }
+  canvas { display: block; }
+  #cap {
+    position: absolute; left: 0; right: 0; top: 1150px; text-align: center;
+    font-family: 'Mont', sans-serif; font-weight: 900; font-size: 112px; letter-spacing: -1px;
+    color: #fff; -webkit-text-stroke: 22px #000; paint-order: stroke fill;
+    text-shadow: 0 10px 0 rgba(0,0,0,.55), 0 0 30px rgba(0,0,0,.35);
+    transform-origin: 50% 60%; white-space: nowrap;
+  }
+  #cap.hl { color: #ffd84a; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage"><div id="cap"></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
