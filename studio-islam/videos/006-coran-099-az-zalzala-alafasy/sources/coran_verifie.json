@@ -1,0 +1,465 @@
+{
+ "recitateur": {
+  "quran_com_id": 7,
+  "nom_quran_com": "Mishari Rashid al-`Afasy",
+  "style": null
+ },
+ "traduction": {
+  "quran_com_id": 31,
+  "nom": "Muhammad Hamidullah",
+  "tanzil": "fr.hamidullah"
+ },
+ "versets": {
+  "1:1": {
+   "reference": "1:1",
+   "arabe": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+   "arabe_tanzil": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+   "arabe_identique": true,
+   "mots": [
+    "بِسْمِ",
+    "ٱللَّهِ",
+    "ٱلرَّحْمَـٰنِ",
+    "ٱلرَّحِيمِ"
+   ],
+   "traduction": "Au nom d’Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+   "traduction_tanzil": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/1:1?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/001001.mp3",
+    "fichier": "7_1_1.mp3",
+    "sha256": "8808f3fc313d9df87b6090ee9efc8c11859da58b0100ad92621c5ee9a93d7280",
+    "segments_ms": [
+     [
+      0,
+      1,
+      60,
+      610
+     ],
+     [
+      1,
+      2,
+      620,
+      1310
+     ],
+     [
+      2,
+      3,
+      1320,
+      2450
+     ],
+     [
+      3,
+      4,
+      2460,
+      5970
+     ]
+    ]
+   }
+  },
+  "99:1": {
+   "reference": "99:1",
+   "arabe": "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا",
+   "arabe_tanzil": "إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا",
+   "arabe_identique": true,
+   "mots": [
+    "إِذَا",
+    "زُلْزِلَتِ",
+    "ٱلْأَرْضُ",
+    "زِلْزَالَهَا"
+   ],
+   "traduction": "Quand la terre tremblera d’un violent tremblement,",
+   "traduction_tanzil": "Quand la terre tremblera d'un violent tremblement,",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:1?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099001.mp3",
+    "fichier": "7_99_1.mp3",
+    "sha256": "768af220bde364f3fc547f0bf5f33e25255e2c0500b1ef7236e9ba32669f158d",
+    "segments_ms": [
+     [
+      0,
+      1,
+      40,
+      610
+     ],
+     [
+      1,
+      2,
+      620,
+      1700
+     ],
+     [
+      2,
+      3,
+      1710,
+      2530
+     ],
+     [
+      3,
+      4,
+      2540,
+      4190
+     ]
+    ]
+   }
+  },
+  "99:2": {
+   "reference": "99:2",
+   "arabe": "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا",
+   "arabe_tanzil": "وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا",
+   "arabe_identique": true,
+   "mots": [
+    "وَأَخْرَجَتِ",
+    "ٱلْأَرْضُ",
+    "أَثْقَالَهَا"
+   ],
+   "traduction": "et que la terre fera sortir ses fardeaux,",
+   "traduction_tanzil": "et que la terre fera sortir ses fardeaux,",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:2?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099002.mp3",
+    "fichier": "7_99_2.mp3",
+    "sha256": "4beff746bab7e80aa5769c320ead9d4c0c7ac8007c6bd50f7fbeb97362207316",
+    "segments_ms": [
+     [
+      0,
+      1,
+      70,
+      1330
+     ],
+     [
+      1,
+      2,
+      1340,
+      2130
+     ],
+     [
+      2,
+      3,
+      2140,
+      3810
+     ]
+    ]
+   }
+  },
+  "99:3": {
+   "reference": "99:3",
+   "arabe": "وَقَالَ ٱلْإِنسَـٰنُ مَا لَهَا",
+   "arabe_tanzil": "وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا",
+   "arabe_identique": true,
+   "mots": [
+    "وَقَالَ",
+    "ٱلْإِنسَـٰنُ",
+    "مَا",
+    "لَهَا"
+   ],
+   "traduction": "et que l’homme dira : \"Qu’a-t-elle ?\"",
+   "traduction_tanzil": "et que l'homme dira: «Qu'a-t-elle?»",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:3?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099003.mp3",
+    "fichier": "7_99_3.mp3",
+    "sha256": "b21599310807ff60cb001d22b80b119d3aba9435a695e9082b56831ca691bd36",
+    "segments_ms": [
+     [
+      0,
+      1,
+      150,
+      850
+     ],
+     [
+      1,
+      2,
+      860,
+      3280
+     ],
+     [
+      2,
+      3,
+      3290,
+      3710
+     ],
+     [
+      3,
+      4,
+      3720,
+      4360
+     ]
+    ]
+   }
+  },
+  "99:4": {
+   "reference": "99:4",
+   "arabe": "يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا",
+   "arabe_tanzil": "يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا",
+   "arabe_identique": true,
+   "mots": [
+    "يَوْمَئِذٍ",
+    "تُحَدِّثُ",
+    "أَخْبَارَهَا"
+   ],
+   "traduction": "Ce jour-là, elle contera son histoire,",
+   "traduction_tanzil": "ce jour-là, elle contera son histoire,",
+   "traduction_identique": false,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:4?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099004.mp3",
+    "fichier": "7_99_4.mp3",
+    "sha256": "bcb21fff80e78233e39ff946fc29babdfd1c6a430a6929b3dbdc6d4f186e6395",
+    "segments_ms": [
+     [
+      0,
+      1,
+      90,
+      2040
+     ],
+     [
+      1,
+      2,
+      2050,
+      3200
+     ],
+     [
+      2,
+      3,
+      3210,
+      4820
+     ]
+    ]
+   }
+  },
+  "99:5": {
+   "reference": "99:5",
+   "arabe": "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا",
+   "arabe_tanzil": "بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا",
+   "arabe_identique": true,
+   "mots": [
+    "بِأَنَّ",
+    "رَبَّكَ",
+    "أَوْحَىٰ",
+    "لَهَا"
+   ],
+   "traduction": "selon ce que ton Seigneur lui aura révélé [ordonné].",
+   "traduction_tanzil": "selon ce que ton Seigneur lui aura révélé [ordonné].",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:5?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099005.mp3",
+    "fichier": "7_99_5.mp3",
+    "sha256": "4b59b9912ab3e077837e0bab79fe10ca29123e17e2dba618dedcd4c4cabece14",
+    "segments_ms": [
+     [
+      0,
+      1,
+      60,
+      1700
+     ],
+     [
+      1,
+      2,
+      1710,
+      2630
+     ],
+     [
+      2,
+      3,
+      2640,
+      3490
+     ],
+     [
+      3,
+      4,
+      3500,
+      4170
+     ]
+    ]
+   }
+  },
+  "99:6": {
+   "reference": "99:6",
+   "arabe": "يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَـٰلَهُمْ",
+   "arabe_tanzil": "يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَٰلَهُمْ",
+   "arabe_identique": true,
+   "mots": [
+    "يَوْمَئِذٍ",
+    "يَصْدُرُ",
+    "ٱلنَّاسُ",
+    "أَشْتَاتًا",
+    "لِّيُرَوْا۟",
+    "أَعْمَـٰلَهُمْ"
+   ],
+   "traduction": "Ce jour-là, les gens sortiront séparément pour que leur soient montrées leurs œuvres.",
+   "traduction_tanzil": "Ce jour-là, les gens sortiront séparément pour que leur soient montrées leurs œuvres.",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:6?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099006.mp3",
+    "fichier": "7_99_6.mp3",
+    "sha256": "feba02a686aefdebd5a51799fc2adebcf5b94d788e3d76bef9c2199036ea6060",
+    "segments_ms": [
+     [
+      0,
+      1,
+      50,
+      1960
+     ],
+     [
+      1,
+      2,
+      1970,
+      2800
+     ],
+     [
+      2,
+      3,
+      2810,
+      4430
+     ],
+     [
+      3,
+      4,
+      4440,
+      5430
+     ],
+     [
+      4,
+      5,
+      5440,
+      6530
+     ],
+     [
+      5,
+      6,
+      6540,
+      8070
+     ]
+    ]
+   }
+  },
+  "99:7": {
+   "reference": "99:7",
+   "arabe": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ",
+   "arabe_tanzil": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ",
+   "arabe_identique": true,
+   "mots": [
+    "فَمَن",
+    "يَعْمَلْ",
+    "مِثْقَالَ",
+    "ذَرَّةٍ",
+    "خَيْرًا",
+    "يَرَهُۥ"
+   ],
+   "traduction": "Quiconque fait un bien fût-ce du poids d’un atome, le verra,",
+   "traduction_tanzil": "Quiconque fait un bien fût-ce du poids d'un atome, le verra,",
+   "traduction_identique": true,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:7?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099007.mp3",
+    "fichier": "7_99_7.mp3",
+    "sha256": "69e8fdb3d39b85a5c01a9c00e8cc8bfdae63ffbc99bababe1c0721ccd4acda3c",
+    "segments_ms": [
+     [
+      0,
+      1,
+      30,
+      1330
+     ],
+     [
+      1,
+      2,
+      1340,
+      2090
+     ],
+     [
+      2,
+      3,
+      2100,
+      3180
+     ],
+     [
+      3,
+      4,
+      3190,
+      4190
+     ],
+     [
+      4,
+      5,
+      4200,
+      5850
+     ],
+     [
+      5,
+      6,
+      5860,
+      6380
+     ]
+    ]
+   }
+  },
+  "99:8": {
+   "reference": "99:8",
+   "arabe": "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ",
+   "arabe_tanzil": "وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ",
+   "arabe_identique": true,
+   "mots": [
+    "وَمَن",
+    "يَعْمَلْ",
+    "مِثْقَالَ",
+    "ذَرَّةٍ",
+    "شَرًّا",
+    "يَرَهُۥ"
+   ],
+   "traduction": "et quiconque fait un mal fût-ce du poids d’un atome, le verra",
+   "traduction_tanzil": "et quiconque fait un mal fût-ce du poids d'un atome, le verra.",
+   "traduction_identique": false,
+   "source": "https://api.quran.com/api/v4/verses/by_key/99:8?translations=31&words=true",
+   "audio": {
+    "url": "https://verses.quran.com/Alafasy/mp3/099008.mp3",
+    "fichier": "7_99_8.mp3",
+    "sha256": "76b420e3657b01ccd1579bf24d9b9abdefc6653ebcda96c1a30e71e9a3bd7599",
+    "segments_ms": [
+     [
+      0,
+      1,
+      40,
+      1760
+     ],
+     [
+      1,
+      2,
+      1770,
+      2440
+     ],
+     [
+      2,
+      3,
+      2450,
+      3480
+     ],
+     [
+      3,
+      4,
+      3490,
+      5590
+     ],
+     [
+      4,
+      5,
+      5600,
+      7500
+     ],
+     [
+      5,
+      6,
+      7510,
+      7940
+     ]
+    ]
+   }
+  }
+ }
+}

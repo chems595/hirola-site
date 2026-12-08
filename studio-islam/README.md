@@ -127,6 +127,23 @@ python -m pipeline.explainer videos/004-napprochez-pas docs       # script, sour
   mot près grâce aux horodatages publiés).
 - Décors : `pipeline/decors.py` (une fonction par scène) ; primitives de dessin : `pipeline/flat.py`.
 
+## Vidéos de récitation « nuit » (personnage encapuchonné sans visage, une scène par phrase)
+
+Exemples : `videos/005-coran-002-286-soudais/` (Al-Baqara 2:286, As-Soudais) et
+`videos/006-coran-099-az-zalzala-alafasy/` (sourate 99 entière, Alafasy). Fichier maître : `nuit.yaml`
+(découpage du verset en phrases par numéros de mots, scène, extrait de la traduction Hamidullah, mots en or).
+
+```bash
+python -m pipeline.nuit videos/005-coran-002-286-soudais tout   # sources, verifier, audio, apercu, rendu, controle, docs
+```
+
+- Récitation d'un seul tenant : les fichiers du récitateur sont mis bout à bout sans coupe ni pause ajoutée ;
+  `controle` refuse tout blanc de plus de 0,9 s.
+- Arabe affiché mot par mot en or au moment où il est récité (horodatages publiés par Quran.com) ; la traduction
+  apparaît mot à mot pendant la phrase ; `verifier` exige que les extraits redonnent toute la traduction.
+- Scènes : `pipeline/nuit_scenes.py` (aucun prophète, ange ni représentation d'Allah — pas d'astre ou de lumière
+  personnifiée) ; rendu et textes : `pipeline/nuit_rendu.py`.
+
 ## Durées de calcul indicatives (4 cœurs, sans GPU)
 
 Voix témoin : 30 s. Rendu d'une vidéo de 2 min 20 : ~9 min en qualité finale (`-preset slow`), ~5 min pour

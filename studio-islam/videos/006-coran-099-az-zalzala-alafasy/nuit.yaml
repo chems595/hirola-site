@@ -1,0 +1,38 @@
+# Vidéo de récitation — sourate Az-Zalzala (99), style « nuit » (personnage encapuchonné sans visage).
+# Textes et traduction : sources/coran_verifie.json (Quran.com, contrôlé contre Tanzil). Voir 005 pour les règles.
+titre: "Sourate Az-Zalzala (99) — récitation du cheikh Mishary Rashid Alafasy"
+sourate: 99
+nom_ecran: "SOURATE AZ-ZALZALA"
+numero_ecran: "99 : 1 — 8"
+recitateur:
+  nom: "Cheikh Mishary Rashid Alafasy"
+  quran_com_id: 7
+basmala: true
+accroche:
+  texte: "Et si la terre parlait de toi ?"
+  or: [parlait de toi]
+  duree: 2.2
+ecrans:
+  - {verset: "1:1", scene: etoiles,
+     traduction: "Au nom d’Allah, le Tout Miséricordieux, le Très Miséricordieux.", or: [Tout Miséricordieux]}
+  - {verset: "99:1", scene: seisme,
+     traduction: "Quand la terre tremblera d’un violent tremblement,", or: [violent tremblement]}
+  - {verset: "99:2", scene: fardeaux,
+     traduction: "et que la terre fera sortir ses fardeaux,", or: [ses fardeaux]}
+  - {verset: "99:3", scene: question,
+     traduction: "et que l’homme dira : \"Qu’a-t-elle ?\"", or: [Qu’a-t-elle]}
+  - {verset: "99:4", scene: traces,
+     traduction: "Ce jour-là, elle contera son histoire,", or: [son histoire]}
+  - {verset: "99:5", scene: ordre,
+     traduction: "selon ce que ton Seigneur lui aura révélé [ordonné].", or: [révélé]}
+  - {verset: "99:6", mots: [0, 3], scene: foule,
+     traduction: "Ce jour-là, les gens sortiront séparément", or: [séparément]}
+  - {verset: "99:6", mots: [4, 5], scene: oeuvres,
+     traduction: "pour que leur soient montrées leurs œuvres.", or: [leurs œuvres]}
+  - {verset: "99:7", scene: atome_bien,
+     traduction: "Quiconque fait un bien fût-ce du poids d’un atome, le verra,", or: [un bien, le verra]}
+  - {verset: "99:8", scene: atome_mal,
+     traduction: "et quiconque fait un mal fût-ce du poids d’un atome, le verra", or: [un mal, le verra]}
+fin:
+  texte: "Abonne-toi pour d’autres rappels"
+  duree: 3.6

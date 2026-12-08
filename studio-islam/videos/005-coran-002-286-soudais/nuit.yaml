@@ -1,0 +1,39 @@
+# Vidéo de récitation — Al-Baqara 2:286, style « nuit » (personnage encapuchonné sans visage, une scène par phrase).
+# Les textes arabes et la traduction viennent de sources/coran_verifie.json (Quran.com, contrôlé contre Tanzil) ;
+# ici on ne choisit que le découpage en phrases (mots comptés depuis 0, bornes incluses) et la mise en scène.
+# `traduction` = extrait mot pour mot de Hamidullah ; les extraits d'un verset, mis bout à bout, doivent
+# redonner toute sa traduction (rien d'omis, rien d'ajouté) — contrôlé par `verifier`.
+titre: "Al-Baqara 2:286 — récitation du cheikh Abderrahman As-Soudais"
+sourate: 2
+nom_ecran: "SOURATE AL-BAQARA"
+numero_ecran: "2 : 286"
+recitateur:
+  nom: "Cheikh Abderrahman As-Soudais"
+  quran_com_id: 3
+basmala: false
+accroche:
+  texte: "Tu as l’impression que c’est trop lourd ?"
+  or: [trop lourd]
+  duree: 2.2
+ecrans:
+  - {verset: "2:286", mots: [0, 5], scene: rocher,
+     traduction: "Allah n’impose à aucune âme une charge supérieure à sa capacité.", or: [sa capacité]}
+  - {verset: "2:286", mots: [6, 11], scene: balance,
+     traduction: "Elle sera récompensée du bien qu’elle aura fait, punie du mal qu’elle aura fait.", or: [bien, mal]}
+  - {verset: "2:286", mots: [12, 18], scene: tapis,
+     traduction: "Seigneur ! Ne nous châtie pas s’il nous arrive d’oublier ou de commettre une erreur.", or: [oublier, erreur]}
+  - {verset: "2:286", mots: [19, 23], scene: fardeau,
+     traduction: "Seigneur ! Ne nous charge pas d’un fardeau lourd", or: [fardeau lourd]}
+  - {verset: "2:286", mots: [24, 29], scene: ruines,
+     traduction: "comme Tu as chargé ceux qui vécurent avant nous.", or: [avant nous]}
+  - {verset: "2:286", mots: [30, 37], scene: dua,
+     traduction: "Seigneur ! Ne nous impose pas ce que nous ne pouvons supporter,", or: [supporter]}
+  - {verset: "2:286", mots: [38, 42], scene: sujud,
+     traduction: "efface nos fautes, pardonne-nous et fais nous miséricorde.", or: [miséricorde]}
+  - {verset: "2:286", mots: [43, 44], scene: cosmos,
+     traduction: "Tu es Notre Maître,", or: [Notre Maître]}
+  - {verset: "2:286", mots: [45, 48], scene: aube,
+     traduction: "accorde-nous donc la victoire sur les peuples infidèles.", or: [victoire]}
+fin:
+  texte: "Abonne-toi pour d’autres rappels"
+  duree: 3.6

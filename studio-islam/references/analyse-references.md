@@ -78,3 +78,14 @@ plateforme (non repris).
 - Notre vidéo 004 reprend le format (pas les images ni le texte) et prend un angle plus large : 2:35 (le premier
   interdit), 17:32, 6:151, 6:152, la nuance 2:229 / 2:187 expliquée par As-Sa'dî, 24:21 (les pas du Diable).
 - Les logos et le pseudonyme du créateur visibles dans la référence ne sont pas reproduits.
+
+## Référence 6 : récitation « nuit » d'Al-Baqara 2:286 (personnage encapuchonné)
+
+- Format : ~45 s, fond nocturne, personnage en sweat à capuche sans visage, une scène par phrase (rocher porté,
+  balance, tapis de prière, fardeau, ruines, mains levées, prosternation, ciel étoilé, lever de soleil), arabe en
+  haut avec le mot récité en or, traduction française mot à mot, mots-clés en or, accroche au début.
+- Récitateur identifié à l'écoute et aux durées : Abderrahman As-Soudais (Quran.com id 3).
+- Notre vidéo 005 reprend le format (dessins et animation refaits de zéro) ; la scène « Tu es notre Maître »
+  montre un ciel immense et non un astre lumineux, pour ne rien suggérer qui représente Allah. Vidéo 006 : même
+  style sur la sourate Az-Zalzala (Alafasy).
+- Le pseudonyme et le logo du créateur visibles dans la référence ne sont pas reproduits.
