@@ -439,11 +439,11 @@ SCENES.push({ from: T(27), to: T(40), build() {
   const prof = seatProf(scene); const strokes = headLetterA(prof);
   const P = person(HERO); P.root.rotation.y = -PI / 2 - 0.2; scene.add(P.root);
   const mk = marker(); scene.add(mk);
-  const tWalk = 0.0, tArr = T(30) - T(27) - 0.05, tA0 = T(32) - T(27) - 0.45, tA1 = T(39) - T(27) - 0.25;
+  const tWalk = 0.0, tArr = 0.5, tA0 = 0.75, tA1 = T(39) - T(27) - 0.25;
   return { scene, cam: newCam(40), update(t, dur) {
     // le héros arrive à côté du bureau
     const w = smooth(tWalk, tArr, t);
-    P.root.position.set(lerp(1.3, HERO_AT_PROF[0], w), 0, lerp(-2.2, HERO_AT_PROF[2], w));
+    P.root.position.set(lerp(1.05, HERO_AT_PROF[0], w), 0, lerp(-2.45, HERO_AT_PROF[2], w));
     if (w > 0 && w < 1) walk(P, t * 11, 0.4); else { P.hipL.rotation.x = 0; P.hipR.rotation.x = 0; P.body.position.y = 0; }
     idle(P, t); blink(P, t, 3.0, 0.5);
     // le prof lit, imperturbable
@@ -455,7 +455,7 @@ SCENES.push({ from: T(27), to: T(40), build() {
     if (u <= 0) tip = prof.head.localToWorld(strokes[0].curve.getPoint(0).clone().multiplyScalar(1.25));
     else if (u >= 3) tip = prof.head.localToWorld(strokes[2].curve.getPoint(1).clone().multiplyScalar(1.6));
     else { const i = Math.min(2, Math.floor(u)), f = u - i; tip = prof.head.localToWorld(strokes[i].curve.getPoint(f).clone().multiplyScalar(f < 0.05 || f > 0.95 ? 1.08 : 1.0)); }
-    const grip = smooth(tArr - 0.4, tA0, t);
+    const grip = smooth(tArr - 0.15, tA0 - 0.03, t);
     const dir = V(0.65, 0.55, 0.55).normalize();
     pointAt(mk, tip, dir);
     const handT = tip.clone().add(dir.clone().multiplyScalar(0.2));

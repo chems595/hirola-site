@@ -308,8 +308,8 @@ elif EP == 'ep4':
     # D : scratch, la gomme s'émiette
     put(sfx, T(24) - 0.02, scratch(), 0.16); put(sfx, T(24) + 0.33, crunch(), 0.25)
     # E : pas jusqu'au bureau, feutre qui couine sur le crâne
-    for k in range(4): put(sfx, T(27) + 0.1 + k * 0.28, step(), 0.08)
-    tA0, tA1 = T(32) - 0.45, T(39) - 0.25
+    for k in range(2): put(sfx, T(27) + 0.1 + k * 0.25, step(), 0.08)
+    tA0, tA1 = T(27) + 0.75, T(39) - 0.25
     for k in range(3): put(sfx, tA0 + (tA1 - tA0) * k / 3 + 0.05, squeak(), 0.08)
     # F : les cloches poussent
     put(sfx, T(43) - 0.1, pop(), 0.22); put(sfx, T(43) - 0.05, boing(200, 520, 0.4), 0.14)
