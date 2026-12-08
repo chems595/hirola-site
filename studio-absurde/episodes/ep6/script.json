@@ -1,0 +1,21 @@
+{
+  "voice": "ff_siwis",
+  "speed": 1.08,
+  "gap": 0.14,
+  "fix": {
+    "(en)pˈɪŋ(fr)pˈɔ̃ɡ": "piŋpˈɔ̃ɡ",
+    "mbapˈe": "ɛmbapˈe",
+    "ɡˈaɲ løʁovizjˈɔ̃": "ɡˈaɲə lˈøʁovˌizjɔ̃"
+  },
+  "lines": [
+    "Si ton voisin commence à arroser des croissants sur son balcon,",
+    "la plupart des gens vont immédiatement cacher leur canapé dans la machine à laver.",
+    "C'est une erreur.",
+    "À la place, mets des lunettes de soleil à ta boîte aux lettres,",
+    "et fais la bise à la première vache que tu croises.",
+    "Si elle te rend la bise,",
+    "tu es désormais son coach de ping-pong.",
+    "Fais-la jouer contre Kylian Mbappé sur un trampoline.",
+    "Et normalement, ta boîte aux lettres gagne l'Eurovision."
+  ]
+}

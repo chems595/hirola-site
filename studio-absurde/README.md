@@ -65,3 +65,15 @@ ffmpeg -i build/ep5/video.mp4 -i build/ep5/mix.wav -map 0:v -map 1:a -c:v copy -
 
 - `web/ep5.js` : la baguette appelle « allô doudou », le pigeon crie « chiki brrr », Ronaldo atterrit sur un camion poubelle (« siuuu »), Macron et Poutine font « six seven » sur une trottinette, la tour Eiffel danse, mariage baguette + pigeon.
 - `sound.py` : `CLIPFX` choisit l'effet de chaque extrait (foule ou réverbération).
+
+## Épisode 6 — « la boîte aux lettres gagne l'Eurovision » (format de l'épisode 1)
+
+```bash
+python3 tts.py <modeles> build/ep6 episodes/ep6/script.json
+EP=ep6 BUILD=build/ep6 node render.js build/ep6/video.mp4 30
+python3 sound.py build/ep6 ep6
+ffmpeg -i build/ep6/video.mp4 -i build/ep6/mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest output/ep6-boite-aux-lettres-eurovision.mp4
+```
+
+- Même structure que l'épisode 1 (chaîne d'actions absurdes, sans son tendance) : voisin qui arrose des croissants, canapé dans la machine à laver, lunettes de soleil pour la boîte aux lettres, bise à une vache, ping-pong contre Mbappé sur un trampoline, Eurovision.
+- Les phrases longues sont coupées aux virgules dans `script.json` : l'alignement mot à mot reste précis.

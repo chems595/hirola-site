@@ -371,6 +371,40 @@ elif EP == 'ep5':
     # J : cris, applaudissements, confettis
     put(sfx, T(71) - 0.03, crash(), 0.2); put(sfx, T(71), applause(END - T(71)), 0.12)
 
+elif EP == 'ep6':
+    cuts = [T(i) for i in (11, 25, 28, 41, 52, 58, 65, 73)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.08)
+    # A : arrosage (eau qui coule) + petits « pop » des croissants qui poussent
+    put(sfx, 0.1, hiss(T(11) - 0.2) * 0.6, 0.03)
+    for k in range(3): put(sfx, 0.6 + k * 0.8, pop(), 0.08)
+    # B : canapé qui frotte, aspiré dans le hublot, porte qui claque, essorage
+    put(sfx, T(17) - 0.2, scratch(), 0.08); put(sfx, T(23) - 0.1, whoosh(0.4, 300, 2500), 0.1)
+    put(sfx, T(24) + 0.1, thud(), 0.25); put(sfx, T(24) + 0.15, rattle(T(25) - T(24) + 0.3), 0.05)
+    # C : la machine s'emballe, la mousse déborde
+    put(sfx, T(25), rattle(T(28) - T(25)), 0.07)
+    for k in range(8): put(sfx, T(25) + 0.15 + k * 0.12, pop(), 0.07)
+    # D : lunettes posées, la boîte aux lettres devient cool
+    put(sfx, T(36) - 0.05, ding(), 0.1); put(sfx, T(36), sparkle(), 0.1)
+    # E : sabots, double bise
+    for k in range(5): put(sfx, T(41) + k * 0.16, step(), 0.06)
+    tB1 = T(44) + 0.05
+    for d in (0.0, 0.5): put(sfx, tB1 + d, pop(), 0.18)
+    put(sfx, tB1 + 0.25, boing(300, 700, 0.3), 0.05)
+    # F : la vache rend la bise
+    tB = T(57) - 0.1
+    for d in (0.0, 0.5): put(sfx, tB + d, pop(), 0.2)
+    put(sfx, tB + 0.2, sparkle(), 0.08)
+    # G : ping-pong + sifflet du coach
+    for k in range(int((T(65) - T(58)) / 0.45)): put(sfx, T(58) + 0.2 + k * 0.45, beep(1400 + (k % 2) * 300, 0.03), 0.05)
+    put(sfx, T(62) - 0.1, whistle(0.5), 0.07)
+    # H : trampoline qui rebondit, balle, célébration
+    for k in range(int((T(73) - T(65)) / 1.111) + 1): put(sfx, T(65) + k * 1.111, boing(140, 320, 0.35), 0.07)
+    for k in range(int((T(73) - T(65)) / 0.375)): put(sfx, T(65) + 0.1 + k * 0.375, beep(1500, 0.03), 0.04)
+    put(sfx, T(72) - 0.2, applause(1.4), 0.08)
+    # I : Eurovision — roulement, cymbale, foule, confettis
+    put(sfx, T(73), drumroll(T(80) - T(73) - 0.2), 0.11)
+    put(sfx, T(80) - 0.2, crash(), 0.22); put(sfx, T(80) - 0.18, applause(END - T(80) + 0.2), 0.13); put(sfx, T(80) - 0.18, sparkle(), 0.1)
+
 # ---------- musique : pizzicato Karplus-Strong ----------
 def pluck(f, dur=0.5, bright=0.5):
     n = int(dur * SR); p = int(SR / f)
