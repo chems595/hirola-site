@@ -261,6 +261,76 @@ elif EP == 'ep3':
     put(sfx, T(75) - 0.1, sparkle(), 0.1)
     for f in (0.0, 0.45, 0.9, 1.6): put(sfx, T(75) + f, shutter(), 0.15)
 
+elif EP == 'ep4':
+    # extraits sonores (« chiki brrr » du réveil) posés là où tts.py a laissé un blanc
+    def load(path):
+        x, r = sf.read(path)
+        if x.ndim > 1: x = x.mean(1)
+        return np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x)
+    def reverb(x, dec=1.6, mixw=0.45):
+        n = int(dec * SR); ir = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 6.9 / dec)
+        ir = lp(ir, 0.35); y = np.convolve(x, ir)[: len(x) + n]
+        out = np.zeros(len(y)); out[: len(x)] = x
+        return out + norm(y) * np.abs(x).max() * mixw
+    def crowd(x):  # toute la classe crie : copies décalées / légèrement transposées
+        out = np.zeros(len(x) + int(0.12 * SR)); out[: len(x)] += x
+        for d, r, g in [(0.021, 1.04, 0.5), (0.047, 0.95, 0.45), (0.083, 1.08, 0.35), (0.06, 0.9, 0.35)]:
+            y = np.interp(np.arange(int(len(x) / r)) * r, np.arange(len(x)), x)
+            put(out, d, y, g)
+        return out
+    def tick():
+        return norm(bp_noise(0.02, 2500, 6000)) * np.exp(-np.arange(int(0.02 * SR)) / SR * 250)
+    def scrub(dur):
+        n = int(dur * SR); t = np.arange(n) / SR
+        return norm(bp_noise(dur, 900, 4500)) * (0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 7 * t))) * env(n, 0.02, 0.05)
+    def motor(dur):
+        n = int(dur * SR); t = np.arange(n) / SR; f = 95 + 10 * np.sin(2 * np.pi * 0.7 * t)
+        ph = np.cumsum(2 * np.pi * f / SR)
+        return (np.sign(np.sin(ph)) * 0.3 + np.sin(ph * 2) * 0.5 + norm(bp_noise(dur, 300, 1500)) * 0.3) * env(n, 0.3, 0.4)
+    clips = [w for w in W if w.get('clip')]
+    for k, w in enumerate(clips):
+        x = load(w['clip']); x = x / np.abs(x).max() * 0.85
+        x = crowd(x) if k == 0 else reverb(x)
+        x = x / np.abs(x).max() * 0.85
+        vsil = np.zeros(N); put(vsil, w['start'], x)
+        voice = np.concatenate([voice, np.zeros(max(0, N - len(voice)))])[:N] + vsil
+    cuts = [T(i) for i in (9, 16, 24, 27, 40, 48, 57, 64, 70, 82)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.08)
+    # A : horloge qui fait tic-tac, la coche au crayon
+    for k in range(int(T(9) / 0.5)): put(sfx, 0.1 + k * 0.5, tick(), 0.05)
+    put(sfx, T(5) - 0.15, scribble()[: int((T(8) - T(5) + 0.2) * SR)], 0.1)
+    # A2 : battements de cœur pendant que la classe se retourne
+    for k in range(3): put(sfx, T(9) + 0.15 + k * 0.42, thud(), 0.2); put(sfx, T(9) + 0.3 + k * 0.42, thud(), 0.12)
+    # B : explosion + cris
+    put(sfx, T(15) - 0.03, boom(), 0.3); put(sfx, T(15), applause(1.9) * 0.5, 0.07)
+    # C : on gomme frénétiquement
+    put(sfx, T(16) + 0.05, scrub(T(24) - T(16) - 0.15), 0.06)
+    # D : scratch, la gomme s'émiette
+    put(sfx, T(24) - 0.02, scratch(), 0.16); put(sfx, T(24) + 0.33, crunch(), 0.25)
+    # E : pas jusqu'au bureau, feutre qui couine sur le crâne
+    for k in range(4): put(sfx, T(27) + 0.1 + k * 0.28, step(), 0.08)
+    tA0, tA1 = T(32) - 0.45, T(39) - 0.25
+    for k in range(3): put(sfx, tA0 + (tA1 - tA0) * k / 3 + 0.05, squeak(), 0.08)
+    # F : les cloches poussent
+    put(sfx, T(43) - 0.1, pop(), 0.22); put(sfx, T(43) - 0.05, boing(200, 520, 0.4), 0.14)
+    # G : la tête sonne (cloche métallique sous le « chiki brrr »)
+    put(sfx, T(47), ring(2.0), 0.05)
+    # H : moteur de trottinette + copies qui s'envolent
+    put(sfx, T(48), motor(T(57) - T(48)), 0.05)
+    for k in range(8): put(sfx, T(48) + 0.7 + k * 0.8, whoosh(0.18, 1500, 7000), 0.05)
+    # I : stylo rouge
+    for k in range(3): put(sfx, T(60) - 0.1 + k * 0.33, scribble(), 0.1)
+    # J1 : 20/20
+    put(sfx, T(64) + 0.05, ding(), 0.12); put(sfx, T(64) + 0.1, sparkle(), 0.1)
+    # J2 : tiraillé entre deux clubs : foule, sifflet, chaussures qui couinent
+    put(sfx, T(70), applause(T(82) - T(70)) * 0.35, 0.05); put(sfx, T(71) - 0.1, whistle(0.45), 0.06)
+    for k in range(6): put(sfx, T(70) + 0.3 + k * 0.55, squeak(), 0.04)
+    # K : roulement, cymbale, applaudissements, flashs
+    put(sfx, T(82), drumroll(T(88) - T(82) - 0.3), 0.12)
+    put(sfx, T(88) - 0.3, crash(), 0.22); put(sfx, T(88) - 0.28, applause(END - T(88) + 0.3), 0.12)
+    put(sfx, T(88) - 0.28, sparkle(), 0.1)
+    for f in (0.0, 0.45, 0.9): put(sfx, T(88) + f, shutter(), 0.12)
+
 # ---------- musique : pizzicato Karplus-Strong ----------
 def pluck(f, dur=0.5, bright=0.5):
     n = int(dur * SR); p = int(SR / f)
@@ -295,7 +365,7 @@ while t < END - 1.0:
     bar += 1; t += 4 * beat
 fade = np.ones(N); i0 = int((END - 1.2) * SR); fade[i0:] = np.linspace(1, 0, N - i0); mus *= fade
 if EP == 'ep2': put(mus, 0, bells(END - 1.2) * 0.05)
-if EP == 'ep3':  # petit kick + charleston pour un groove plus « trend »
+if EP in ('ep3', 'ep4'):  # petit kick + charleston pour un groove plus « trend »
     kt = np.arange(int(0.18 * SR)) / SR
     kick = np.sin(2 * np.pi * (120 * kt - 160 * kt ** 2)) * np.exp(-kt * 22)
     hat = norm(bp_noise(0.05, 6000, 12000)) * np.exp(-np.arange(int(0.05 * SR)) / SR * 70)

@@ -40,3 +40,16 @@ ffmpeg -i build/ep3/video_noaudio.mp4 -i build/ep3/mix.wav -c:v copy -af loudnor
 
 - `web/ep3.js` : chat en « équilibre chinois » sur un escabeau, Macron, Jul, Poutine, président du PSG.
 - `sound.py` écrit aussi `mix_sans_musique.wav` (voix + bruitages) pour poser un son tendance directement dans TikTok.
+
+## Épisode 4 — « le QCM chiki brrr »
+
+```bash
+# extrait sonore fourni par l'utilisateur (non versionné) → build/ep4/chikibrr.wav
+python3 tts.py <modeles> build/ep4 episodes/ep4/script.json   # les lignes {"clip": ...} laissent un blanc à la durée de l'extrait
+EP=ep4 BUILD=build/ep4 node render.js build/ep4/video.mp4 30
+python3 sound.py build/ep4 ep4          # pose l'extrait (version « classe entière » puis version réverbérée)
+ffmpeg -i build/ep4/video.mp4 -i build/ep4/mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest output/ep4-qcm-chiki-brrr.mp4
+```
+
+- `web/ep4.js` : QCM en classe, réponse A → toute la classe crie « chiki brrr », lettre A au feutre sur le crâne du prof qui devient un réveil, Macron en trottinette, Poutine correcteur, PSG contre Real Madrid, la trousse gagne la Ligue des champions.
+- `script.json` accepte des lignes `{"clip": "chemin.wav", "label": "TEXTE"}` : un son tendance inséré tel quel, affiché en sous-titre.

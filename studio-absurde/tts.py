@@ -91,6 +91,16 @@ def align(full, toks):
     return out
 
 for li, line in enumerate(cfg['lines']):
+    if isinstance(line, dict):  # extrait sonore inséré tel quel (ex. un son tendance)
+        clip, csr = sf.read(line['clip'])
+        if clip.ndim > 1: clip = clip.mean(1)
+        clip = np.interp(np.arange(int(len(clip) * SR / csr)) / SR, np.arange(len(clip)) / csr, clip)
+        clip = clip / np.abs(clip).max() * 0.6
+        dur = len(clip) / SR
+        words.append({'w': line.get('label', ''), 'start': round(t0, 3), 'end': round(t0 + dur, 3), 'line': li, 'clip': line['clip']})
+        audio.append(np.zeros(len(clip)) if line.get('separate', True) else clip); t0 += dur
+        if li < len(cfg['lines']) - 1: audio.append(np.zeros(int(cfg['gap'] * SR))); t0 += cfg['gap']
+        print(li, round(dur, 2), '[extrait]', line['clip']); continue
     ph = fix(k.tokenizer.phonemize(line, 'fr-fr'))
     a, sr = k.create(ph, voice=cfg['voice'], speed=cfg['speed'], lang='fr-fr', is_phonemes=True)
     a = trim(a); dur = len(a) / SR

@@ -1,0 +1,27 @@
+{
+  "voice": "ff_siwis",
+  "speed": 1.08,
+  "gap": 0.14,
+  "fix": {
+    "kˈoʃ": "kˈɔʃ",
+    "(en)ɹˈiəl(fr) madʁˈid": "ʁeˈal madʁˈid",
+    "lœʁ ʁepˈɔ̃s": "lœʁ ʁepˈɔ̃sə"
+  },
+  "lines": [
+    "Si pendant ton QCM, tu coches la réponse A, toute la classe va crier :",
+    {
+      "clip": "build/ep4/chikibrr.wav",
+      "label": "CHIKI BRRR !"
+    },
+    "La plupart des gens vont gommer leur réponse.",
+    "C'est une erreur.",
+    "À la place, écris la lettre A sur la tête de ton prof, jusqu'à ce qu'il sonne comme un réveil.",
+    {
+      "clip": "build/ep4/chikibrr.wav",
+      "label": "CHIKI BRRR !"
+    },
+    "Là, Macron arrive en trottinette pour ramasser les copies, et Poutine les corrige au stylo rouge.",
+    "Si tu as vingt sur vingt, le PSG et le Real Madrid vont se battre pour te recruter.",
+    "Et normalement, c'est ta trousse qui remporte la Ligue des champions."
+  ]
+}
