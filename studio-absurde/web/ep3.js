@@ -790,7 +790,7 @@ SCENES.push({ from: T(70), to: END, build() {
   const C = cat({ sash: true }); C.root.position.set(0, L.userData.top, -0.85); scene.add(C.root);
   const M = makeMacron(); M.root.position.set(0.95, 0, -0.55); M.root.rotation.y = -0.35; scene.add(M.root);
   const conf = confetti(scene, 240, [5, 3], -0.6, T(75) - T(70) - 0.1);
-  const flash = mesh(sph(0.25, 12, 8), mat(0xffffff, { em: 0xffffff, ei: 4, op: 1, unique: true })); flash.castShadow = false; scene.add(flash);
+  const flash = new THREE.PointLight(0xffffff, 0, 12, 1.2); scene.add(flash);
   const tPM = T(75) - T(70);
   return { scene, cam, update(t, dur) {
     st.waves.forEach((w) => w(t));
@@ -808,7 +808,7 @@ SCENES.push({ from: T(70), to: END, build() {
     M.head.rotation.set(0.0, -0.45, 0); look(M, -0.5, 0.2); faceSet(M, { brow: 0.008, mouthW: 1.3, mouthH: 1.2 });
     conf(t);
     const fl = [tPM, tPM + 0.45, tPM + 0.9, tPM + 1.6].map((f) => Math.max(0, 1 - Math.abs(t - f) / 0.06)).reduce((a, b) => Math.max(a, b), 0);
-    flash.visible = fl > 0; flash.position.set(Math.sin(t * 13) * 1.3, 1.7, 1.6); flash.material.opacity = fl;
+    flash.position.set((Math.round((t - tPM) / 0.45) % 2 ? -1 : 1) * 1.2, 2.2, 1.8); flash.intensity = fl * 40;
     const u = t / dur;
     aim(cam, [lerp(0.15, 0.1, u), lerp(1.9, 1.85, u), lerp(5.2, 3.9, ease(u))], [0.1, lerp(1.6, 1.75, ease(u)), -0.6]);
   } };
