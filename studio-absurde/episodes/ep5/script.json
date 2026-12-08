@@ -1,0 +1,28 @@
+{
+  "voice": "ff_siwis",
+  "speed": 1.08,
+  "gap": 0.14,
+  "fix": {
+    "sˈis (en)sˈɛvən(fr)": "sˈiks sˈɛvɛn",
+    "sjˈu !": "sˈiuːːː !",
+    "alˈo dudˈu": "alˈo, dudˈu"
+  },
+  "lines": [
+    "Si ta baguette t'appelle en disant : allô doudou,",
+    "la plupart des gens vont décrocher.",
+    "C'est une erreur.",
+    "À la place, passe-la à un pigeon, qui va crier :",
+    {
+      "clip": "build/ep5/chikibrr.wav",
+      "label": "CHIKI BRRR !"
+    },
+    "Là, Ronaldo tombe du ciel sur un camion poubelle, en criant : siou !",
+    "Macron et Poutine font six seven sur la même trottinette,",
+    "et la tour Eiffel se met à danser.",
+    "Et normalement, ta baguette se marie avec le pigeon.",
+    {
+      "clip": "build/ep5/chikibrr.wav",
+      "label": "CHIKI BRRR !"
+    }
+  ]
+}

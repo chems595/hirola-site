@@ -53,3 +53,15 @@ ffmpeg -i build/ep4/video.mp4 -i build/ep4/mix.wav -map 0:v -map 1:a -c:v copy -
 
 - `web/ep4.js` : QCM en classe, réponse A → toute la classe crie « chiki brrr », lettre A au feutre sur le crâne du prof qui devient un réveil, Macron en trottinette, Poutine correcteur, PSG contre Real Madrid, la trousse gagne la Ligue des champions.
 - `script.json` accepte des lignes `{"clip": "chemin.wav", "label": "TEXTE"}` : un son tendance inséré tel quel, affiché en sous-titre.
+
+## Épisode 5 — « allô doudou » (baguette, pigeon, Ronaldo, tour Eiffel)
+
+```bash
+python3 tts.py <modeles> build/ep5 episodes/ep5/script.json
+EP=ep5 BUILD=build/ep5 node render.js build/ep5/video.mp4 30
+python3 sound.py build/ep5 ep5
+ffmpeg -i build/ep5/video.mp4 -i build/ep5/mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest output/ep5-allo-doudou.mp4
+```
+
+- `web/ep5.js` : la baguette appelle « allô doudou », le pigeon crie « chiki brrr », Ronaldo atterrit sur un camion poubelle (« siuuu »), Macron et Poutine font « six seven » sur une trottinette, la tour Eiffel danse, mariage baguette + pigeon.
+- `sound.py` : `CLIPFX` choisit l'effet de chaque extrait (foule ou réverbération).
