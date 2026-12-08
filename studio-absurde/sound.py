@@ -91,34 +91,126 @@ def thud():
     return np.sin(2 * np.pi * (75 * t - 20 * t ** 2)) * np.exp(-t * 10) + norm(lp(rng.standard_normal(len(t)), 0.1)) * np.exp(-t * 20) * 0.5
 
 sfx = np.zeros(N)
-cuts = [T(i) for i in (11, 23, 26, 34, 44, 49, 56, 65)]
-for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.10)
-# A : repassage (un souffle de vapeur par aller-retour)
-for k in range(5): put(sfx, 0.25 + k * 0.6, hiss(0.35), 0.045)
-# B : poussées
-for k in range(8): put(sfx, T(11) + 0.4 + k * 0.45, thud(), 0.07)
-# C : ding puis boum
-put(sfx, T(23) + 0.05, ding(), 0.16); put(sfx, T(23) + 0.3, boom(), 0.55)
-# D : la cravate saute, le frigo est content
-tTie = T(31) + 0.1
-put(sfx, tTie, boing(240, 520), 0.22); put(sfx, tTie + 0.32, pop(), 0.25); put(sfx, tTie + 0.45, boing(300, 700, 0.35), 0.15)
-# E : pas du pigeon + roucoulement
-for k in range(10): put(sfx, T(34) + k * (2 * np.pi / 11) / 2, step(), 0.05)
-put(sfx, T(34) + 1.85, coo(), 0.22)
-# F1 : check
-put(sfx, T(48) + 0.05, punch(), 0.5); put(sfx, T(48) + 0.08, sparkle(), 0.12)
-# F2 : sifflet + coups d'aile
-put(sfx, T(49) + 0.05, whistle(), 0.12)
-for k in range(7): put(sfx, T(49) + (k + 0.1) / 3.2, whoosh(0.16, 900, 6000), 0.055)
-# G : glissade, atterrissage, coche
-put(sfx, T(56) + 0.35, whoosh(1.25, 300, 2500) * np.linspace(0.3, 1, int(1.25 * SR)) ** 2, 0.09)
-put(sfx, T(56) + 1.55, thud(), 0.5); put(sfx, T(56) + 1.6, boing(150, 260, 0.4), 0.12)
-put(sfx, T(56) + 1.85, scribble(), 0.15)
-# H : allumage et décollage
-tIgn = T(67) + 0.1
-ru = rumble(END - tIgn); tt = np.arange(len(ru)) / SR + tIgn
-ru *= np.where(tt < tm['duration'], 0.45, 1.0); put(sfx, tIgn, ru, 0.4)
-put(sfx, T(72) + 0.3, whoosh(1.2, 200, 3000), 0.25)
+
+def ring(dur=0.45):
+    t = np.arange(int(dur * SR)) / SR
+    x = (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 480 * t)) * (np.sin(2 * np.pi * 20 * t) > 0)
+    return x * env(len(t), 0.005, 0.05)
+def beep(f, dur=0.09):
+    t = np.arange(int(dur * SR)) / SR
+    return np.sin(2 * np.pi * f * t) * env(len(t), 0.003, 0.02)
+def scratch():
+    t = np.arange(int(0.35 * SR)) / SR
+    f = 300 + 1800 * np.abs(np.sin(2 * np.pi * 4.5 * t))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4 + norm(bp_noise(0.35, 400, 4000)) * 0.8
+    return x * env(len(t), 0.005, 0.05)
+def zip_(dur=0.12, lo=1500, hi=7000):
+    x = norm(bp_noise(dur, lo, hi)); return x * np.linspace(1, 0.2, len(x))
+def crunch():
+    t = np.arange(int(0.09 * SR)) / SR
+    return norm(lp(rng.standard_normal(len(t)), 0.25)) * np.exp(-t * 45)
+def squeak():
+    t = np.arange(int(0.22 * SR)) / SR
+    f = 900 + 700 * np.sin(np.pi * t / 0.22)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.22)
+def shutter():
+    out = np.zeros(int(0.15 * SR)); t = np.arange(int(0.03 * SR)) / SR
+    c = norm(bp_noise(0.03, 2000, 9000)) * np.exp(-t * 120)
+    put(out, 0, c, 1); put(out, 0.07, c, 0.7); return out
+def sizzle(dur):
+    n = int(dur * SR); x = np.zeros(n)
+    for k in range(int(dur * 60)): i = rng.integers(0, n - 400); x[i:i + 400] += norm(rng.standard_normal(400)) * np.exp(-np.arange(400) / 60) * rng.uniform(0.2, 1)
+    return x
+def drumroll(dur):
+    n = int(dur * SR); x = np.zeros(n); t = 0.0; k = 0
+    while t < dur - 0.05:
+        hit = norm(bp_noise(0.05, 150, 3000)) * np.exp(-np.arange(int(0.05 * SR)) / SR * 60)
+        put(x, t, hit, 0.5 + 0.5 * t / dur); t += 0.045 - 0.015 * t / dur; k += 1
+    return x
+def crash():
+    t = np.arange(int(2.0 * SR)) / SR
+    return norm(bp_noise(2.0, 3000, 12000)) * np.exp(-t * 2.2) + norm(bp_noise(2.0, 400, 2000)) * np.exp(-t * 8) * 0.5
+def applause(dur):
+    n = int(dur * SR); x = np.zeros(n)
+    for k in range(int(dur * 260)):
+        i = rng.integers(0, n - 600); c = norm(bp_noise(0.0125, 800, 5000)) * np.exp(-np.arange(600) / 90)
+        x[i:i + 600] += c[:600] * rng.uniform(0.3, 1)
+    e = np.ones(n); a = int(0.3 * SR); e[:a] = np.linspace(0, 1, a); r = int(0.8 * SR); e[-r:] = np.linspace(1, 0, r)
+    return x * e
+def bells(dur):
+    """grelots de traîneau (bruit métallique pulsé)"""
+    n = int(dur * SR); x = np.zeros(n); t = 0.0
+    while t < dur - 0.2:
+        tt = np.arange(int(0.18 * SR)) / SR
+        b = sum(np.sin(2 * np.pi * f * tt) for f in (5200, 6400, 7900)) * np.exp(-tt * 25) + norm(bp_noise(0.18, 6000, 11000)) * np.exp(-tt * 35)
+        put(x, t, b, 0.5); t += 60 / 124 / 2
+    return x
+
+EP = sys.argv[2] if len(sys.argv) > 2 else 'ep1'
+sfx = np.zeros(N)
+if EP == 'ep1':
+    cuts = [T(i) for i in (11, 23, 26, 34, 44, 49, 56, 65)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.10)
+    # A : repassage (un souffle de vapeur par aller-retour)
+    for k in range(5): put(sfx, 0.25 + k * 0.6, hiss(0.35), 0.045)
+    # B : poussées
+    for k in range(8): put(sfx, T(11) + 0.4 + k * 0.45, thud(), 0.07)
+    # C : ding puis boum
+    put(sfx, T(23) + 0.05, ding(), 0.16); put(sfx, T(23) + 0.3, boom(), 0.55)
+    # D : la cravate saute, le frigo est content
+    tTie = T(31) + 0.1
+    put(sfx, tTie, boing(240, 520), 0.22); put(sfx, tTie + 0.32, pop(), 0.25); put(sfx, tTie + 0.45, boing(300, 700, 0.35), 0.15)
+    # E : pas du pigeon + roucoulement
+    for k in range(10): put(sfx, T(34) + k * (2 * np.pi / 11) / 2, step(), 0.05)
+    put(sfx, T(34) + 1.85, coo(), 0.22)
+    # F1 : check
+    put(sfx, T(48) + 0.05, punch(), 0.5); put(sfx, T(48) + 0.08, sparkle(), 0.12)
+    # F2 : sifflet + coups d'aile
+    put(sfx, T(49) + 0.05, whistle(), 0.12)
+    for k in range(7): put(sfx, T(49) + (k + 0.1) / 3.2, whoosh(0.16, 900, 6000), 0.055)
+    # G : glissade, atterrissage, coche
+    put(sfx, T(56) + 0.35, whoosh(1.25, 300, 2500) * np.linspace(0.3, 1, int(1.25 * SR)) ** 2, 0.09)
+    put(sfx, T(56) + 1.55, thud(), 0.5); put(sfx, T(56) + 1.6, boing(150, 260, 0.4), 0.12)
+    put(sfx, T(56) + 1.85, scribble(), 0.15)
+    # H : allumage et décollage
+    tIgn = T(67) + 0.1
+    ru = rumble(END - tIgn); tt = np.arange(len(ru)) / SR + tIgn
+    ru *= np.where(tt < tm['duration'], 0.45, 1.0); put(sfx, tIgn, ru, 0.4)
+    put(sfx, T(72) + 0.3, whoosh(1.2, 200, 3000), 0.25)
+
+else:
+
+    cuts = [T(i) for i in (15, 27, 30, 40, 52, 57, 64, 72)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.09)
+    # salon : feu de cheminée qui crépite
+    put(sfx, 0, sizzle(T(40)) * 0.6, 0.035)
+    # A : sonnerie sur « Allô », puis « paw paw »
+    put(sfx, T(10) - 0.5, ring(0.4), 0.05)
+    for k in range(4): put(sfx, T(11) + 0.15 + k * 0.24, thud(), 0.12)
+    # B : numérotation sur la banane
+    for k, f in enumerate([697, 1209, 852, 1336]): put(sfx, T(21) - 0.05 + k * 0.11, beep(f), 0.035)
+    # C : scratch, épluchage
+    put(sfx, T(27) - 0.02, scratch(), 0.16)
+    for k in range(3): put(sfx, T(27) + 0.2 + k * 0.09, zip_(), 0.12)
+    put(sfx, T(27) + 0.5, pop(), 0.18)
+    # D : bonnet posé, radiateur content
+    tRel = T(39) - 0.02
+    put(sfx, tRel, pop(), 0.25); put(sfx, tRel + 0.12, boing(260, 620, 0.4), 0.16); put(sfx, tRel + 0.25, hiss(0.6), 0.05)
+    # E : pas dans la neige, échange du calendrier, petit cri du pingouin
+    for k in range(9): put(sfx, T(40) + k * (np.pi / 9) * 0.98, crunch(), 0.1)
+    put(sfx, T(48) - 0.2, whoosh(0.3, 800, 5000), 0.1); put(sfx, T(48) + 0.25, squeak(), 0.1)
+    # F1 : « six seven » — deux coups de basse
+    for k in range(4): put(sfx, T(55) - 0.1 + k * 0.19, thud(), 0.22 if k % 2 == 0 else 0.15)
+    # F2 : jongle + foule
+    for k in range(5): put(sfx, T(57) + k * 0.52, punch()[: int(0.12 * SR)], 0.12)
+    put(sfx, T(57), applause(T(64) - T(57)) * 0.4, 0.05)
+    # G : flashs, signature, raclette qui grésille
+    for f in (0.25, 1.05, 1.6, 2.3): put(sfx, T(64) + f, shutter(), 0.18)
+    put(sfx, T(65) - 0.1, scribble(), 0.12); put(sfx, T(64), sizzle(T(72) - T(64)), 0.04)
+    # H : roulement, cymbale, applaudissements
+    put(sfx, T(72), drumroll(T(78) - T(72) - 0.15), 0.13)
+    put(sfx, T(78) - 0.12, crash(), 0.22); put(sfx, T(78) - 0.1, applause(END - T(78) + 0.1), 0.12)
+    put(sfx, T(78) - 0.1, sparkle(), 0.1)
 
 # ---------- musique : pizzicato Karplus-Strong ----------
 def pluck(f, dur=0.5, bright=0.5):
@@ -137,6 +229,7 @@ def pl(m, dur=0.45, b=0.5):
     return cache[k]
 bpm = 124; beat = 60 / bpm
 prog = [(60, [0, 4, 7]), (57, [0, 3, 7]), (53, [0, 4, 7]), (55, [0, 4, 7])]  # C Am F G
+if EP == 'ep2': prog = [(53, [0, 4, 7]), (50, [0, 3, 7]), (58, [0, 4, 7]), (60, [0, 4, 7])]  # F Dm Bb C (ambiance Noël)
 melody = [12, 16, 19, 16, 14, 12, 7, 11]  # motif sautillant (demi-temps)
 mus = np.zeros(N)
 bar = 0; t = 0.0
@@ -151,6 +244,7 @@ while t < END - 1.0:
             put(mus, tb + h * beat / 2, pl(m, 0.3, 0.6), 0.22)
     bar += 1; t += 4 * beat
 fade = np.ones(N); i0 = int((END - 1.2) * SR); fade[i0:] = np.linspace(1, 0, N - i0); mus *= fade
+if EP == 'ep2': put(mus, 0, bells(END - 1.2) * 0.05)
 mus = norm(mus)
 
 # ---------- mixage (la voix « duck » la musique) ----------

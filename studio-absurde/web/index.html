@@ -17,11 +17,17 @@
     transform-origin: 50% 60%; white-space: nowrap;
   }
   #cap.hl { color: #ffd84a; }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,.28) 100%); display: none; }
+  body.ep2 #vig { display: block; }
 </style>
 <script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
 </head>
 <body>
-<div id="stage"><div id="cap"></div></div>
-<script type="module" src="./main.js"></script>
+<div id="stage"><div id="vig"></div><div id="cap"></div></div>
+<script>if (/ep=ep2/.test(location.search)) document.body.classList.add("ep2");</script>
+<script type="module">
+  const ep = new URLSearchParams(location.search).get('ep') || 'main';
+  import(`./${ep}.js`).catch((e) => console.error('import', e.message));
+</script>
 </body>
 </html>

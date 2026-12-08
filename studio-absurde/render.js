@@ -17,13 +17,15 @@ const server = http.createServer((req, res) => {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', (m) => console.log('[page]', m.text()));
   page.on('pageerror', (e) => { console.error('[pageerror]', e.message); process.exit(1); });
-  await page.goto(`http://localhost:${port}/web/index.html`);
+  const EP = process.env.EP || 'main', BUILD = process.env.BUILD || 'build';
+  await page.goto(`http://localhost:${port}/web/index.html?ep=${EP}&build=${BUILD}`);
   await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
   const args = process.argv.slice(2);
   if (args[0] === '--stills') {
     const dir = args[1]; fs.mkdirSync(dir, { recursive: true });
     for (const t of args.slice(2)) {
-      await page.evaluate((t) => window.renderAt(t), parseFloat(t));
+      const w = await page.evaluate((t) => window.renderAt(t), parseFloat(t));
+      if (Array.isArray(w) && w.length) console.log('WARN', t, [...new Set(w)].join(' | '));
       await page.screenshot({ path: path.join(dir, `t${parseFloat(t).toFixed(2)}.jpg`), type: 'jpeg', quality: 85 });
     }
   } else {
@@ -31,14 +33,16 @@ const server = http.createServer((req, res) => {
     const END = await page.evaluate('window.END');
     const n = Math.ceil(END * fps);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-    const t0 = Date.now();
+    const t0 = Date.now(); const warns = [];
     for (let i = 0; i < n; i++) {
-      await page.evaluate((t) => window.renderAt(t), i / fps);
+      const w = await page.evaluate((t) => window.renderAt(t), i / fps);
+      if (Array.isArray(w) && w.length) warns.push(`${(i / fps).toFixed(2)}s ${[...new Set(w)].join(' | ')}`);
       const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if (i % 30 === 0) console.log(`frame ${i}/${n}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
     ff.stdin.end(); await new Promise((r) => ff.on('close', r));
+    console.log(`avertissements IK : ${warns.length}`); warns.slice(0, 40).forEach((w) => console.log('WARN', w));
   }
   await browser.close(); server.close();
 })();

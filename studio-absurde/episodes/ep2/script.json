@@ -1,0 +1,21 @@
+{
+  "voice": "ff_siwis",
+  "speed": 1.08,
+  "gap": 0.14,
+  "fix": {
+    "lˈav": "lavˈɑ̃",
+    "lavˈɑ̃t": "lavˈɑ̃",
+    "(en)fˈʊtbɐlˌɜː(fr)": "futbolˈœʁ",
+    "sˈis (en)sˈɛvən(fr)": "sˈiks sˈɛvɛn",
+    "sˈis": "sˈiks",
+    "ɡˈaɲ": "ɡˈaɲə"
+  },
+  "lines": [
+    "Si ton sapin de Noël commence à faire la danse Allô doudou dans le salon, la plupart des gens vont immédiatement appeler les pompiers avec une banane.",
+    "C'est une erreur.",
+    "À la place, mets un bonnet de Noël au radiateur et offre ton calendrier de l'Avent au premier pingouin que tu croises.",
+    "S'il te répond six seven, tu es désormais son agent de footballeur.",
+    "Fais-le signer au PSG en échange d'une raclette.",
+    "Et normalement, ton sapin remporte le Ballon d'Or."
+  ]
+}

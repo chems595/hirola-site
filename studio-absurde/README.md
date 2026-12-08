@@ -11,8 +11,20 @@ ffmpeg -i build/video_noaudio.mp4 -i build/mix.wav -c:v copy -c:a aac -b:a 192k 
 ```
 
 - `script.json` : texte de la voix off (une ligne = une phrase).
-- `tts.py` : prononciations corrigées dans `FIX` (coach, check, fais-lui).
+- `tts.py` : prononciations corrigées dans `FIX` (+ clé `fix` du script) ; timings mot à mot par alignement DTW (chaque mot synthétisé seul, aligné sur la phrase).
 - `web/main.js` : les scènes, découpées sur les index de mots (`T(i)` = début du mot i).
 - `node render.js --stills dossier 1.5 8.4 …` : images de contrôle.
 
 Modèles Kokoro : `kokoro-v1.0.onnx` et `voices-v1.0.bin` (releases GitHub de thewh1teagle/kokoro-onnx).
+
+## Épisode 2 — « sapin Ballon d'Or »
+
+```bash
+python3 tts.py <modeles> build/ep2 episodes/ep2/script.json
+EP=ep2 BUILD=build/ep2 node render.js build/ep2/video_noaudio.mp4 30   # affiche « avertissements IK : N » (doit être 0)
+python3 sound.py build/ep2 ep2
+ffmpeg -i build/ep2/video_noaudio.mp4 -i build/ep2/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/ep2-sapin-ballon-dor.mp4
+```
+
+- `web/ep2.js` : scènes de l'épisode 2 (page `web/index.html?ep=ep2&build=build/ep2`).
+- Les mains qui tiennent un objet passent par une IK à deux os ; tout écart main/cible > 2,5 cm est signalé par `render.js`.
