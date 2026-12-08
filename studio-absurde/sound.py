@@ -178,7 +178,7 @@ if EP == 'ep1':
     ru *= np.where(tt < tm['duration'], 0.45, 1.0); put(sfx, tIgn, ru, 0.4)
     put(sfx, T(72) + 0.3, whoosh(1.2, 200, 3000), 0.25)
 
-else:
+elif EP == 'ep2':
 
     cuts = [T(i) for i in (15, 27, 30, 40, 52, 57, 64, 72)]
     for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.09)
@@ -212,6 +212,55 @@ else:
     put(sfx, T(78) - 0.12, crash(), 0.22); put(sfx, T(78) - 0.1, applause(END - T(78) + 0.1), 0.12)
     put(sfx, T(78) - 0.1, sparkle(), 0.1)
 
+elif EP == 'ep3':
+    def rattle(dur):
+        """micro-ondes qui vibre : bourdonnement + cliquetis"""
+        n = int(dur * SR); t = np.arange(n) / SR
+        buzz = np.sign(np.sin(2 * np.pi * 110 * t)) * 0.4 + np.sin(2 * np.pi * 55 * t) * 0.6
+        clat = norm(bp_noise(dur, 800, 5000)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 28 * t)))
+        return (buzz * 0.6 + clat * 0.5) * env(n, 0.01, 0.08)
+    def wind(dur):
+        n = int(dur * SR); x = norm(bp_noise(dur, 150, 900)); t = np.arange(n) / SR
+        return x * (0.6 + 0.4 * np.sin(2 * np.pi * 0.35 * t)) * env(n, 0.4, 0.4)
+    cuts = [T(i) for i in (12, 18, 23, 26, 35, 42, 47, 55, 63, 70)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.09)
+    # A : l'escabeau grince à chaque bascule
+    for k, tt in enumerate([0.35, 1.7, 3.05]): put(sfx, tt, squeak(), 0.035)
+    # B1 : on compose le numéro sur la baguette ; B2 : sonnerie à l'Élysée
+    for k, f in enumerate([697, 1209, 852, 1336]): put(sfx, T(17) - 0.05 + k * 0.1, beep(f), 0.035)
+    put(sfx, T(18) - 0.02, ring(0.35), 0.045)
+    # C : scratch + la baguette craque
+    put(sfx, T(23) - 0.02, scratch(), 0.16)
+    for k in range(3): put(sfx, T(23) + 0.28 + k * 0.035, crunch(), 0.3)
+    # D : bip du micro-ondes, vibrations du « brrr », ding final
+    put(sfx, T(26) + 0.05, beep(1850, 0.12), 0.06)
+    put(sfx, T(31) - 0.02, rattle(T(32) + 0.5 - T(31)), 0.07)
+    put(sfx, T(35) - 0.35, ding(), 0.1)
+    # E : le frigo tremble, la porte s'ouvre (souffle froid), Jul sort
+    put(sfx, T(35), rumble(T(37) - T(35)) * 0.6, 0.05)
+    put(sfx, T(37) - 0.15, pop(), 0.1); put(sfx, T(40), hiss(0.7), 0.035)
+    for k in range(4): put(sfx, T(39) - 0.05 + k * 0.31, step(), 0.08)
+    # E2 : le signe — deux coups de basse + étincelles
+    tS = T(46) - 0.25
+    put(sfx, tS, thud(), 0.24); put(sfx, tS + 0.2, thud(), 0.16); put(sfx, tS + 0.05, sparkle(), 0.1)
+    # F : vent de Moscou, lancer de carte, roucoulement, battements d'ailes
+    put(sfx, T(47), wind(T(55) - T(47)), 0.035)
+    put(sfx, T(49) - 0.15, whoosh(0.3, 1200, 7000), 0.1); put(sfx, T(49) + 0.17, pop(), 0.15)
+    put(sfx, T(50) + 0.1, coo(), 0.16)
+    for k in range(8): put(sfx, T(53) - 0.1 + k * 0.185, whoosh(0.14, 700, 5000), 0.06)
+    # G : stade, carte posée, la foule à « PSG »
+    put(sfx, T(55), applause(T(63) - T(55)) * 0.35, 0.05)
+    put(sfx, T(60) - 0.05, pop(), 0.22); put(sfx, T(60), boing(260, 600, 0.35), 0.1)
+    put(sfx, T(62) - 0.1, applause(1.2), 0.1)
+    # H : frappe, ballon qui file, arrêt du chat, sifflet + foule
+    put(sfx, T(63) + 0.2, punch(), 0.3); put(sfx, T(63) + 0.25, whoosh(1.0, 400, 3500), 0.08)
+    put(sfx, T(69) - 0.05, thud(), 0.4); put(sfx, T(69), whistle(0.45), 0.08); put(sfx, T(69), applause(T(70) - T(69) + 0.5), 0.12)
+    # I : roulement, cymbale, applaudissements, flashs
+    put(sfx, T(70), drumroll(T(75) - T(70) - 0.15), 0.13)
+    put(sfx, T(75) - 0.12, crash(), 0.22); put(sfx, T(75) - 0.1, applause(END - T(75) + 0.1), 0.12)
+    put(sfx, T(75) - 0.1, sparkle(), 0.1)
+    for f in (0.0, 0.45, 0.9, 1.6): put(sfx, T(75) + f, shutter(), 0.15)
+
 # ---------- musique : pizzicato Karplus-Strong ----------
 def pluck(f, dur=0.5, bright=0.5):
     n = int(dur * SR); p = int(SR / f)
@@ -230,6 +279,7 @@ def pl(m, dur=0.45, b=0.5):
 bpm = 124; beat = 60 / bpm
 prog = [(60, [0, 4, 7]), (57, [0, 3, 7]), (53, [0, 4, 7]), (55, [0, 4, 7])]  # C Am F G
 if EP == 'ep2': prog = [(53, [0, 4, 7]), (50, [0, 3, 7]), (58, [0, 4, 7]), (60, [0, 4, 7])]  # F Dm Bb C (ambiance Noël)
+if EP == 'ep3': prog = [(57, [0, 3, 7]), (53, [0, 4, 7]), (60, [0, 4, 7]), (55, [0, 4, 7])]  # Am F C G
 melody = [12, 16, 19, 16, 14, 12, 7, 11]  # motif sautillant (demi-temps)
 mus = np.zeros(N)
 bar = 0; t = 0.0
@@ -245,6 +295,14 @@ while t < END - 1.0:
     bar += 1; t += 4 * beat
 fade = np.ones(N); i0 = int((END - 1.2) * SR); fade[i0:] = np.linspace(1, 0, N - i0); mus *= fade
 if EP == 'ep2': put(mus, 0, bells(END - 1.2) * 0.05)
+if EP == 'ep3':  # petit kick + charleston pour un groove plus « trend »
+    kt = np.arange(int(0.18 * SR)) / SR
+    kick = np.sin(2 * np.pi * (120 * kt - 160 * kt ** 2)) * np.exp(-kt * 22)
+    hat = norm(bp_noise(0.05, 6000, 12000)) * np.exp(-np.arange(int(0.05 * SR)) / SR * 70)
+    tb = 0.0
+    while tb < END - 1.2:
+        put(mus, tb, kick, 0.9); put(mus, tb + beat / 2, hat, 0.25); tb += beat
+    mus *= fade
 mus = norm(mus)
 
 # ---------- mixage (la voix « duck » la musique) ----------
@@ -255,4 +313,7 @@ mix = vb * 1.0 + mus * 0.11 * duck + sfx
 mix = mix / np.abs(mix).max() * 0.95
 st = np.stack([mix, mix], 1)
 sf.write(f'{OUT}/mix.wav', st, SR)
+# version sans musique (voix + bruitages), pour poser un son tendance dans TikTok
+nm = vb * 1.0 + sfx; nm = nm / np.abs(nm).max() * 0.95
+sf.write(f'{OUT}/mix_sans_musique.wav', np.stack([nm, nm], 1), SR)
 print('ok', END)

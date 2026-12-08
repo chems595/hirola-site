@@ -28,3 +28,15 @@ ffmpeg -i build/ep2/video_noaudio.mp4 -i build/ep2/mix.wav -c:v copy -c:a aac -b
 
 - `web/ep2.js` : scènes de l'épisode 2 (page `web/index.html?ep=ep2&build=build/ep2`).
 - Les mains qui tiennent un objet passent par une IK à deux os ; tout écart main/cible > 2,5 cm est signalé par `render.js`.
+
+## Épisode 3 — « le chat Premier ministre »
+
+```bash
+python3 tts.py <modeles> build/ep3 episodes/ep3/script.json
+EP=ep3 BUILD=build/ep3 node render.js build/ep3/video_noaudio.mp4 30
+python3 sound.py build/ep3 ep3          # mix.wav + mix_sans_musique.wav
+ffmpeg -i build/ep3/video_noaudio.mp4 -i build/ep3/mix.wav -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest output/ep3-chat-premier-ministre.mp4
+```
+
+- `web/ep3.js` : chat en « équilibre chinois » sur un escabeau, Macron, Jul, Poutine, président du PSG.
+- `sound.py` écrit aussi `mix_sans_musique.wav` (voix + bruitages) pour poser un son tendance directement dans TikTok.

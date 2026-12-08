@@ -24,7 +24,7 @@
 </head>
 <body>
 <div id="stage"><div id="vig"></div><div id="cap"></div></div>
-<script>if (/ep=ep2/.test(location.search)) document.body.classList.add("ep2");</script>
+<script>if (/ep=ep[2-9]/.test(location.search)) document.body.classList.add("ep2");</script>
 <script type="module">
   const ep = new URLSearchParams(location.search).get('ep') || 'main';
   import(`./${ep}.js`).catch((e) => console.error('import', e.message));
