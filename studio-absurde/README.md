@@ -77,3 +77,15 @@ ffmpeg -i build/ep6/video.mp4 -i build/ep6/mix.wav -map 0:v -map 1:a -c:v copy -
 
 - Même structure que l'épisode 1 (chaîne d'actions absurdes, sans son tendance) : voisin qui arrose des croissants, canapé dans la machine à laver, lunettes de soleil pour la boîte aux lettres, bise à une vache, ping-pong contre Mbappé sur un trampoline, Eurovision.
 - Les phrases longues sont coupées aux virgules dans `script.json` : l'alignement mot à mot reste précis.
+
+## Épisode 7 — « le bonhomme de neige président » (suite de l'épisode 2, thème Noël)
+
+```bash
+python3 tts.py <modeles> build/ep7 episodes/ep7/script.json
+EP=ep7 BUILD=build/ep7 node render.js build/ep7/video.mp4 30
+python3 sound.py build/ep7 ep7
+ffmpeg -i build/ep7/video.mp4 -i build/ep7/mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k -shortest output/ep7-bonhomme-de-neige-president.mp4
+```
+
+- Même thème que l'épisode 2 (le plus vu) : bonhomme de neige qui fait des abdos, Père Noël caché dans le frigo, lunettes de ski pour la dinde, check avec un renne qui éternue des paillettes, patinage, signature au Real Madrid à la place de Mbappé, investiture à l'Élysée.
+- Personnages de folklore (Père Noël, renne, bonhomme de neige) et personnalités en caricature low-poly ; aucun personnage de dessin animé protégé n'est redessiné.

@@ -405,6 +405,40 @@ elif EP == 'ep6':
     put(sfx, T(73), drumroll(T(80) - T(73) - 0.2), 0.11)
     put(sfx, T(80) - 0.2, crash(), 0.22); put(sfx, T(80) - 0.18, applause(END - T(80) + 0.2), 0.13); put(sfx, T(80) - 0.18, sparkle(), 0.1)
 
+elif EP == 'ep7':
+    cuts = [T(i) for i in (13, 26, 29, 40, 50, 54, 61, 71)]
+    for c in cuts: put(sfx, c - 0.12, whoosh(0.3), 0.08)
+    # A : abdos — « hop » à chaque répétition, le compteur fait ding
+    k = 1
+    while k * 0.85 < T(13) - 0.1:
+        put(sfx, k * 0.85 - 0.02, boing(260, 520, 0.2), 0.05); put(sfx, k * 0.85, beep(1800, 0.05), 0.05); k += 1
+    # B : on pousse le Père Noël, la porte du frigo claque
+    for k in range(6): put(sfx, T(18) + k * 0.18, step(), 0.06)
+    put(sfx, T(19), squeak(), 0.06)
+    put(sfx, T(25) + 0.25, thud(), 0.3); put(sfx, T(25) + 0.27, rattle(0.5), 0.06)
+    # C : le Père Noël grelotte
+    put(sfx, T(26), rattle(T(29) - T(26)), 0.05); put(sfx, T(28), boing(220, 110, 0.5), 0.07)
+    # D : lunettes de ski posées, la dinde devient stylée
+    put(sfx, T(36), zip_(0.25), 0.06); put(sfx, T(39) + 0.05, ding(), 0.1); put(sfx, T(39) + 0.08, sparkle(), 0.1)
+    for k in range(3): put(sfx, T(39) + 0.2 + k * 0.35, pop(), 0.06)
+    # E : sabots, check
+    for k in range(4): put(sfx, T(40) + k * 0.12, step(), 0.06)
+    put(sfx, T(43) + 0.2, punch(), 0.2); put(sfx, T(43) + 0.22, sparkle(), 0.1)
+    # F : inspiration… atchoum paillettes
+    put(sfx, T(50) + 0.1, whoosh(T(53) - T(50) - 0.2, 300, 1500), 0.05)
+    put(sfx, T(53) - 0.05, whoosh(0.35, 800, 7000), 0.22); put(sfx, T(53), crash() * 0.4, 0.08); put(sfx, T(53), sparkle(), 0.15); put(sfx, T(53) + 0.3, sparkle(), 0.1)
+    # G : patins sur la glace, sifflet du coach, pirouette
+    for k in range(int((T(61) - T(54)) / 0.63)): put(sfx, T(54) + 0.1 + k * 0.63, hiss(0.35), 0.03)
+    put(sfx, T(57) - 0.1, whistle(0.5), 0.07); put(sfx, T(60) - 0.1, sparkle(), 0.08)
+    # H : signature, flashs, Mbappé repart avec son carton
+    put(sfx, T(62), scribble(), 0.08)
+    for k in range(7): put(sfx, T(64) + 0.05 + k * 0.29, shutter(), 0.06)
+    put(sfx, T(66) + 0.2, boing(330, 140, 0.8), 0.06)
+    # I : investiture — roulement, cymbale, foule, confettis, grelots
+    put(sfx, T(71), drumroll(T(78) - T(71) - 0.1), 0.1)
+    put(sfx, T(78) - 0.1, crash(), 0.22); put(sfx, T(78) - 0.08, applause(END - T(78) + 0.1), 0.13); put(sfx, T(78) - 0.08, sparkle(), 0.1)
+    put(sfx, T(78), bells(END - T(78)) * 0.5, 0.06)
+
 # ---------- musique : pizzicato Karplus-Strong ----------
 def pluck(f, dur=0.5, bright=0.5):
     n = int(dur * SR); p = int(SR / f)
@@ -422,7 +456,7 @@ def pl(m, dur=0.45, b=0.5):
     return cache[k]
 bpm = 124; beat = 60 / bpm
 prog = [(60, [0, 4, 7]), (57, [0, 3, 7]), (53, [0, 4, 7]), (55, [0, 4, 7])]  # C Am F G
-if EP == 'ep2': prog = [(53, [0, 4, 7]), (50, [0, 3, 7]), (58, [0, 4, 7]), (60, [0, 4, 7])]  # F Dm Bb C (ambiance Noël)
+if EP in ('ep2', 'ep7'): prog = [(53, [0, 4, 7]), (50, [0, 3, 7]), (58, [0, 4, 7]), (60, [0, 4, 7])]  # F Dm Bb C (ambiance Noël)
 if EP == 'ep3': prog = [(57, [0, 3, 7]), (53, [0, 4, 7]), (60, [0, 4, 7]), (55, [0, 4, 7])]  # Am F C G
 melody = [12, 16, 19, 16, 14, 12, 7, 11]  # motif sautillant (demi-temps)
 mus = np.zeros(N)
@@ -438,7 +472,7 @@ while t < END - 1.0:
             put(mus, tb + h * beat / 2, pl(m, 0.3, 0.6), 0.22)
     bar += 1; t += 4 * beat
 fade = np.ones(N); i0 = int((END - 1.2) * SR); fade[i0:] = np.linspace(1, 0, N - i0); mus *= fade
-if EP == 'ep2': put(mus, 0, bells(END - 1.2) * 0.05)
+if EP in ('ep2', 'ep7'): put(mus, 0, bells(END - 1.2) * 0.05)
 if EP in ('ep3', 'ep4', 'ep5'):  # petit kick + charleston pour un groove plus « trend »
     kt = np.arange(int(0.18 * SR)) / SR
     kick = np.sin(2 * np.pi * (120 * kt - 160 * kt ** 2)) * np.exp(-kt * 22)
